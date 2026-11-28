@@ -510,7 +510,17 @@ function runBingoIntro(){
 
 const SUPABASE_URL="https://xukplcslrfecpqxyhhvn.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_2Kex3-Y4TabmOE3QX4NgMw_VAxLJ2nK";
-const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+// Diese Testversion verwendet einen eigenen Tab-Speicher. Dadurch kollidiert ihre Sitzung
+// nicht mit alten WeFamily-Versionen, die auf rawcdn.githack.com noch geöffnet sind.
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
+ auth:{
+  storageKey:"wefamily-internal-members-test-auth-v2",
+  storage:window.sessionStorage,
+  persistSession:true,
+  autoRefreshToken:true,
+  detectSessionInUrl:false
+ }
+});
 function showAuthMessage(message){$("authMessage").textContent=message;}
 function showAuthView(view){$("loginView").classList.toggle("hidden",view!=="login");$("registerView").classList.toggle("hidden",view!=="register");showAuthMessage("");}
 function showSignedOut(){
@@ -521,7 +531,7 @@ function showSignedOut(){
 async function verifyAndShowSession(user){
  if(!user){showSignedOut();return;}
  const {data:profile,error}=await supabaseClient.from("app_users").select("display_name,app_role,account_status").eq("user_id",user.id).maybeSingle();
- if(error){await supabaseClient.auth.signOut();showSignedOut();showAuthMessage("Kontostatus konnte nicht geprüft werden: "+error.message);return;}
+ if(error){showSignedOut();showAuthMessage("Kontostatus konnte nicht geprüft werden: "+error.message+" Bitte erneut anmelden. Die Sitzung bleibt für einen erneuten Versuch bestehen.");return;}
  if(!profile||profile.account_status!=="active"||!["owner","administrator"].includes(profile.app_role)){
   await supabaseClient.auth.signOut();showSignedOut();
   showAuthMessage(!profile?"Für dieses Konto wurde kein Manager-Profil angelegt.":"Dein WeFamily-Zugang wartet noch auf die Freigabe durch den Eigentümer.");
@@ -549,16 +559,27 @@ async function verifyAndShowSession(user){
  $("headerTitle").textContent="WeFamily Spielmanager";
  $("authGate").classList.add("hidden");
  ["appHeader","appFooter"].forEach(id=>$(id).classList.remove("hidden"));
- if(canManageMembers)await loadCentralMembers();
  $("memberAccessCard").classList.toggle("hidden",!isOwnerSession);
  $("signedInLabel").textContent="Angemeldet als "+(profile.display_name||user.email||"WeFamily-Konto")+" · "+(isOwnerSession?"Eigentümer":"Administrator")+" · Daten aktuell lokal auf diesem Gerät";
- const adminCard=$("registrationAdminCard");if(adminCard){const isOwner=profile.app_role==="owner";adminCard.classList.toggle("hidden",!isOwner);if(isOwner)loadPendingRegistrations();}
+ // Die Anmeldung ist ab hier abgeschlossen. Zusatzdaten laden wir getrennt,
+ // damit ein Problem in einem Nebenbereich den erfolgreichen Login nicht blockiert.
+ if(canManageMembers)loadCentralMembers().catch(err=>{const status=$("memberStatus");if(status)status.textContent="Mitglieder konnten nicht geladen werden: "+err.message;});
+ const adminCard=$("registrationAdminCard");if(adminCard){const isOwner=profile.app_role==="owner";adminCard.classList.toggle("hidden",!isOwner);if(isOwner)loadPendingRegistrations().catch(err=>{$("registrationAdminStatus").textContent="Registrierungen konnten nicht geladen werden: "+err.message;});}
 }
 $("showRegisterButton").addEventListener("click",()=>showAuthView("register"));
 $("showLoginButton").addEventListener("click",()=>showAuthView("login"));
+let authReadyPromise=Promise.resolve();
 $("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();const btn=$("loginButton");btn.disabled=true;showAuthMessage("Anmeldung läuft …");
- try{const {error}=await supabaseClient.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)throw error;const {data,error:getError}=await supabaseClient.auth.getUser();if(getError)throw getError;await verifyAndShowSession(data.user);}
+ try{
+  // Erst die einmalige Startprüfung abschließen, dann den neuen Login setzen.
+  await authReadyPromise;
+  const {data,error}=await supabaseClient.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});
+  if(error)throw error;
+  const user=data.user||data.session?.user;
+  if(!user)throw new Error("Supabase hat keine Benutzersitzung zurückgegeben.");
+  await verifyAndShowSession(user);
+ }
  catch(err){showAuthMessage("Anmeldung fehlgeschlagen: "+err.message);}
  finally{btn.disabled=false;}
 });
@@ -614,6 +635,6 @@ async function updateRegistration(userId,status){
 $("refreshRegistrationsButton").addEventListener("click",loadPendingRegistrations);
 
 supabaseClient.auth.onAuthStateChange((event)=>{if(event==="SIGNED_OUT")showSignedOut();});
-(async()=>{try{const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;await verifyAndShowSession(data.session?.user||null);}catch(err){showSignedOut();showAuthMessage("Anmeldung konnte nicht geprüft werden: "+err.message);}})();
+authReadyPromise=(async()=>{try{const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;await verifyAndShowSession(data.session?.user||null);}catch(err){showSignedOut();showAuthMessage("Anmeldung konnte nicht geprüft werden: "+err.message);}})();
 
 </script></body></html>
