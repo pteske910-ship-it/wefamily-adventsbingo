@@ -515,7 +515,8 @@ const SUPABASE_PUBLISHABLE_KEY="sb_publishable_2Kex3-Y4TabmOE3QX4NgMw_VAxLJ2nK";
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{
  auth:{
   storageKey:"wefamily-internal-members-test-auth-v2",
-  storage:window.sessionStorage,
+  // localStorage hält die Anmeldung auch dann, wenn Samsung Browser den Link in einem neuen Tab öffnet.
+  storage:window.localStorage,
   persistSession:true,
   autoRefreshToken:true,
   detectSessionInUrl:false
