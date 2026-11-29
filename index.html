@@ -66,7 +66,7 @@
 #introSplash[hidden]{display:none!important}
 
 .member-delete-row{display:flex;justify-content:flex-end;padding:0 0 8px}.member-delete{min-width:130px}.divider{height:1px;background:var(--line);margin:14px 0}
-.family-picker-row{justify-content:flex-start;cursor:pointer}.family-picker-row input{flex:none}.family-picker-row span{flex:1}
+.family-picker-row{justify-content:flex-start;cursor:pointer}.family-picker-row input{flex:none}.family-picker-row span{flex:1}.member-filter-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.member-filter-row button{min-width:82px}.member-admin-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}.member-admin-row:last-child{border:0}.member-admin-actions{display:flex;gap:6px;flex-wrap:wrap}.member-admin-actions button{white-space:normal}@media(max-width:600px){.member-admin-row{align-items:flex-start}.member-admin-actions{width:100%}.member-admin-actions button{flex:1}}
 </style></head>
 <body>
 <div id="introSplash" aria-label="WeFamily fliegt über den Nordpol" hidden>
@@ -119,7 +119,7 @@
   <div class="row between"><div><h2>📁 Interner Mitgliederordner</h2><p class="muted">Geschützter Familienbereich. Sichtbar ausschließlich für dich und Personen, denen du ausdrücklich Zugriff gibst.</p></div><span class="pill">Privat</span></div>
   <div id="internalFolderStatus" class="muted" role="status">Ordner wird geladen …</div>
   <div id="internalFolderOwnerTools" class="hidden"><h3>Zugriff freigeben</h3><p class="muted">Nur du als Eigentümer kannst Administratoren für diesen Ordner freischalten.</p><div id="internalFolderAccessList"></div></div>
-  <div class="card" id="internalFolderContents"><h3>👨‍👩‍👧‍👦 Familienverwaltung</h3><p class="muted">Hier verwaltest du zentral, wer zur WeFamily-Familie gehört. Diese Liste gilt für alle Spielmodule und Turniere.</p><div id="internalFamilyMembers" aria-live="polite"><p class="muted">Familienmitglieder werden geladen …</p></div><div class="divider"></div><h3>📂 Familienunterlagen</h3><p class="muted">Die Dateiablage mit Unterordnern und Upload-Funktion folgt als nächster Ausbauschritt.</p></div>
+  <div class="card" id="internalFolderContents"><h3>👨‍👩‍👧‍👦 Familienverwaltung</h3><p class="muted">Hier verwaltest du zentral, wer zur WeFamily-Familie gehört. Diese Liste gilt für alle Spielmodule und Turniere.</p><div id="internalMemberTools" class="hidden"><input id="internalMemberSearch" type="search" placeholder="Mitglied suchen …" aria-label="Mitglied suchen" oninput="renderInternalFamilyMembers()"><div class="member-filter-row"><button type="button" class="small primary" onclick="setInternalMemberFilter(0)">Alle</button><button type="button" class="small" onclick="setInternalMemberFilter(1)">Familie</button><button type="button" class="small" onclick="setInternalMemberFilter(2)">Inaktiv</button></div></div><div id="internalFamilyMembers" aria-live="polite"><p class="muted">Mitglieder werden geladen …</p></div><div class="divider"></div><h3>📂 Familienunterlagen</h3><p class="muted">Die Dateiablage mit Unterordnern und Upload-Funktion folgt als nächster Ausbauschritt.</p></div>
   <div class="actions"><button type="button" onclick="closeManagerInternalFolder()">← Zurück zum Dashboard</button></div>
  </div>
 </section>
@@ -272,22 +272,10 @@ async function loadInternalFolder(){
  tools.classList.toggle("hidden",!isOwnerSession);
  if(isOwnerSession)await loadInternalFolderAccess(folder.id);
 }
-async function loadInternalFamilyMembers(folderId){
- const target=$("internalFamilyMembers");if(!target)return;
- target.innerHTML='<p class="muted">Familienmitglieder werden geladen …</p>';
- if(isOwnerSession){
-  if(!centralMembers.length)await loadCentralMembers();
-  const rows=centralMembers.slice().sort((a,b)=>a.display_name.localeCompare(b.display_name,"de"));
-  const count=rows.filter(m=>m.is_family_member).length;
-  target.innerHTML='<p class="muted">'+count+' von '+rows.length+' Personen gehören zur Familie. Aktiviere oder deaktiviere die Zugehörigkeit hier zentral für alle Spielmodule.</p>'+
-   rows.map(m=>`<div class="item row between"><div><strong>${esc(m.display_name)}</strong>${m.family?` <span class="pill">${esc(m.family)}</span>`:""} <span class="muted">${m.is_active?"Aktiv":"Inaktiv"}</span></div><label class="family-check"><input type="checkbox" ${m.is_family_member?"checked":""} onchange="setFamilyMember('${m.id}',this.checked)"> Gehört zur Familie</label></div>`).join("");
-  return;
- }
- const {data,error}=await supabaseClient.rpc("get_internal_family_members",{p_folder_id:folderId});
- if(error){target.innerHTML='<p class="muted">Familienmitglieder konnten nicht geladen werden: '+esc(error.message)+'</p>';return;}
- const rows=data||[];
- target.innerHTML='<p class="muted">'+rows.length+' freigegebene Familienmitglieder</p>'+rows.map(m=>'<div class="item row between"><div><strong>'+esc(m.display_name)+'</strong>'+(m.family?' <span class="pill">'+esc(m.family)+'</span>':'')+'</div><span class="muted">'+(m.is_active?'Aktiv':'Inaktiv')+'</span></div>').join("")||'<p class="muted">Noch keine Familienmitglieder freigegeben.</p>';
-}
+let internalMemberFilter=0;
+async function loadInternalFamilyMembers(folderId){const target=$("internalFamilyMembers");if(!target)return;target.innerHTML="<p class=\"muted\">Mitglieder werden geladen …</p>";if(isOwnerSession){if(!centralMembers.length)await loadCentralMembers();$("internalMemberTools")?.classList.remove("hidden");renderInternalFamilyMembers();return;}$("internalMemberTools")?.classList.add("hidden");const {data,error}=await supabaseClient.rpc("get_internal_family_members",{p_folder_id:folderId});if(error){target.textContent="Mitglieder konnten nicht geladen werden: "+error.message;return;}const rows=data||[];target.innerHTML=rows.map(m=>"<div class=\"item row between\"><strong>"+esc(m.display_name)+"</strong><span class=\"muted\">"+(m.is_active?"Aktiv":"Inaktiv")+"</span></div>").join("")||"<p class=\"muted\">Keine Familienmitglieder freigegeben.</p>";}
+function setInternalMemberFilter(n){internalMemberFilter=n;renderInternalFamilyMembers();}
+function renderInternalFamilyMembers(){const target=$("internalFamilyMembers");if(!target||!isOwnerSession)return;const q=($("internalMemberSearch")?.value||"").trim().toLocaleLowerCase("de");let rows=centralMembers.slice().sort((a,b)=>a.display_name.localeCompare(b.display_name,"de"));if(internalMemberFilter===1)rows=rows.filter(m=>m.is_family_member);if(internalMemberFilter===2)rows=rows.filter(m=>!m.is_active);if(q)rows=rows.filter(m=>(m.display_name+" "+(m.family||"")).toLocaleLowerCase("de").includes(q));target.innerHTML=rows.map(m=>"<div class=\"member-admin-row\"><div><strong>"+esc(m.display_name)+"</strong>"+(m.family?" <span class=\"pill\">"+esc(m.family)+"</span>":"")+"<div class=\"muted\">"+(m.is_active?"Aktiv":"Inaktiv")+" · "+(m.is_family_member?"Familienmitglied":"Nicht Familie")+"</div></div><div class=\"member-admin-actions\"><button class=\"small\" onclick=\"renameCentralMember(\'"+m.id+"\')\">Bearbeiten</button><button class=\"small\" onclick=\"setFamilyMember(\'"+m.id+"\',"+(!m.is_family_member)+")\">"+(m.is_family_member?"Familie ✓":"Zur Familie")+"</button><button class=\"small\" onclick=\"toggleCentralMember(\'"+m.id+"\')\">"+(m.is_active?"Deaktivieren":"Aktivieren")+"</button></div></div>").join("")||"<p class=\"muted\">Keine passenden Mitglieder gefunden.</p>";}
 async function loadInternalFolderAccess(folderId){
  const target=$("internalFolderAccessList"),status=$("internalFolderStatus");
  const [{data:admins,error:adminError},{data:grants,error:grantError}]=await Promise.all([
