@@ -79,6 +79,20 @@
 .member-editor{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
 @media(max-width:560px){.member-summary>div{padding:9px}.member-summary strong{font-size:19px}.member-card-actions button{flex:1 1 calc(50% - 7px)}}
 
+.stats-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}
+.family-directory{max-width:920px;margin:0 auto}
+.family-directory input[type=search]{width:100%;margin:12px 0 16px;min-height:48px}
+.family-profile-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.family-profile-entry{display:flex;align-items:center;gap:12px;text-align:left;width:100%;min-width:0;padding:12px;border:1px solid var(--border,#403653);border-radius:12px;background:rgba(255,255,255,.025);color:inherit;cursor:pointer}
+.family-profile-entry:hover{border-color:var(--accent,#a855f7);background:rgba(168,85,247,.08)}
+.family-avatar{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:50%;background:rgba(168,85,247,.2);font-weight:700}
+.family-profile-name{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.family-profile-name strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.family-profile-name small{color:var(--muted,#aaa);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.family-profile-open{font-size:.82rem;color:var(--muted,#aaa);white-space:nowrap}
+#familyProfilePanel{max-width:920px;margin:0 auto}
+#familyProfilePanel>.card{margin-top:0}
+@media(max-width:650px){.family-profile-list{grid-template-columns:1fr}.family-profile-entry{padding:11px}.family-profile-open{font-size:.76rem}.stats-tabs button{flex:1;min-width:0;padding:10px 8px}}
 </style></head>
 <body>
 <div id="introSplash" aria-label="WeFamily fliegt über den Nordpol" hidden>
@@ -262,7 +276,7 @@ function renderManagerStats(){
  const metric=(label,value)=>'<div class="card"><div class="muted">'+label+'</div><div class="stat">'+value+'</div></div>';
  const tabs=[["overview","Übersicht"],["participants","Teilnehmer"],["family","Familienprofile"]];
  let html='<div class="actions stats-tabs no-print">'+tabs.map(([key,label])=>'<button class="'+(managerStatsTab===key?'primary':'')+'" onclick="setManagerStatsTab(\''+key+'\')">'+label+'</button>').join("")+'</div>';
- html+='<div class="grid">'+metric("Turniere",events.length)+metric("Teilnehmer im Turnierstamm",parts.length)+metric("Aktive Teilnehmer",activeIds.size)+metric("Erfasste Spieltage",sessions.length)+'</div>';
+ if(managerStatsTab!=="family")html+='<div class="grid">'+metric("Turniere",events.length)+metric("Teilnehmer im Turnierstamm",parts.length)+metric("Aktive Teilnehmer",activeIds.size)+metric("Erfasste Spieltage",sessions.length)+'</div>';
  if(managerStatsTab==="overview"){
   if(all){
    const types={};events.forEach(e=>types[e.event_type||"Sonstiges"]=(types[e.event_type||"Sonstiges"]||0)+1);
@@ -289,6 +303,15 @@ function renderManagerStats(){
  }
  $("managerStatsReport").innerHTML=html;
 }
+function filterFamilyProfiles(){
+ const q=($("familyProfileSearch")?.value||"").trim().toLowerCase();let shown=0;
+ document.querySelectorAll(".family-profile-entry").forEach(row=>{const match=(row.dataset.search||"").includes(q);row.style.display=match?"":"none";if(match)shown++;});
+ $("familyProfileNoResults")?.classList.toggle("hidden",shown>0);
+}
+function closeFamilyMemberProfile(){
+ $("familyProfilePanel")?.classList.add("hidden");
+ $("familyDirectory")?.classList.remove("hidden");
+}
 function filterStatsParticipants(){
  const q=($("statsParticipantSearch")?.value||"").toLowerCase();
  document.querySelectorAll(".stats-participant-row").forEach(row=>{row.style.display=(row.dataset.search||"").includes(q)?"":"none";});
@@ -296,7 +319,7 @@ function filterStatsParticipants(){
 async function openFamilyMemberProfile(memberId){
  const m=managerStatsCache.members.find(x=>x.id===memberId&&x.is_family_member);
  const panel=$("familyProfilePanel");if(!m||!panel)return alert("Persönliche Profile sind ausschließlich für bestätigte Familienmitglieder verfügbar.");
- panel.innerHTML='<div class="card"><p class="muted">Persönliches Profil wird geladen …</p></div>';
+ $("familyDirectory")?.classList.add("hidden");panel.classList.remove("hidden");panel.innerHTML='<div class="card"><p class="muted">Persönliches Profil wird geladen …</p></div>';
  const {data,error}=await supabaseClient.rpc("get_family_member_profile",{p_member_id:memberId});
  if(error){panel.innerHTML='<div class="card"><p class="muted">Profil konnte nicht sicher geladen werden: '+esc(error.message)+'</p></div>';return;}
  const milestones=Array.isArray(data.milestones)?data.milestones:[];
