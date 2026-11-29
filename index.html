@@ -280,7 +280,7 @@ async function loadInternalFamilyMembers(folderId){
   const rows=centralMembers.slice().sort((a,b)=>a.display_name.localeCompare(b.display_name,"de"));
   const count=rows.filter(m=>m.is_family_member).length;
   target.innerHTML='<p class="muted">'+count+' von '+rows.length+' Personen gehören zur Familie. Aktiviere oder deaktiviere die Zugehörigkeit hier zentral für alle Spielmodule.</p>'+
-   rows.map(m=>'<div class="item row between"><div><strong>'+esc(m.display_name)+'</strong>'+(m.family?' <span class="pill">'+esc(m.family)+'</span>':'')+' <span class="muted">'+(m.is_active?'Aktiv':'Inaktiv')+'</span></div><label class="family-check"><input type="checkbox" '+(m.is_family_member?'checked':'')+' onchange="setFamilyMember(\\''+m.id+'\\',this.checked)"> Gehört zur Familie</label></div>').join("");
+   rows.map(m=>`<div class="item row between"><div><strong>${esc(m.display_name)}</strong>${m.family?` <span class="pill">${esc(m.family)}</span>`:""} <span class="muted">${m.is_active?"Aktiv":"Inaktiv"}</span></div><label class="family-check"><input type="checkbox" ${m.is_family_member?"checked":""} onchange="setFamilyMember('${m.id}',this.checked)"> Gehört zur Familie</label></div>`).join("");
   return;
  }
  const {data,error}=await supabaseClient.rpc("get_internal_family_members",{p_folder_id:folderId});
