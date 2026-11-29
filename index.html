@@ -635,7 +635,33 @@ async function updateRegistration(userId,status){
 }
 $("refreshRegistrationsButton").addEventListener("click",loadPendingRegistrations);
 
-supabaseClient.auth.onAuthStateChange((event)=>{if(event==="SIGNED_OUT")showSignedOut();});
+// Ein verspätetes SIGNED_OUT-Ereignis (z. B. nach einem fehlgeschlagenen Refresh alter Tokens)
+// darf einen inzwischen erfolgreich angemeldeten Benutzer nicht wieder aus der Oberfläche werfen.
+// Die Session wird deshalb erst nach Ende des Auth-Callbacks erneut geprüft.
+supabaseClient.auth.onAuthStateChange((event)=>{
+ if(event!=="SIGNED_OUT")return;
+ setTimeout(async()=>{
+  try{
+   const {data,error}=await supabaseClient.auth.getSession();
+   if(error)throw error;
+   if(!data.session?.user)showSignedOut();
+  }catch(err){
+   showSignedOut();
+   showAuthMessage("Sitzung konnte nicht geprüft werden: "+err.message);
+  }
+ },0);
+});
+// Unerwartete Browserfehler während des Anmeldebildschirms sichtbar machen,
+// anstatt die Anmeldung scheinbar kommentarlos abbrechen zu lassen.
+window.addEventListener("error",event=>{
+ if(!$("authGate").classList.contains("hidden"))showAuthMessage("Technischer Fehler: "+(event.message||"Unbekannter JavaScript-Fehler"));
+});
+window.addEventListener("unhandledrejection",event=>{
+ if(!$("authGate").classList.contains("hidden")){
+  const reason=event.reason;
+  showAuthMessage("Technischer Fehler: "+(reason?.message||String(reason||"Unbekannter Fehler")));
+ }
+});
 authReadyPromise=(async()=>{try{const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;await verifyAndShowSession(data.session?.user||null);}catch(err){showSignedOut();showAuthMessage("Anmeldung konnte nicht geprüft werden: "+err.message);}})();
 
 </script></body></html>
