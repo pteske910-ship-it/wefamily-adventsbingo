@@ -577,8 +577,10 @@ $("loginForm").addEventListener("submit",async e=>{
   await authReadyPromise;
   const {data,error}=await supabaseClient.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});
   if(error)throw error;
-  const user=data.user||data.session?.user;
-  if(!user)throw new Error("Supabase hat keine Benutzersitzung zurückgegeben.");
+  const {data:stored,error:sessionError}=await supabaseClient.auth.getSession();
+  if(sessionError)throw sessionError;
+  const user=stored.session?.user||data.user||data.session?.user;
+  if(!user||!stored.session)throw new Error("Die Anmeldung wurde bestätigt, aber die Sitzung konnte nicht dauerhaft gespeichert werden. Bitte erneut versuchen.");
   await verifyAndShowSession(user);
  }
  catch(err){showAuthMessage("Anmeldung fehlgeschlagen: "+err.message);}
@@ -635,22 +637,9 @@ async function updateRegistration(userId,status){
 }
 $("refreshRegistrationsButton").addEventListener("click",loadPendingRegistrations);
 
-// Ein verspätetes SIGNED_OUT-Ereignis (z. B. nach einem fehlgeschlagenen Refresh alter Tokens)
-// darf einen inzwischen erfolgreich angemeldeten Benutzer nicht wieder aus der Oberfläche werfen.
-// Die Session wird deshalb erst nach Ende des Auth-Callbacks erneut geprüft.
-supabaseClient.auth.onAuthStateChange((event)=>{
- if(event!=="SIGNED_OUT")return;
- setTimeout(async()=>{
-  try{
-   const {data,error}=await supabaseClient.auth.getSession();
-   if(error)throw error;
-   if(!data.session?.user)showSignedOut();
-  }catch(err){
-   showSignedOut();
-   showAuthMessage("Sitzung konnte nicht geprüft werden: "+err.message);
-  }
- },0);
-});
+// Die Oberfläche wird nicht mehr durch ein verzögertes SIGNED_OUT-Ereignis zurückgesetzt.
+// Login, Logout und Kontofreigabe steuern den sichtbaren Zustand explizit.
+// So kann ein verspätetes Ereignis aus einer alten Token-Prüfung keinen frischen Login verwerfen.
 // Unerwartete Browserfehler während des Anmeldebildschirms sichtbar machen,
 // anstatt die Anmeldung scheinbar kommentarlos abbrechen zu lassen.
 window.addEventListener("error",event=>{
