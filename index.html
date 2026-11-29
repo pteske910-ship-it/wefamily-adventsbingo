@@ -144,7 +144,13 @@
 </main><footer class="hidden" id="appFooter">WeFamily Spielmanager · Geschlossener Familienbereich</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+// Fallback-CDN: Wenn jsDelivr im Browser nicht erreichbar ist, wird Supabase
+// synchron von unpkg nachgeladen, bevor der eigentliche Spielmanager startet.
+if(!window.supabase){document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\/script>');}
+</script>
+<script>
 const $=id=>document.getElementById(id);
+if(!window.supabase){$("authMessage").textContent="Die Anmeldekomponente konnte nicht geladen werden. Bitte Internetverbindung prüfen und die Testseite neu laden.";$("loginButton").disabled=true;throw new Error("Supabase client library unavailable from primary and fallback CDN");}
 const defaultRounds=Array.from({length:25},(_,i)=>({n:i+1,mode:"Normal",note:""}));
 const emptyDB=()=>({players:[],rounds:defaultRounds.map(r=>({...r})),results:[],presence:{},attendance:{},roomStats:{},scoring:{mode:"mode",normal:2,power:1,blackout:3,placements:[10,8,7,6,5,4,3,2,1,1]}});
 function loadDB(){
