@@ -150,6 +150,8 @@ if(!window.supabase){document.write('<script src="https://unpkg.com/@supabase/su
 </script>
 <script>
 const $=id=>document.getElementById(id);
+window.addEventListener("error",event=>{const box=$("authMessage");if(box&&!$("authGate").classList.contains("hidden"))box.textContent="Technischer Fehler: "+(event.message||"Unbekannter JavaScript-Fehler");});
+window.addEventListener("unhandledrejection",event=>{const box=$("authMessage");if(box&&!$("authGate").classList.contains("hidden"))box.textContent="Technischer Fehler: "+(event.reason?.message||String(event.reason||"Unbekannter Fehler"));});
 if(!window.supabase){$("authMessage").textContent="Die Anmeldekomponente konnte nicht geladen werden. Bitte Internetverbindung prüfen und die Testseite neu laden.";$("loginButton").disabled=true;throw new Error("Supabase client library unavailable from primary and fallback CDN");}
 const defaultRounds=Array.from({length:25},(_,i)=>({n:i+1,mode:"Normal",note:""}));
 const emptyDB=()=>({players:[],rounds:defaultRounds.map(r=>({...r})),results:[],presence:{},attendance:{},roomStats:{},scoring:{mode:"mode",normal:2,power:1,blackout:3,placements:[10,8,7,6,5,4,3,2,1,1]}});
@@ -474,7 +476,7 @@ function roomRecord(){let key=roomKey(),n=Number($("resultRound").value);if(!db.
 function setRoomCount(){let raw=$("roomCount").value.trim();if(raw==="")return alert("Bitte die Personenzahl zu Rundenbeginn eingeben.");let n=Number(raw);if(!Number.isInteger(n)||n<0)return alert("Bitte eine gültige Personenzahl ab 0 eingeben.");let r=roomRecord();r.start=n;r.current=n;r.peak=n;r.low=n;r.changes=[{delta:0,value:n,label:"Startbestand zu Rundenbeginn"}];persist();renderRoomStats()}
 function renderRoomStats(){if(!$("roomStatsView")||!$("resultRound"))return;let s=$("sessionName").value.trim()||"Spieltag",n=Number($("resultRound").value);if(!n)return;let r=db.roomStats[s+"|"+n];let vals=db.rounds.map(x=>db.roomStats[s+"|"+x.n]).filter(Boolean).map(x=>Number(x.current??x.peak??x.start)).filter(Number.isFinite);let avg=vals.length?(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1):"–",high=vals.length?Math.max(...vals):null,low=vals.length?Math.min(...vals):null;$("roomCount").value=r?String(r.start):"";$("roomStatsView").innerHTML='<div class="grid"><div class="card"><div class="muted">Startbestand in dieser Runde</div><div class="stat">'+(r?r.start:"–")+'</div></div><div class="card"><div class="muted">Erfasster Stand in dieser Runde</div><div class="stat">'+(r?r.current:"–")+'</div></div><div class="card"><div class="muted">Höchster Stand über alle erfassten Runden</div><div class="stat">'+(high===null?"–":high)+'</div></div><div class="card"><div class="muted">Niedrigster Stand über alle erfassten Runden</div><div class="stat">'+(low===null?"–":low)+'</div></div></div><p class="muted">Durchschnitt der gespeicherten Rundenstände: '+avg+'</p>'+(r&&r.changes.length?'<h3>Änderungen</h3>'+r.changes.slice().reverse().map(x=>'<div class="item">'+(x.delta>0?'+':'')+x.delta+' · '+x.label+' → '+x.value+' Personen</div>').join(""):'<p class="muted">Für diese Runde wurde noch kein Raumstand gespeichert.</p>')}
 
-renderAll();
+try{renderAll();}catch(renderError){console.error("WeFamily initial render failed",renderError);const box=$("authMessage");if(box)box.textContent="Die Bingo-Oberfläche konnte nicht vollständig vorbereitet werden: "+renderError.message;}
 function runBingoIntro(){
  const splash=$("introSplash"),sleigh=splash?.querySelector(".introSleigh"),fill=$("introLoaderFill");
  if(!splash||!sleigh)return;
