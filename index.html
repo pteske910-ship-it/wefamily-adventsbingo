@@ -66,6 +66,7 @@
 #introSplash[hidden]{display:none!important}
 
 .member-delete-row{display:flex;justify-content:flex-end;padding:0 0 8px}.member-delete{min-width:130px}.divider{height:1px;background:var(--line);margin:14px 0}
+.family-picker-row{justify-content:flex-start;cursor:pointer}.family-picker-row input{flex:none}.family-picker-row span{flex:1}
 </style></head>
 <body>
 <div id="introSplash" aria-label="WeFamily fliegt über den Nordpol" hidden>
@@ -118,7 +119,7 @@
   <div class="row between"><div><h2>📁 Interner Mitgliederordner</h2><p class="muted">Geschützter Familienbereich. Sichtbar ausschließlich für dich und Personen, denen du ausdrücklich Zugriff gibst.</p></div><span class="pill">Privat</span></div>
   <div id="internalFolderStatus" class="muted" role="status">Ordner wird geladen …</div>
   <div id="internalFolderOwnerTools" class="hidden"><h3>Zugriff freigeben</h3><p class="muted">Nur du als Eigentümer kannst Administratoren für diesen Ordner freischalten.</p><div id="internalFolderAccessList"></div></div>
-  <div class="card" id="internalFolderContents"><h3>👨‍👩‍👧‍👦 Familienmitglieder</h3><p class="muted">Die Familienmitglieder werden direkt aus der geschützten Datenbank geladen.</p><div id="internalFamilyMembers" aria-live="polite"><p class="muted">Familienmitglieder werden geladen …</p></div><div class="divider"></div><h3>📂 Familienunterlagen</h3><p class="muted">Die Dateiablage mit Unterordnern und Upload-Funktion folgt als nächster Ausbauschritt.</p></div>
+  <div class="card" id="internalFolderContents"><h3>👨‍👩‍👧‍👦 Familienverwaltung</h3><p class="muted">Hier verwaltest du zentral, wer zur WeFamily-Familie gehört. Diese Liste gilt für alle Spielmodule und Turniere.</p><div id="internalFamilyMembers" aria-live="polite"><p class="muted">Familienmitglieder werden geladen …</p></div><div class="divider"></div><h3>📂 Familienunterlagen</h3><p class="muted">Die Dateiablage mit Unterordnern und Upload-Funktion folgt als nächster Ausbauschritt.</p></div>
   <div class="actions"><button type="button" onclick="closeManagerInternalFolder()">← Zurück zum Dashboard</button></div>
  </div>
 </section>
@@ -137,9 +138,9 @@
 <div class="card"><h3>Spielregeln im Manager</h3><ul><li>Maximal zwei Karten pro Person werden vor dem Start in WePlay kontrolliert.</li><li>Normalrunde ohne Power-ups oder Blackout-Runde.</li><li>Bei Blackout zählt erst die vollständig ausgefüllte Karte als Bingo.</li><li>20 Münzen Einsatz und Ingame-Belohnungen werden nicht verwaltet.</li><li>WePlay bleibt für Spiel, Chat, Kicks und tatsächliche Platzierungen zuständig.</li></ul></div>
 </section>
 
-<section id="members" class="pane hidden"><div id="memberAccessCard" class="card hidden"><h2>Mitgliederverwaltung freigeben</h2><p class="muted">Nur du als Eigentümer kannst festlegen, welche Administratoren die zentrale Mitgliederliste sehen und bearbeiten dürfen.</p><div id="memberAccessList"></div><p id="memberAccessStatus" class="muted" role="status"></p></div><div class="card"><h2>Mitgliederverwaltung</h2><p class="muted">Zentrale WeFamily-Mitglieder. Ein Mitglied benötigt kein eigenes Manager-Konto. Änderungen hier überschreiben keine bereits gespeicherten Bingo-Namen.</p><div class="grid"><div><label for="memberName">Anzeigename</label><input id="memberName" maxlength="80" placeholder="Mitgliedsname"></div><div><label for="memberFamily">Familie / Zusatz (optional)</label><input id="memberFamily" maxlength="80" placeholder="Familie"></div></div><div class="actions"><button class="primary" onclick="addCentralMember()">Mitglied anlegen</button></div><div id="memberStatus" class="muted" role="status"></div></div><div class="card"><h3>Mitglieder &amp; Familienzugehörigkeit</h3><p id="memberFamilyCount" class="muted">Familienzugehörigkeit wird geladen …</p><p class="muted">Markiere hier alle Personen, die tatsächlich zur WeFamily-Familie gehören. Die Auswahl ist unabhängig von der Teilnahme am Bingo und kann jederzeit geändert werden.</p><div id="memberList"></div></div></section>
+<section id="members" class="pane hidden"><div id="memberAccessCard" class="card hidden"><h2>Mitgliederverwaltung freigeben</h2><p class="muted">Nur du als Eigentümer kannst festlegen, welche Administratoren die zentrale Mitgliederliste sehen und bearbeiten dürfen.</p><div id="memberAccessList"></div><p id="memberAccessStatus" class="muted" role="status"></p></div><div class="card"><h2>Mitgliederverwaltung</h2><p class="muted">Zentrale WeFamily-Mitglieder. Ein Mitglied benötigt kein eigenes Manager-Konto. Änderungen hier überschreiben keine bereits gespeicherten Bingo-Namen.</p><div class="grid"><div><label for="memberName">Anzeigename</label><input id="memberName" maxlength="80" placeholder="Mitgliedsname"></div><div><label for="memberFamily">Familie / Zusatz (optional)</label><input id="memberFamily" maxlength="80" placeholder="Familie"></div></div><div class="actions"><button class="primary" onclick="addCentralMember()">Mitglied anlegen</button></div><div id="memberStatus" class="muted" role="status"></div></div></section>
 <section id="players" class="pane hidden">
-<div class="card"><h2>Teilnehmer verwalten</h2><div class="row"><div class="field"><label for="playerName">Schnellerfassung · Name oder Name (Familie)</label><input id="playerName" placeholder="Name aus Mitgliederverwaltung auswählen" list="memberOptions" autocomplete="off"><datalist id="memberOptions"></datalist></div><button class="primary" onclick="addPlayer()">Hinzufügen</button></div><p class="muted">Enter fügt den Namen direkt hinzu. Familienangabe in Klammern ist optional.</p><div id="playerList"></div></div>
+<div class="card"><h2>Teilnehmer verwalten</h2><p class="muted">Füge Familienmitglieder mit wenigen Klicks zu diesem Turnier hinzu. Bereits eingetragene Personen werden automatisch ausgeblendet.</p><div class="actions"><button class="primary" type="button" onclick="toggleFamilyTournamentPicker()">＋ Familienmitglieder hinzufügen</button><button type="button" onclick="toggleManualPlayerEntry()">＋ Anderen Teilnehmer hinzufügen</button></div><div id="familyTournamentPicker" class="card hidden"><div class="row between"><h3>Familienmitglieder auswählen</h3><span class="muted" id="familyTournamentCount"></span></div><input id="familyTournamentSearch" type="search" placeholder="Familienmitglied suchen …" oninput="renderFamilyTournamentPicker()"><div id="familyTournamentList"></div><div class="actions"><button class="primary" type="button" onclick="addSelectedFamilyPlayers()">Ausgewählte hinzufügen</button><button type="button" onclick="toggleFamilyTournamentPicker(false)">Schließen</button></div></div><div id="manualPlayerEntry" class="hidden"><div class="row"><div class="field"><label for="playerName">Teilnehmername</label><input id="playerName" placeholder="Name aus Mitgliederverwaltung auswählen" list="memberOptions" autocomplete="off"><datalist id="memberOptions"></datalist></div><button class="primary" onclick="addPlayer()">Hinzufügen</button></div><p class="muted">Für Gäste oder Personen, die nicht zur Familie gehören.</p></div><div id="playerList"></div></div>
 </section>
 <section id="results" class="pane hidden">
 <div class="card"><h2>Bingos erfassen</h2><div class="grid"><div><label for="sessionName">Spieltag / Sitzung</label><select id="sessionName" onchange="updateNextBingoNumber();renderRoomStats()"><option value="1. Advent">1. Advent</option><option value="2. Advent">2. Advent</option><option value="3. Advent">3. Advent</option><option value="4. Advent">4. Advent</option></select></div><div><label>Runde</label><select id="resultRound" onchange="updateNextBingoNumber();renderRoomStats()"></select></div><div><label for="playerSearch">Teilnehmer</label><div class="player-autocomplete"><input id="playerSearch" type="search" placeholder="Namen teilweise eingeben, z. B. Sophi …" autocomplete="off" oninput="fillPlayerOptions()" onfocus="fillPlayerOptions()" aria-autocomplete="list" aria-controls="playerSuggestions"><div id="playerSuggestions" class="player-suggestions hidden" role="listbox"></div></div><select id="resultPlayer" class="hidden" aria-hidden="true" tabindex="-1"></select></div><div><label>Nächste Bingo-Nummer</label><div class="input-like" id="nextBingoNumber">Bingo Nr. 1</div><small class="muted">Die Nummer wird automatisch fortlaufend vergeben.</small></div></div><div class="actions"><button class="primary" onclick="saveResult()">Ergebnis speichern</button><button onclick="completeRound()">Runde abschließen &amp; nächste Runde</button></div><p class="muted" id="roundAdvanceHint">Nach Abschluss springt die Auswahl automatisch zur nächsten Runde. Bereits gespeicherte Ergebnisse bleiben erhalten.</p><div class="card" id="roomCard"><h3>Gesamt im Voice-Raum</h3><p class="muted">Optional: Raumgröße für diese Runde erfassen. Der Wert fließt in die Statistiken ein.</p><div class="grid"><div><label>Alle Personen im Raum</label><input id="roomCount" type="number" min="0" step="1" placeholder="Alle Personen im Raum (optional)"></div><div class="row" style="align-items:end"><button class="primary" onclick="setRoomCount()">Personenzahl speichern</button></div></div><p class="muted">Trage für die ausgewählte Runde einfach ein, wie viele Personen aktuell im Raum sind.</p><div id="roomStatsView"></div></div><div id="resultList"></div></div>
@@ -221,6 +222,32 @@ function returnToManagerHome(){
 }
 document.querySelectorAll(".tab[data-tab]").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));document.addEventListener("click",e=>{const wrap=document.querySelector(".player-autocomplete");if(wrap&&!wrap.contains(e.target))$("playerSuggestions")?.classList.add("hidden")});$("playerName").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addPlayer()}});$("resultRound").addEventListener("change",renderRoomStats);$("sessionName").addEventListener("change",renderRoomStats);
 function addPlayer(){let raw=$("playerName").value.trim();if(!raw)return;let m=raw.match(/^(.*?)\s*\(([^()]+)\)\s*$/);let name=(m?m[1]:raw).trim(),family=m?m[2].trim():"";const member=centralMembers.find(x=>x.is_active&&x.display_name.trim().toLocaleLowerCase("de")===name.toLocaleLowerCase("de")&&(x.family||"").trim().toLocaleLowerCase("de")===family.toLocaleLowerCase("de"));if(!member)return alert("Bitte ein aktives Mitglied aus der zentralen Mitgliederverwaltung auswählen.");if(db.players.some(p=>p.memberId===member.id||p.name.toLocaleLowerCase()===name.toLocaleLowerCase()&&(p.family||"").toLocaleLowerCase()===(family||"").toLocaleLowerCase()))return alert("Dieses Mitglied ist bereits als Teilnehmer angelegt.");db.players.push({id:crypto.randomUUID(),memberId:member.id,name:member.display_name,family:member.family||""});$("playerName").value="";persist();$("playerName").focus()}
+function toggleFamilyTournamentPicker(force){
+ const box=$("familyTournamentPicker");if(!box)return;
+ const show=typeof force==="boolean"?force:box.classList.contains("hidden");
+ box.classList.toggle("hidden",!show);
+ if(show){$("manualPlayerEntry").classList.add("hidden");renderFamilyTournamentPicker();}
+}
+function toggleManualPlayerEntry(){
+ const box=$("manualPlayerEntry");box.classList.toggle("hidden");
+ if(!box.classList.contains("hidden"))$("familyTournamentPicker").classList.add("hidden");
+}
+function renderFamilyTournamentPicker(){
+ const list=$("familyTournamentList");if(!list)return;
+ const q=($("familyTournamentSearch")?.value||"").trim().toLocaleLowerCase("de");
+ const enrolled=new Set(db.players.map(p=>p.memberId).filter(Boolean));
+ const available=centralMembers.filter(m=>m.is_active&&m.is_family_member&&!enrolled.has(m.id)&&((m.display_name+" "+(m.family||"")).toLocaleLowerCase("de").includes(q)));
+ $("familyTournamentCount").textContent=available.length+" verfügbar";
+ list.innerHTML=available.map(m=>'<label class="item row family-picker-row"><input type="checkbox" value="'+m.id+'"><span><strong>'+esc(m.display_name)+'</strong>'+(m.family?' <span class="pill">'+esc(m.family)+'</span>':'')+'</span></label>').join("")||'<p class="muted">Keine weiteren passenden Familienmitglieder verfügbar.</p>';
+}
+function addSelectedFamilyPlayers(){
+ const selected=[...$("familyTournamentList").querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);
+ if(!selected.length)return alert("Bitte mindestens ein Familienmitglied auswählen.");
+ const enrolled=new Set(db.players.map(p=>p.memberId).filter(Boolean));let added=0;
+ selected.forEach(id=>{const m=centralMembers.find(x=>x.id===id&&x.is_active&&x.is_family_member);if(!m||enrolled.has(id))return;db.players.push({id:crypto.randomUUID(),memberId:m.id,name:m.display_name,family:m.family||""});enrolled.add(id);added++;});
+ persist();$("familyTournamentSearch").value="";renderFamilyTournamentPicker();
+ alert(added+" Familienmitglieder zum Turnier hinzugefügt.");
+}
 function delPlayer(id){if(confirm("Teilnehmer wirklich entfernen? Vorhandene Ergebnisse bleiben in der Sicherung erhalten, werden aber nicht mehr zugeordnet.")){db.players=db.players.filter(p=>p.id!==id);persist()}}
 
 async function loadInternalFolder(){
@@ -248,11 +275,18 @@ async function loadInternalFolder(){
 async function loadInternalFamilyMembers(folderId){
  const target=$("internalFamilyMembers");if(!target)return;
  target.innerHTML='<p class="muted">Familienmitglieder werden geladen …</p>';
+ if(isOwnerSession){
+  if(!centralMembers.length)await loadCentralMembers();
+  const rows=centralMembers.slice().sort((a,b)=>a.display_name.localeCompare(b.display_name,"de"));
+  const count=rows.filter(m=>m.is_family_member).length;
+  target.innerHTML='<p class="muted">'+count+' von '+rows.length+' Personen gehören zur Familie. Aktiviere oder deaktiviere die Zugehörigkeit hier zentral für alle Spielmodule.</p>'+
+   rows.map(m=>'<div class="item row between"><div><strong>'+esc(m.display_name)+'</strong>'+(m.family?' <span class="pill">'+esc(m.family)+'</span>':'')+' <span class="muted">'+(m.is_active?'Aktiv':'Inaktiv')+'</span></div><label class="family-check"><input type="checkbox" '+(m.is_family_member?'checked':'')+' onchange="setFamilyMember(\\''+m.id+'\\',this.checked)"> Gehört zur Familie</label></div>').join("");
+  return;
+ }
  const {data,error}=await supabaseClient.rpc("get_internal_family_members",{p_folder_id:folderId});
  if(error){target.innerHTML='<p class="muted">Familienmitglieder konnten nicht geladen werden: '+esc(error.message)+'</p>';return;}
  const rows=data||[];
- target.innerHTML=rows.map(m=>'<div class="item row between"><div><strong>'+esc(m.display_name)+'</strong>'+(m.family?' <span class="pill">'+esc(m.family)+'</span>':'')+'</div><span class="muted">'+(m.is_active?"Aktiv":"Inaktiv")+'</span></div>').join("")||'<p class="muted">Noch keine Familienmitglieder markiert. Markiere die Personen zuerst unter „Mitglieder“ mit der Checkbox „Familienmitglied“.</p>';
- const count=document.createElement("p");count.className="muted";count.textContent=rows.length+" Familienmitglieder";target.prepend(count);
+ target.innerHTML='<p class="muted">'+rows.length+' freigegebene Familienmitglieder</p>'+rows.map(m=>'<div class="item row between"><div><strong>'+esc(m.display_name)+'</strong>'+(m.family?' <span class="pill">'+esc(m.family)+'</span>':'')+'</div><span class="muted">'+(m.is_active?'Aktiv':'Inaktiv')+'</span></div>').join("")||'<p class="muted">Noch keine Familienmitglieder freigegeben.</p>';
 }
 async function loadInternalFolderAccess(folderId){
  const target=$("internalFolderAccessList"),status=$("internalFolderStatus");
@@ -338,7 +372,7 @@ async function setFamilyMember(id,checked){
  if(meError||!me.user){alert("Sitzung abgelaufen. Bitte erneut anmelden.");await loadCentralMembers();return;}
  const {error}=await supabaseClient.from("members").update({is_family_member:!!checked,updated_by:me.user.id,updated_at:new Date().toISOString()}).eq("id",id);
  if(error){alert("Familienzugehörigkeit konnte nicht gespeichert werden: "+error.message);await loadCentralMembers();return;}
- m.is_family_member=!!checked;renderMembers();
+ m.is_family_member=!!checked;renderMembers();if(internalFolder)await loadInternalFamilyMembers(internalFolder.id);
 }
 async function deleteCentralMember(id){
  const m=centralMembers.find(x=>x.id===id);if(!m)return;
@@ -354,9 +388,7 @@ async function deleteCentralMember(id){
 }
 function renderMembers(){
  const el=$("memberList");if(!el)return;
- const familyCount=centralMembers.filter(m=>m.is_family_member).length;
- const countEl=$("memberFamilyCount");if(countEl)countEl.textContent=familyCount+" von "+centralMembers.length+" als Familienmitglied markiert.";
- el.innerHTML=centralMembers.map(m=>`<div class="item row between"><div><strong>${esc(m.display_name)}</strong>${m.family?` <span class="pill">${esc(m.family)}</span>`:""} <span class="muted">${m.is_active?"Aktiv":"Inaktiv"}</span></div><div class="row"><label class="family-check"><input type="checkbox" ${m.is_family_member?"checked":""} onchange="setFamilyMember('${m.id}',this.checked)"> Familienmitglied</label><button class="small" onclick="renameCentralMember('${m.id}')">Bearbeiten</button><button class="small ${m.is_active?"danger":""}" onclick="toggleCentralMember('${m.id}')">${m.is_active?"Deaktivieren":"Aktivieren"}</button><button class="small danger" onclick="deleteCentralMember('${m.id}')">Löschen</button></div><div class="member-delete-row"><button class="small danger member-delete" type="button" onclick="deleteCentralMember('${m.id}')">Mitglied löschen</button></div></div>`).join("")||'<p class="muted">Noch keine Mitglieder angelegt.</p>';
+ el.innerHTML=centralMembers.map(m=>`<div class="item row between"><div><strong>${esc(m.display_name)}</strong>${m.family?` <span class="pill">${esc(m.family)}</span>`:""} <span class="muted">${m.is_active?"Aktiv":"Inaktiv"}</span></div><div class="row"><button class="small" onclick="renameCentralMember('${m.id}')">Bearbeiten</button><button class="small ${m.is_active?"danger":""}" onclick="toggleCentralMember('${m.id}')">${m.is_active?"Deaktivieren":"Aktivieren"}</button><button class="small danger" onclick="deleteCentralMember('${m.id}')">Löschen</button></div></div>`).join("")||'<p class="muted">Noch keine Mitglieder angelegt.</p>';
 }
 
 function renderPlayers(){$("playerList").innerHTML=db.players.map(p=>'<div class="item row between"><strong>'+esc(p.name)+(p.family?' <span class="pill">('+esc(p.family)+')</span>':'')+'</strong><button class="small danger" onclick="delPlayer(\''+p.id+'\')">Entfernen</button></div>').join("")||'<p class="muted">Noch keine Teilnehmer angelegt.</p>'}
