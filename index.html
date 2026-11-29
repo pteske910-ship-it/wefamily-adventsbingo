@@ -249,6 +249,8 @@ async function loadManagerStats(){
  status.textContent=managerStatsEvents.length+" Turnier(e) gefunden. Allgemeine Kennzahlen sind für alle Teilnehmer sichtbar; persönliche Profile nur für Familienmitglieder.";
  renderManagerStats();
 }
+let managerStatsTab="overview";
+function setManagerStatsTab(tab){managerStatsTab=tab;renderManagerStats();}
 function renderManagerStats(){
  const selected=$("managerStatsEvent").value,all=selected==="__all",events=all?managerStatsEvents:managerStatsEvents.filter(e=>e.id===selected);
  const ids=new Set(events.map(e=>e.id)),parts=managerStatsCache.participants.filter(p=>ids.has(p.event_id)),rounds=managerStatsCache.rounds.filter(r=>ids.has(r.event_id)),results=managerStatsCache.results.filter(r=>ids.has(r.event_id));
@@ -258,28 +260,38 @@ function renderManagerStats(){
  const totalBingos=results.reduce((n,r)=>n+Math.max(0,Number(r.count)||0),0),totalPoints=results.reduce((n,r)=>n+Math.max(0,Number(r.points)||0),0);
  const selectedEvent=events[0],isBingo=!all&&/bingo/i.test(selectedEvent?.event_type||"");
  const metric=(label,value)=>'<div class="card"><div class="muted">'+label+'</div><div class="stat">'+value+'</div></div>';
- let html='<div class="grid">'+metric("Turniere",events.length)+metric("Teilnehmer im Turnierstamm",parts.length)+metric("Aktive Teilnehmer",activeIds.size)+metric("Erfasste Spieltage",sessions.length)+'</div>';
- if(all){
-  const types={};events.forEach(e=>types[e.event_type||"Sonstiges"]=(types[e.event_type||"Sonstiges"]||0)+1);
-  html+='<div class="card"><h3>Turnierübersicht</h3>'+(events.length?events.map(e=>{const ep=managerStatsCache.participants.filter(p=>p.event_id===e.id),er=managerStatsCache.results.filter(r=>r.event_id===e.id),active=new Set(er.map(r=>r.participant_id)).size;return '<div class="item row between"><span><strong>'+esc(e.title||"Unbenanntes Turnier")+'</strong><br><small class="muted">'+esc(e.event_type||"Turnier")+' · '+esc(e.status||"")+'</small></span><span class="muted">'+ep.length+' Teilnehmer · '+active+' aktiv · '+er.length+' Ergebnisse</span><button class="small" onclick="openEventStats(\''+e.id+'\')">Details</button></div>'}).join(""):'<p class="muted">Noch keine Turniere angelegt.</p>')+'</div>';
-  html+='<div class="card"><h3>Turnierarten</h3>'+Object.entries(types).map(([k,v])=>'<div class="item row between"><span>'+esc(k)+'</span><strong>'+v+'</strong></div>').join("")+'</div>';
-  const familyMembers=[...new Map(managerStatsCache.participants.filter(p=>ids.has(p.event_id)&&familyPart(p)).map(p=>[p.member_id,memberById.get(p.member_id)])).values()].filter(Boolean).sort((a,b)=>a.display_name.localeCompare(b.display_name));
-  html+='<div class="card"><h3>Persönliche Familienprofile</h3><p class="muted">Nur bestätigte WeFamily-Mitglieder. Meilensteine werden turnierübergreifend gesammelt.</p>'+(familyMembers.length?familyMembers.map(m=>'<div class="item row between"><strong>'+esc(m.display_name)+'</strong><button class="small" onclick="openFamilyMemberProfile(\''+m.id+'\')">Profil &amp; Meilensteine</button></div>').join(""):'<p class="muted">Noch keine verknüpften Familienmitglieder mit Turnierergebnissen.</p>')+'</div><div id="familyProfilePanel"></div>';
- }else{
-  const rankingMap={};parts.forEach(p=>rankingMap[p.id]={id:p.id,name:p.display_name,family:p.family,bingos:0,points:0,entries:0,familyMember:familyPart(p)});results.forEach(r=>{const p=rankingMap[r.participant_id];if(!p)return;p.bingos+=Math.max(0,Number(r.count)||0);p.points+=Math.max(0,Number(r.points)||0);p.entries++});
-  const ranking=Object.values(rankingMap).sort((a,b)=>b.points-a.points||b.bingos-a.bingos||a.name.localeCompare(b.name));
-  html+='<div class="grid">'+metric("Ergebnis-Einträge",results.length)+metric("Runden",rounds.length)+metric("Gesamtpunkte",totalPoints.toLocaleString("de-DE"))+'</div>';
-  html+='<div class="card"><h3>Allgemeine Teilnehmer-Rangliste</h3><p class="muted">Alle Teilnehmer bleiben hier sichtbar. Persönliche Detailprofile sind ausschließlich für bestätigte Familienmitglieder verfügbar.</p>'+(ranking.length?ranking.map((p,i)=>'<div class="item row between"><span>'+(i+1)+'. '+esc(p.name)+(p.family?' ('+esc(p.family)+')':'')+'</span><span><strong>'+p.points.toLocaleString("de-DE")+' Punkte</strong> '+(p.familyMember?'<button class="small" onclick="openFamilyProfile(\''+p.id+'\')">Profil</button>':'')+'</span></div>').join(""):'<p class="muted">Noch keine Teilnehmerergebnisse erfasst.</p>')+'</div>';
-  if(isBingo){
-   const modes={};rounds.forEach(r=>{const key=r.mode||"Normal";modes[key]??={rounds:0,points:0};modes[key].rounds++});
-   results.forEach(r=>{const rd=rounds.find(x=>x.id===r.round_id);if(rd){const key=rd.mode||"Normal";modes[key]??={rounds:0,points:0};modes[key].points+=Math.max(0,Number(r.points)||0)}});
-   html+='<div class="grid">'+metric("Bingos gesamt",totalBingos.toLocaleString("de-DE"))+metric("Bingo-Punkte",totalPoints.toLocaleString("de-DE"))+'</div><div class="card"><h3>Bingo-Modi – gesamtes Teilnehmerfeld</h3>'+Object.entries(modes).map(([k,v])=>'<div class="item row between"><span>'+esc(k)+' · '+v.rounds+' Runden</span><strong>'+v.points.toLocaleString("de-DE")+' Punkte</strong></div>').join("")+'</div>';
+ const tabs=[["overview","Übersicht"],["participants","Teilnehmer"],["family","Familienprofile"]];
+ let html='<div class="actions stats-tabs no-print">'+tabs.map(([key,label])=>'<button class="'+(managerStatsTab===key?'primary':'')+'" onclick="setManagerStatsTab(\\''+key+'\\')">'+label+'</button>').join("")+'</div>';
+ html+='<div class="grid">'+metric("Turniere",events.length)+metric("Teilnehmer im Turnierstamm",parts.length)+metric("Aktive Teilnehmer",activeIds.size)+metric("Erfasste Spieltage",sessions.length)+'</div>';
+ if(managerStatsTab==="overview"){
+  if(all){
+   const types={};events.forEach(e=>types[e.event_type||"Sonstiges"]=(types[e.event_type||"Sonstiges"]||0)+1);
+   html+='<div class="card"><h3>Turnierübersicht</h3>'+(events.length?events.map(e=>{const ep=managerStatsCache.participants.filter(p=>p.event_id===e.id),er=managerStatsCache.results.filter(r=>r.event_id===e.id),active=new Set(er.map(r=>r.participant_id)).size;return '<div class="item row between"><span><strong>'+esc(e.title||"Unbenanntes Turnier")+'</strong><br><small class="muted">'+esc(e.event_type||"Turnier")+' · '+esc(e.status||"")+'</small></span><span class="muted">'+ep.length+' Teilnehmer · '+active+' aktiv · '+er.length+' Ergebnisse</span><button class="small" onclick="openEventStats(\\''+e.id+'\\')">Details</button></div>'}).join(""):'<p class="muted">Noch keine Turniere angelegt.</p>')+'</div>';
+   html+='<div class="card"><h3>Turnierarten</h3>'+Object.entries(types).map(([k,v])=>'<div class="item row between"><span>'+esc(k)+'</span><strong>'+v+'</strong></div>').join("")+'</div>';
   }else{
-   html+='<div class="card"><h3>Turnierspezifische Auswertung</h3><p class="muted">Für den Turniertyp „'+esc(selectedEvent?.event_type||"unbekannt")+'“ ist noch kein eigenes Statistikmodul hinterlegt. Allgemeine Teilnehmer-, Ergebnis- und Ranglistendaten werden angezeigt.</p></div>';
+   html+='<div class="grid">'+metric("Bingos gesamt",totalBingos.toLocaleString("de-DE"))+metric("Gesamtpunkte",totalPoints.toLocaleString("de-DE"))+metric("Ergebnis-Einträge",results.length)+metric("Runden",rounds.length)+'</div>';
+   if(isBingo){
+    const modes={};rounds.forEach(r=>{const key=r.mode||"Normal";modes[key]??={rounds:0,points:0};modes[key].rounds++});
+    results.forEach(r=>{const rd=rounds.find(x=>x.id===r.round_id);if(rd){const key=rd.mode||"Normal";modes[key]??={rounds:0,points:0};modes[key].points+=Math.max(0,Number(r.points)||0)}});
+    html+='<div class="card"><h3>Bingo-Modi</h3>'+Object.entries(modes).map(([k,v])=>'<div class="item row between"><span>'+esc(k)+' · '+v.rounds+' Runden</span><strong>'+v.points+' Punkte</strong></div>').join("")+'</div>';
+   }else html+='<div class="card"><h3>Turnierverlauf</h3><p class="muted">Allgemeine Kennzahlen für '+esc(selectedEvent?.event_type||"dieses Turnier")+'. Spezifische Auswertungen werden je Turnierart ergänzt.</p></div>';
   }
-  html+='<div id="familyProfilePanel"></div>';
+ }else if(managerStatsTab==="participants"){
+  if(all){html+='<div class="card"><h3>Teilnehmer</h3><p class="muted">Wähle zuerst ein einzelnes Turnier aus, um dessen Rangliste zu sehen.</p></div>';}
+  else{
+   const rankingMap={};parts.forEach(p=>rankingMap[p.id]={id:p.id,name:p.display_name,family:p.family,bingos:0,points:0,entries:0});results.forEach(r=>{const p=rankingMap[r.participant_id];if(p){p.bingos+=Math.max(0,Number(r.count)||0);p.points+=Math.max(0,Number(r.points)||0);p.entries++}});
+   const ranking=Object.values(rankingMap).sort((a,b)=>b.points-a.points||b.bingos-a.bingos||a.name.localeCompare(b.name));
+   html+='<div class="card"><h3>Teilnehmer-Rangliste</h3><p class="muted">Alle Teilnehmer, unabhängig von der Familienzugehörigkeit.</p><input type="search" id="statsParticipantSearch" placeholder="Teilnehmer suchen …" oninput="filterStatsParticipants()" aria-label="Teilnehmer suchen"><div id="statsParticipantRows">'+(ranking.length?ranking.map((p,i)=>'<div class="item row between stats-participant-row" data-search="'+esc((p.name+' '+(p.family||'')).toLowerCase())+'"><span>'+(i+1)+'. '+esc(p.name)+(p.family?' ('+esc(p.family)+')':'')+'</span><strong>'+p.points.toLocaleString("de-DE")+' Punkte · '+p.bingos+' Bingos</strong></div>').join(""):'<p class="muted">Noch keine Teilnehmerergebnisse erfasst.</p>')+'</div></div>';
+  }
+ }else if(managerStatsTab==="family"){
+  const familyMembers=[...new Map(managerStatsCache.participants.filter(p=>ids.has(p.event_id)&&familyPart(p)).map(p=>[p.member_id,memberById.get(p.member_id)])).values()].filter(Boolean).sort((a,b)=>a.display_name.localeCompare(b.display_name));
+  html+='<div class="card"><h3>Familienprofile</h3><p class="muted">Ausschließlich bestätigte WeFamily-Mitglieder. Die Profile fassen deren Ergebnisse über alle Turniere zusammen.</p>'+(familyMembers.length?familyMembers.map(m=>'<div class="item row between"><strong>'+esc(m.display_name)+'</strong><button class="small" onclick="openFamilyMemberProfile(\\''+m.id+'\\')">Profil öffnen</button></div>').join(""):'<p class="muted">Keine verknüpften Familienmitglieder mit Ergebnissen gefunden.</p>')+'</div><div id="familyProfilePanel"></div>';
  }
  $("managerStatsReport").innerHTML=html;
+}
+function filterStatsParticipants(){
+ const q=($("statsParticipantSearch")?.value||"").toLowerCase();
+ document.querySelectorAll(".stats-participant-row").forEach(row=>{row.style.display=(row.dataset.search||"").includes(q)?"":"none";});
 }
 async function openFamilyMemberProfile(memberId){
  const m=managerStatsCache.members.find(x=>x.id===memberId&&x.is_family_member);
