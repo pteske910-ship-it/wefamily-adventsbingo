@@ -124,7 +124,24 @@
    <div class="manager-module-head"><div class="manager-module-mark" aria-hidden="true">＋</div><div><h3>Weitere Spielmodule</h3><p class="muted">Weitere Module können später hier ergänzt werden.</p></div></div>
    <p class="muted">Der Spielmanager ist als zentrale Plattform aufgebaut. Neue Module bekommen hier ihren eigenen Bereich, ohne das Bingo-Modul zu verändern.</p>
   </article>
+  <article class="card manager-module">
+   <div class="manager-module-head"><div class="manager-module-mark" aria-hidden="true">📊</div><div><h3>Statistiken</h3><p class="muted">Gesamtüberblick und getrennte Auswertungen je Turnier</p></div></div>
+   <p class="muted">Vergleiche Turniere und öffne die Detailstatistik eines einzelnen Events.</p>
+   <div class="actions"><button class="primary" type="button" onclick="openManagerStats()">Statistik öffnen</button></div>
+  </article>
  </div>
+</section>
+<section id="managerStatsView" class="wrap hidden" aria-label="Turnierstatistiken">
+ <div class="card">
+  <div class="row between"><div><h2>📊 Statistiken</h2><p class="muted">Turnierübergreifende Kennzahlen und getrennte Detailauswertungen.</p></div><span class="pill">Zentral</span></div>
+  <div class="actions no-print"><button onclick="closeManagerStats()">← Zur Startseite</button><button class="primary" onclick="loadManagerStats()">Aktualisieren</button></div>
+ </div>
+ <div class="card">
+  <label for="managerStatsEvent">Auswertung auswählen</label>
+  <select id="managerStatsEvent" onchange="renderManagerStats()"><option value="__all">Gesamtstatistik – alle Turniere</option></select>
+  <p id="managerStatsStatus" class="muted" role="status">Turniere werden geladen …</p>
+ </div>
+ <div id="managerStatsReport"></div>
 </section>
 <section id="managerInternalFolderView" class="wrap hidden">
  <div class="card">
@@ -202,6 +219,63 @@ let db=loadDB();
 let centralMembers=[];let canManageMembers=false;let isOwnerSession=false;let canAccessInternalFolder=false;let internalFolder=null;
 function persist(){localStorage.setItem("wf-adventbingo-v01",JSON.stringify(db));renderAll()}
 function showTab(id){if(id==="members"&&!canManageMembers)return;document.querySelectorAll(".pane").forEach(x=>x.classList.toggle("hidden",x.id!==id));document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.tab===id));if(id==="internal"){renderInternal();}else if(id==="results"){renderRoomStats();}else if(id==="members"&&isOwnerSession){loadMemberAccess();}}
+let managerStatsEvents=[],managerStatsCache={};
+async function openManagerStats(){
+ $("managerHome").classList.add("hidden");$("managerInternalFolderView").classList.add("hidden");$("appMain").classList.add("hidden");
+ $("managerStatsView").classList.remove("hidden");$("managerHomeButton").classList.add("hidden");$("headerTitle").textContent="WeFamily Spielmanager · Statistiken";
+ await loadManagerStats();
+}
+function closeManagerStats(){
+ $("managerStatsView").classList.add("hidden");$("managerHome").classList.remove("hidden");$("headerTitle").textContent="WeFamily Spielmanager";
+}
+async function loadManagerStats(){
+ const status=$("managerStatsStatus"),report=$("managerStatsReport");
+ status.textContent="Turniere und Ergebnisse werden geladen …";report.innerHTML="";
+ const {data:userData}=await supabaseClient.auth.getUser();if(!userData?.user){status.textContent="Sitzung abgelaufen. Bitte erneut anmelden.";return;}
+ const [eventsQ,participantsQ,roundsQ,resultsQ]=await Promise.all([
+  supabaseClient.from("events").select("id,title,event_type,status,created_at,settings").order("created_at",{ascending:true}),
+  supabaseClient.from("event_participants").select("id,event_id,display_name,family,member_id"),
+  supabaseClient.from("rounds").select("id,event_id,round_number,mode,points_per_bingo"),
+  supabaseClient.from("bingo_results").select("id,event_id,round_id,participant_id,session_key,count,bingo_no,place,points,created_at")
+ ]);
+ const err=[eventsQ,participantsQ,roundsQ,resultsQ].find(x=>x.error);
+ if(err){status.textContent="Statistikdaten konnten nicht geladen werden: "+err.error.message;return;}
+ managerStatsEvents=eventsQ.data||[];
+ managerStatsCache={participants:participantsQ.data||[],rounds:roundsQ.data||[],results:resultsQ.data||[]};
+ const select=$("managerStatsEvent"),old=select.value||"__all";
+ select.innerHTML='<option value="__all">Gesamtstatistik – alle Turniere</option>'+managerStatsEvents.map(e=>'<option value="'+esc(e.id)+'">'+esc(e.title||"Unbenanntes Turnier")+' · '+esc(e.event_type||"Turnier")+'</option>').join("");
+ select.value=[...managerStatsEvents.map(e=>e.id),"__all"].includes(old)?old:"__all";
+ status.textContent=managerStatsEvents.length+" Turnier(e) gefunden. Einzelne Turniere werden separat ausgewertet.";
+ renderManagerStats();
+}
+function renderManagerStats(){
+ const selected=$("managerStatsEvent").value,all=selected==="__all",events=all?managerStatsEvents:managerStatsEvents.filter(e=>e.id===selected);
+ const ids=new Set(events.map(e=>e.id)),parts=managerStatsCache.participants.filter(p=>ids.has(p.event_id)),rounds=managerStatsCache.rounds.filter(r=>ids.has(r.event_id)),results=managerStatsCache.results.filter(r=>ids.has(r.event_id));
+ const activeIds=new Set(results.map(r=>r.participant_id)),sessions=new Set(results.map(r=>r.session_key).filter(Boolean));
+ const totalBingos=results.reduce((n,r)=>n+Math.max(0,Number(r.count)||0),0),totalPoints=results.reduce((n,r)=>n+Math.max(0,Number(r.points)||0),0);
+ const selectedEvent=events[0],isBingo=!all&&/bingo/i.test(selectedEvent?.event_type||"");
+ const metric=(label,value)=>'<div class="card"><div class="muted">'+label+'</div><div class="stat">'+value+'</div></div>';
+ let html='<div class="grid">'+metric("Turniere",events.length)+metric("Teilnehmer im Turnierstamm",parts.length)+metric("Aktive Teilnehmer",activeIds.size)+metric("Erfasste Spieltage",sessions.size)+'</div>';
+ if(all){
+  const types={};events.forEach(e=>types[e.event_type||"Sonstiges"]=(types[e.event_type||"Sonstiges"]||0)+1);
+  html+='<div class="card"><h3>Turnierübersicht</h3>'+(events.length?events.map(e=>{const ep=managerStatsCache.participants.filter(p=>p.event_id===e.id),er=managerStatsCache.results.filter(r=>r.event_id===e.id),active=new Set(er.map(r=>r.participant_id)).size;return '<div class="item row between"><span><strong>'+esc(e.title||"Unbenanntes Turnier")+'</strong><br><small class="muted">'+esc(e.event_type||"Turnier")+' · '+esc(e.status||"")+'</small></span><span class="muted">'+ep.length+' Teilnehmer · '+active+' aktiv · '+er.length+' Ergebnisse</span><button class="small" onclick="openEventStats(\''+e.id+'\')">Details</button></div>'}).join(""):'<p class="muted">Noch keine Turniere angelegt.</p>')+'</div>';
+  html+='<div class="card"><h3>Turnierarten</h3>'+Object.entries(types).map(([k,v])=>'<div class="item row between"><span>'+esc(k)+'</span><strong>'+v+'</strong></div>').join("")+'</div>';
+ }else{
+  const byParticipant={};results.forEach(r=>{const p=parts.find(x=>x.id===r.participant_id);if(!p)return;const key=p.id;byParticipant[key]??={name:p.display_name,family:p.family,bingos:0,points:0,entries:0};byParticipant[key].bingos+=Math.max(0,Number(r.count)||0);byParticipant[key].points+=Math.max(0,Number(r.points)||0);byParticipant[key].entries++});
+  const ranking=Object.values(byParticipant).sort((a,b)=>b.points-a.points||b.bingos-a.bingos||a.name.localeCompare(b.name));
+  html+='<div class="grid">'+metric("Ergebnis-Einträge",results.length)+metric("Runden",rounds.length)+metric("Gesamtpunkte",totalPoints.toLocaleString("de-DE"))+'</div>';
+  html+='<div class="card"><h3>Teilnehmer-Rangliste</h3>'+(ranking.length?ranking.map((p,i)=>'<div class="item row between"><span>'+(i+1)+'. '+esc(p.name)+(p.family?' ('+esc(p.family)+')':'')+'</span><strong>'+p.points.toLocaleString("de-DE")+' Punkte</strong></div>').join(""):'<p class="muted">Noch keine Teilnehmerergebnisse erfasst.</p>')+'</div>';
+  if(isBingo){
+   const modes={};rounds.forEach(r=>{const key=r.mode||"Normal";modes[key]??={rounds:0,points:0};modes[key].rounds++});
+   results.forEach(r=>{const rd=rounds.find(x=>x.id===r.round_id);if(rd){const key=rd.mode||"Normal";modes[key]??={rounds:0,points:0};modes[key].points+=Math.max(0,Number(r.points)||0)}});
+   html+='<div class="grid">'+metric("Bingos gesamt",totalBingos.toLocaleString("de-DE"))+metric("Bingo-Punkte",totalPoints.toLocaleString("de-DE"))+'</div><div class="card"><h3>Bingo-Modi</h3>'+Object.entries(modes).map(([k,v])=>'<div class="item row between"><span>'+esc(k)+' · '+v.rounds+' Runden</span><strong>'+v.points.toLocaleString("de-DE")+' Punkte</strong></div>').join("")+'</div>';
+  }else{
+   html+='<div class="card"><h3>Turnierspezifische Auswertung</h3><p class="muted">Für den Turniertyp „'+esc(selectedEvent?.event_type||"unbekannt")+'“ ist noch kein eigenes Statistikmodul hinterlegt. Allgemeine Teilnehmer-, Ergebnis- und Ranglistendaten werden bereits getrennt angezeigt.</p></div>';
+  }
+ }
+ $("managerStatsReport").innerHTML=html;
+}
+function openEventStats(id){$("managerStatsEvent").value=id;renderManagerStats();window.scrollTo({top:0,behavior:"smooth"});}
 function openManagerInternalFolder(){
  if(!canAccessInternalFolder)return alert("Du hast keine Freigabe für diesen Bereich.");
  $("managerHome").classList.add("hidden");
