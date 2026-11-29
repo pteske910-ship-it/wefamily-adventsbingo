@@ -243,26 +243,41 @@ async function openManagerStats(){
 function closeManagerStats(){
  $("managerStatsView").classList.add("hidden");$("managerHome").classList.remove("hidden");$("headerTitle").textContent="WeFamily Spielmanager";
 }
+async function fetchAllStatsRows(makeQuery){
+ const pageSize=1000,batchPages=6,all=[];
+ for(let base=0;;base+=pageSize*batchPages){
+  const requests=Array.from({length:batchPages},(_,i)=>makeQuery().range(base+i*pageSize,base+(i+1)*pageSize-1));
+  const pages=await Promise.all(requests);
+  const failed=pages.find(x=>x.error);if(failed)throw failed.error;
+  let received=0;
+  for(const page of pages){const rows=page.data||[];all.push(...rows);received+=rows.length;}
+  if(received<pageSize*batchPages)break;
+ }
+ return all;
+}
 async function loadManagerStats(){
  const status=$("managerStatsStatus"),report=$("managerStatsReport");
- status.textContent="Turniere und Ergebnisse werden geladen …";report.innerHTML="";
+ status.textContent="Turniere und Ergebnisse werden vollständig geladen …";report.innerHTML="";
  const {data:userData}=await supabaseClient.auth.getUser();if(!userData?.user){status.textContent="Sitzung abgelaufen. Bitte erneut anmelden.";return;}
- const [eventsQ,participantsQ,roundsQ,resultsQ,membersQ]=await Promise.all([
-  supabaseClient.from("events").select("id,title,event_type,status,created_at,settings").order("created_at",{ascending:true}),
-  supabaseClient.from("event_participants").select("id,event_id,display_name,family,member_id"),
-  supabaseClient.from("rounds").select("id,event_id,round_number,mode,points_per_bingo"),
-  supabaseClient.from("bingo_results").select("id,event_id,round_id,participant_id,session_key,count,bingo_no,place,points,created_at"),
-  supabaseClient.from("members").select("id,display_name,family,is_family_member,is_active")
- ]);
- const err=[eventsQ,participantsQ,roundsQ,resultsQ,membersQ].find(x=>x.error);
- if(err){status.textContent="Statistikdaten konnten nicht geladen werden: "+err.error.message;return;}
- managerStatsEvents=eventsQ.data||[];
- managerStatsCache={participants:participantsQ.data||[],rounds:roundsQ.data||[],results:resultsQ.data||[],members:membersQ.data||[]};
- const select=$("managerStatsEvent"),old=select.value||"__all";
- select.innerHTML='<option value="__all">Gesamtstatistik – alle Turniere</option>'+managerStatsEvents.map(e=>'<option value="'+esc(e.id)+'">'+esc(e.title||"Unbenanntes Turnier")+' · '+esc(e.event_type||"Turnier")+'</option>').join("");
- select.value=[...managerStatsEvents.map(e=>e.id),"__all"].includes(old)?old:"__all";
- status.textContent=managerStatsEvents.length+" Turnier(e) gefunden. Allgemeine Kennzahlen sind für alle Teilnehmer sichtbar; persönliche Profile nur für Familienmitglieder.";
- renderManagerStats();
+ try{
+  const [events,participants,rounds,results,members]=await Promise.all([
+   fetchAllStatsRows(()=>supabaseClient.from("events").select("id,title,event_type,status,created_at,settings").order("created_at",{ascending:true}).order("id",{ascending:true})),
+   fetchAllStatsRows(()=>supabaseClient.from("event_participants").select("id,event_id,display_name,family,member_id").order("id",{ascending:true})),
+   fetchAllStatsRows(()=>supabaseClient.from("rounds").select("id,event_id,round_number,mode,points_per_bingo").order("id",{ascending:true})),
+   fetchAllStatsRows(()=>supabaseClient.from("bingo_results").select("id,event_id,round_id,participant_id,session_key,count,bingo_no,place,points,created_at").order("id",{ascending:true})),
+   fetchAllStatsRows(()=>supabaseClient.from("members").select("id,display_name,family,is_family_member,is_active").order("id",{ascending:true}))
+  ]);
+  managerStatsEvents=events;
+  managerStatsCache={participants,rounds,results,members};
+  const select=$("managerStatsEvent"),old=select.value||"__all";
+  select.innerHTML='<option value="__all">Gesamtstatistik – alle Turniere</option>'+managerStatsEvents.map(e=>'<option value="'+esc(e.id)+'">'+esc(e.title||"Unbenanntes Turnier")+' · '+esc(e.event_type||"Turnier")+'</option>').join("");
+  select.value=[...managerStatsEvents.map(e=>e.id),"__all"].includes(old)?old:"__all";
+  status.textContent=managerStatsEvents.length+" Turnier(e), "+participants.length+" Teilnehmerzuordnungen, "+rounds.length+" Runden und "+results.length+" Ergebnisse vollständig geladen. Allgemeine Kennzahlen sind für alle Teilnehmer sichtbar; persönliche Profile nur für Familienmitglieder.";
+  renderManagerStats();
+ }catch(error){
+  status.textContent="Statistikdaten konnten nicht vollständig geladen werden: "+(error?.message||String(error));
+  console.error("WeFamily statistics load failed",error);
+ }
 }
 let managerStatsTab="overview";
 function setManagerStatsTab(tab){managerStatsTab=tab;renderManagerStats();}
