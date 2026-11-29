@@ -94,7 +94,7 @@
 #familyProfilePanel>.card{margin-top:0}
 @media(max-width:650px){.family-profile-list{grid-template-columns:1fr}.family-profile-entry{padding:11px}.family-profile-open{font-size:.76rem}.stats-tabs button{flex:1;min-width:0;padding:10px 8px}}
 .stats-chart h3{margin-bottom:8px}.stats-chart-scroll{width:100%;overflow-x:auto}.stats-chart svg{display:block;width:100%;min-width:420px;height:auto;max-height:230px;color:var(--text,#eee)}.stats-chart p{margin:4px 0 0;font-size:.85rem}
-</style></head>
+.stats-chart-scroll{width:100%;overflow-x:auto}.stats-chart{display:block;width:100%;min-width:520px;height:auto;max-height:360px}.chart-label{font-size:12px;fill:var(--muted,#aaa)}.chart-value{font-size:12px;fill:var(--text,#eee)}.chart-bar{fill:#8b5cf6;opacity:.85}.chart-line{fill:none;stroke:#a78bfa;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.chart-dot{fill:#c4b5fd;stroke:#7c3aed;stroke-width:2}.stats-metric{min-width:0}.stats-tabs{display:flex;gap:8px;flex-wrap:wrap}.stats-tabs button{min-width:110px}@media(max-width:650px){.stats-tabs button{flex:1 1 30%;min-width:0}.stats-chart{min-width:500px}.stats-metric .stat{font-size:1.35rem}}</style></head>
 <body>
 <div id="introSplash" aria-label="WeFamily fliegt über den Nordpol" hidden>
  <img class="introSleigh" data-src="wefamily-sleigh.webp" alt="WeFamily-Schlitten mit Pinguin und zwei Rentieren">
@@ -266,41 +266,66 @@ async function loadManagerStats(){
 }
 let managerStatsTab="overview";
 function setManagerStatsTab(tab){managerStatsTab=tab;renderManagerStats();}
-function statsBarChart(title,items,valueKey,valueLabel){
- if(!items.length)return '<div class="card"><h3>'+title+'</h3><p class="muted">Noch keine ausreichenden Daten für einen Verlauf vorhanden.</p></div>';
- const max=Math.max(1,...items.map(x=>Number(x[valueKey])||0)),w=640,h=190,left=34,right=12,top=14,bottom=38,plotH=h-top-bottom,slot=(w-left-right)/items.length,bar=Math.min(42,slot*.58);
- const bars=items.map((x,i)=>{const v=Math.max(0,Number(x[valueKey])||0),bh=(v/max)*plotH,xx=left+i*slot+(slot-bar)/2,yy=top+plotH-bh,label=String(x.label||"");return '<rect x="'+xx.toFixed(1)+'" y="'+yy.toFixed(1)+'" width="'+bar.toFixed(1)+'" height="'+Math.max(1,bh).toFixed(1)+'" rx="4" fill="currentColor" opacity=".82"><title>'+esc(label)+': '+v+' '+esc(valueLabel)+'</title></rect><text x="'+(left+i*slot+slot/2).toFixed(1)+'" y="'+(h-12)+'" text-anchor="middle" fill="currentColor" font-size="11">'+esc(label.length>9?label.slice(0,8)+'…':label)+'</text><text x="'+(left+i*slot+slot/2).toFixed(1)+'" y="'+Math.max(11,yy-5).toFixed(1)+'" text-anchor="middle" fill="currentColor" font-size="11">'+v+'</text>';}).join("");
- return '<div class="card stats-chart"><h3>'+title+'</h3><div class="stats-chart-scroll"><svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc(title)+'">'+[0,.25,.5,.75,1].map(t=>'<line x1="'+left+'" x2="'+(w-right)+'" y1="'+(top+plotH*(1-t))+'" y2="'+(top+plotH*(1-t))+'" stroke="currentColor" opacity=".13"/>').join("")+bars+'</svg></div><p class="muted">'+esc(valueLabel)+' je Runde</p></div>';
+function statsSvgBars(items,valueKey,labelKey){
+ if(!items.length)return '<p class="muted">Für diese Auswertung liegen noch keine Daten vor.</p>';
+ const max=Math.max(1,...items.map(x=>Number(x[valueKey])||0)),w=680,row=42,h=items.length*row+20,left=150,plot=w-left-20;
+ return '<div class="stats-chart-scroll"><svg class="stats-chart" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Balkendiagramm">'+items.map((x,i)=>{const y=12+i*row,v=Math.max(0,Number(x[valueKey])||0),bw=v/max*plot;return '<text x="0" y="'+(y+19)+'" class="chart-label">'+esc(String(x[labelKey]).slice(0,20))+'</text><rect x="'+left+'" y="'+y+'" width="'+bw+'" height="24" rx="6" class="chart-bar"/><text x="'+(left+bw+8)+'" y="'+(y+18)+'" class="chart-value">'+v.toLocaleString("de-DE")+'</text>'}).join("")+'</svg></div>';
+}
+function statsSvgLine(items,valueKey,labelKey){
+ if(!items.length)return '<p class="muted">Für diese Auswertung liegen noch keine Daten vor.</p>';
+ const w=680,h=230,left=42,right=18,top=18,bottom=52,plotW=w-left-right,plotH=h-top-bottom,max=Math.max(1,...items.map(x=>Number(x[valueKey])||0));
+ const coords=items.map((x,i)=>({x:left+(items.length===1?plotW/2:i*plotW/(items.length-1)),y:top+plotH-(Number(x[valueKey])||0)/max*plotH,v:Number(x[valueKey])||0,label:String(x[labelKey])}));
+ const path=coords.map((p,i)=>(i?"L":"M")+p.x.toFixed(1)+" "+p.y.toFixed(1)).join(" ");
+ return '<div class="stats-chart-scroll"><svg class="stats-chart" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Verlaufsgrafik"><path d="'+path+'" class="chart-line"/>'+coords.map((p,i)=>'<circle cx="'+p.x+'" cy="'+p.y+'" r="4" class="chart-dot"><title>'+esc(p.label)+': '+p.v+'</title></circle><text x="'+p.x+'" y="'+(h-24)+'" text-anchor="middle" class="chart-label">'+esc(p.label.slice(0,10))+'</text>').join("")+'</svg></div>';
 }
 function renderManagerStats(){
  const selected=$("managerStatsEvent").value,all=selected==="__all",events=all?managerStatsEvents:managerStatsEvents.filter(e=>e.id===selected);
  const ids=new Set(events.map(e=>e.id)),parts=managerStatsCache.participants.filter(p=>ids.has(p.event_id)),rounds=managerStatsCache.rounds.filter(r=>ids.has(r.event_id)),results=managerStatsCache.results.filter(r=>ids.has(r.event_id));
  const memberById=new Map(managerStatsCache.members.map(m=>[m.id,m]));
- const familyPart=p=>!!(p.member_id&&memberById.get(p.member_id)?.is_family_member);
  const activeIds=new Set(results.map(r=>r.participant_id)),sessions=[...new Set(results.map(r=>r.session_key).filter(Boolean))];
  const totalBingos=results.reduce((n,r)=>n+Math.max(0,Number(r.count)||0),0),totalPoints=results.reduce((n,r)=>n+Math.max(0,Number(r.points)||0),0);
  const selectedEvent=events[0],isBingo=!all&&/bingo/i.test(selectedEvent?.event_type||"");
- const metric=(label,value)=>'<div class="card"><div class="muted">'+label+'</div><div class="stat">'+value+'</div></div>';
- const tabs=[["overview","Übersicht"],["participants","Teilnehmer"],["family","Familienprofile"]];
+ const metric=(label,value)=>'<div class="card stats-metric"><div class="muted">'+label+'</div><div class="stat">'+value+'</div></div>';
+ const tabs=[["overview","Übersicht"],["development","Entwicklung"],["analysis","Analyse"],["participants","Teilnehmer"],["family","Familienprofile"]];
  let html='<div class="actions stats-tabs no-print">'+tabs.map(([key,label])=>'<button class="'+(managerStatsTab===key?'primary':'')+'" onclick="setManagerStatsTab(\''+key+'\')">'+label+'</button>').join("")+'</div>';
  if(managerStatsTab!=="family")html+='<div class="grid">'+metric("Turniere",events.length)+metric("Teilnehmer im Turnierstamm",parts.length)+metric("Aktive Teilnehmer",activeIds.size)+metric("Erfasste Spieltage",sessions.length)+'</div>';
  if(managerStatsTab==="overview"){
   if(all){
    const types={};events.forEach(e=>types[e.event_type||"Sonstiges"]=(types[e.event_type||"Sonstiges"]||0)+1);
+   const totals=events.map(e=>{const er=managerStatsCache.results.filter(r=>r.event_id===e.id);return {name:e.title||"Turnier",points:er.reduce((n,r)=>n+(Number(r.points)||0),0),entries:er.length,active:new Set(er.map(r=>r.participant_id)).size};});
+   html+='<div class="card"><h3>Turniervergleich</h3><p class="muted">Gespeicherte Punkte je Turnier. Unterschiedliche Spielsysteme werden nicht zu einer gemeinsamen Rangliste verrechnet.</p>'+statsSvgBars(totals,"points","name")+'</div>';
    html+='<div class="card"><h3>Turnierübersicht</h3>'+(events.length?events.map(e=>{const ep=managerStatsCache.participants.filter(p=>p.event_id===e.id),er=managerStatsCache.results.filter(r=>r.event_id===e.id),active=new Set(er.map(r=>r.participant_id)).size;return '<div class="item row between"><span><strong>'+esc(e.title||"Unbenanntes Turnier")+'</strong><br><small class="muted">'+esc(e.event_type||"Turnier")+' · '+esc(e.status||"")+'</small></span><span class="muted">'+ep.length+' Teilnehmer · '+active+' aktiv · '+er.length+' Ergebnisse</span><button class="small" onclick="openEventStats(\''+e.id+'\')">Details</button></div>'}).join(""):'<p class="muted">Noch keine Turniere angelegt.</p>')+'</div>';
    html+='<div class="card"><h3>Turnierarten</h3>'+Object.entries(types).map(([k,v])=>'<div class="item row between"><span>'+esc(k)+'</span><strong>'+v+'</strong></div>').join("")+'</div>';
-   const eventBars=events.map(e=>{const er=managerStatsCache.results.filter(r=>r.event_id===e.id),ep=managerStatsCache.participants.filter(p=>p.event_id===e.id);return {label:e.title||"Turnier",results:er.length,participants:ep.length};});
-   html+=statsBarChart("Erfasste Ergebnisse je Turnier",eventBars,"results","Ergebnisse")+statsBarChart("Teilnehmer im Turnierstamm je Turnier",eventBars,"participants","Teilnehmer");
   }else{
-   html+='<div class="grid">'+metric("Bingos gesamt",totalBingos.toLocaleString("de-DE"))+metric("Gesamtpunkte",totalPoints.toLocaleString("de-DE"))+metric("Ergebnis-Einträge",results.length)+metric("Runden",rounds.length)+'</div>';
-   const roundBars=rounds.slice().sort((a,b)=>(Number(a.round_number)||0)-(Number(b.round_number)||0)).map(rd=>{const rr=results.filter(r=>r.round_id===rd.id);return {label:"R"+(rd.round_number??"?"),bingos:rr.reduce((n,r)=>n+Math.max(0,Number(r.count)||0),0),points:rr.reduce((n,r)=>n+Math.max(0,Number(r.points)||0),0)};});
-   if(isBingo)html+=statsBarChart("Bingos je Runde",roundBars,"bingos","Bingos");
-   html+=statsBarChart("Punkte je Runde",roundBars,"points","Punkte");
+   html+='<div class="grid">'+metric("Erfasste Ergebnisse",results.length)+metric("Gesamtpunkte",totalPoints.toLocaleString("de-DE"))+metric("Teilnehmer aktiv",activeIds.size)+metric("Spieltage",sessions.length)+'</div>';
+   if(isBingo)html+='<div class="grid">'+metric("Bingos gesamt",totalBingos.toLocaleString("de-DE"))+metric("Runden",rounds.length)+'</div>';
+   html+='<div class="card"><h3>Turnierdaten</h3><p class="muted">'+esc(selectedEvent?.title||"Turnier")+' · '+esc(selectedEvent?.event_type||"Turnier")+'</p><p>Die vertiefte Entwicklung und Analyse findest du in den entsprechenden Reitern.</p></div>';
+  }
+ }else if(managerStatsTab==="development"){
+  if(all){
+   const byEvent=events.map(e=>{const er=managerStatsCache.results.filter(r=>r.event_id===e.id);return {name:e.title||"Turnier",points:er.reduce((n,r)=>n+(Number(r.points)||0),0),results:er.length};});
+   html+='<div class="card"><h3>Punkte nach Turnier</h3><p class="muted">Vergleich der gespeicherten Punkte; nicht als sportlicher Vergleich unterschiedlicher Turnierarten zu verstehen.</p>'+statsSvgBars(byEvent,"points","name")+'</div>';
+   html+='<div class="card"><h3>Ergebnisse nach Turnier</h3>'+statsSvgBars(byEvent,"results","name")+'</div>';
+  }else{
+   const bySession={};results.forEach(r=>{const k=r.session_key||"Ohne Spieltag";bySession[k]??={label:k,points:0,bingos:0,results:0,first:r.created_at||""};bySession[k].points+=Number(r.points)||0;bySession[k].bingos+=Math.max(0,Number(r.count)||0);bySession[k].results++;if(r.created_at&&(!bySession[k].first||r.created_at<bySession[k].first))bySession[k].first=r.created_at;});
+   const days=Object.values(bySession).sort((a,b)=>String(a.first).localeCompare(String(b.first)));
+   html+='<div class="card"><h3>Punkteentwicklung je Spieltag</h3>'+statsSvgLine(days,"points","label")+'</div>';
+   if(isBingo)html+='<div class="card"><h3>Bingo-Entwicklung je Spieltag</h3>'+statsSvgLine(days,"bingos","label")+'</div>';
+   html+='<div class="card"><h3>Spieltag für Spieltag</h3>'+statsSvgBars(days,"points","label")+'</div>';
+  }
+ }else if(managerStatsTab==="analysis"){
+  if(all){
+   html+='<div class="card"><h3>Analyse über alle Turniere</h3><p class="muted">Turnierarten werden getrennt betrachtet. Wähle ein einzelnes Turnier für spielartspezifische Kennzahlen.</p>'+statsSvgBars(events.map(e=>({name:e.title||"Turnier",participants:new Set(managerStatsCache.results.filter(r=>r.event_id===e.id).map(r=>r.participant_id)).size})),"participants","name")+'</div>';
+  }else{
+   const participation={};results.forEach(r=>{const k=r.session_key||"Ohne Spieltag";participation[k]??={label:k,players:new Set(),points:0};participation[k].players.add(r.participant_id);participation[k].points+=Number(r.points)||0;});
+   const activity=Object.values(participation).map(x=>({label:x.label,players:x.players.size,points:x.points}));
+   html+='<div class="card"><h3>Teilnehmeraktivität</h3><p class="muted">Anzahl unterschiedlicher Teilnehmer mit mindestens einem gespeicherten Ergebnis je Spieltag.</p>'+statsSvgLine(activity,"players","label")+'</div>';
    if(isBingo){
-    const modes={};rounds.forEach(r=>{const key=r.mode||"Normal";modes[key]??={rounds:0,points:0};modes[key].rounds++});
-    results.forEach(r=>{const rd=rounds.find(x=>x.id===r.round_id);if(rd){const key=rd.mode||"Normal";modes[key]??={rounds:0,points:0};modes[key].points+=Math.max(0,Number(r.points)||0)}});
-    html+='<div class="card"><h3>Bingo-Modi</h3>'+Object.entries(modes).map(([k,v])=>'<div class="item row between"><span>'+esc(k)+' · '+v.rounds+' Runden</span><strong>'+v.points+' Punkte</strong></div>').join("")+'</div>';
-   }else html+='<div class="card"><h3>Turnierverlauf</h3><p class="muted">Allgemeine Kennzahlen für '+esc(selectedEvent?.event_type||"dieses Turnier")+'. Spezifische Auswertungen werden je Turnierart ergänzt.</p></div>';
+    const modes={};rounds.forEach(r=>{const key=r.mode||"Normal";modes[key]??={name:key,rounds:0,points:0,bingos:0};modes[key].rounds++;});
+    results.forEach(r=>{const rd=rounds.find(x=>x.id===r.round_id);if(rd){const key=rd.mode||"Normal";modes[key]??={name:key,rounds:0,points:0,bingos:0};modes[key].points+=Number(r.points)||0;modes[key].bingos+=Math.max(0,Number(r.count)||0);}});
+    const modeRows=Object.values(modes);
+    html+='<div class="card"><h3>Bingo-Modi vergleichen</h3><p class="muted">Bingo-Anzahl und Punkte werden getrennt ausgewiesen.</p><h4>Punkte je Modus</h4>'+statsSvgBars(modeRows,"points","name")+'<h4>Bingos je Modus</h4>'+statsSvgBars(modeRows,"bingos","name")+'<div class="item">'+modeRows.map(x=>esc(x.name)+': '+x.rounds+' Runden · '+x.bingos+' Bingos · '+x.points+' Punkte').join("<br>")+'</div></div>';
+   }else html+='<div class="card"><h3>Turnierart-Analyse</h3><p class="muted">Für '+esc(selectedEvent?.event_type||"diese Turnierart")+' werden allgemeine Teilnehmeraktivität und gespeicherte Punkte gezeigt. Bingo-spezifische Kennzahlen sind hier ausgeblendet.</p></div>';
   }
  }else if(managerStatsTab==="participants"){
   if(all){html+='<div class="card"><h3>Teilnehmer</h3><p class="muted">Wähle zuerst ein einzelnes Turnier aus, um dessen Rangliste zu sehen.</p></div>';}
@@ -311,7 +336,7 @@ function renderManagerStats(){
   }
  }else if(managerStatsTab==="family"){
   const familyMembers=managerStatsCache.members.filter(m=>m.is_family_member).sort((a,b)=>a.display_name.localeCompare(b.display_name));
-  html+='<div class="card family-directory" id="familyDirectory"><div class="row between"><div><h3>Familienmitglieder</h3><p class="muted">Persönliche Statistiken und Meilensteine</p></div><span class="pill">'+familyMembers.length+' Profile</span></div><input type="search" id="familyProfileSearch" placeholder="Familienmitglied suchen …" oninput="filterFamilyProfiles()" aria-label="Familienmitglied suchen"><div id="familyProfileList" class="family-profile-list">'+(familyMembers.length?familyMembers.map(m=>'<button type="button" class="family-profile-entry" data-search="'+esc((m.display_name+' '+(m.family||'')).toLowerCase())+'" onclick="openFamilyMemberProfile(\''+m.id+'\')"><span class="family-avatar" aria-hidden="true">'+esc((m.display_name||'?').trim().charAt(0).toUpperCase())+'</span><span class="family-profile-name"><strong>'+esc(m.display_name)+'</strong><small>'+esc(m.family||'WeFamily-Mitglied')+'</small></span><span class="family-profile-open">Profil ansehen ›</span></button>').join(''):'<p class="muted">Noch keine Familienmitglieder angelegt.</p>')+'</div><p id="familyProfileNoResults" class="muted hidden">Kein passendes Familienmitglied gefunden.</p></div><div id="familyProfilePanel" class="hidden"></div>';
+  html+='<div class="card family-directory" id="familyDirectory"><div class="row between"><div><h3>Familienmitglieder</h3><p class="muted">Persönliche Statistiken und Meilensteine</p></div><span class="pill">'+familyMembers.length+' Profile</span></div><input type="search" id="familyProfileSearch" placeholder="Familienmitglied suchen …" oninput="filterFamilyProfiles()" aria-label="Familienmitglied suchen"><div id="familyProfileList" class="family-profile-list">'+(familyMembers.length?familyMembers.map(m=>'<button type="button" class="family-profile-entry" data-search="'+esc((m.display_name+' '+(m.family||'')).toLowerCase())+'" onclick="openFamilyMemberProfile(\''+m.id+'\')"><span class="family-avatar" aria-hidden="true">'+esc((m.display_name||'?').trim().charAt(0).toUpperCase())+'</span><span class="family-profile-name"><strong>'+esc(m.display_name)+'</strong><small>'+esc(m.family||'WeFamily-Mitglied')+'</small></span><span class="family-profile-open">Profil ansehen ›</span></button>').join(""):'<p class="muted">Noch keine Familienmitglieder angelegt.</p>')+'</div><p id="familyProfileNoResults" class="muted hidden">Kein passendes Familienmitglied gefunden.</p></div><div id="familyProfilePanel" class="hidden"></div>';
  }
  $("managerStatsReport").innerHTML=html;
 }
