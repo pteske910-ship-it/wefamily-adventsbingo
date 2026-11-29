@@ -569,12 +569,10 @@ async function verifyAndShowSession(user){
 }
 $("showRegisterButton").addEventListener("click",()=>showAuthView("register"));
 $("showLoginButton").addEventListener("click",()=>showAuthView("login"));
-let authReadyPromise=Promise.resolve();
+let manualLoginStarted=false;
 $("loginForm").addEventListener("submit",async e=>{
- e.preventDefault();const btn=$("loginButton");btn.disabled=true;showAuthMessage("Anmeldung läuft …");
+ e.preventDefault();manualLoginStarted=true;const btn=$("loginButton");btn.disabled=true;showAuthMessage("Anmeldung läuft …");
  try{
-  // Erst die einmalige Startprüfung abschließen, dann den neuen Login setzen.
-  await authReadyPromise;
   const {data,error}=await supabaseClient.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});
   if(error)throw error;
   const {data:stored,error:sessionError}=await supabaseClient.auth.getSession();
@@ -651,6 +649,8 @@ window.addEventListener("unhandledrejection",event=>{
   showAuthMessage("Technischer Fehler: "+(reason?.message||String(reason||"Unbekannter Fehler")));
  }
 });
-authReadyPromise=(async()=>{try{const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;await verifyAndShowSession(data.session?.user||null);}catch(err){showSignedOut();showAuthMessage("Anmeldung konnte nicht geprüft werden: "+err.message);}})();
+// Eine vorhandene Sitzung wird wiederhergestellt, darf aber niemals einen gerade
+// gestarteten manuellen Login blockieren oder dessen Oberfläche zurücksetzen.
+(async()=>{try{const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;if(!manualLoginStarted)await verifyAndShowSession(data.session?.user||null);}catch(err){if(!manualLoginStarted){showSignedOut();showAuthMessage("Anmeldung konnte nicht geprüft werden: "+err.message);}}})();
 
 </script></body></html>
