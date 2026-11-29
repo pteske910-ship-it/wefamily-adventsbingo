@@ -296,6 +296,7 @@ function statsSvgLine(items,valueKey,labelKey){
 function renderManagerStats(){
  const selected=$("managerStatsEvent").value,all=selected==="__all",events=all?managerStatsEvents:managerStatsEvents.filter(e=>e.id===selected);
  const ids=new Set(events.map(e=>e.id)),parts=managerStatsCache.participants.filter(p=>ids.has(p.event_id)),rounds=managerStatsCache.rounds.filter(r=>ids.has(r.event_id)),results=managerStatsCache.results.filter(r=>ids.has(r.event_id));
+ const roundById=new Map(rounds.map(r=>[r.id,r]));
  const memberById=new Map(managerStatsCache.members.map(m=>[m.id,m]));
  const activeIds=new Set(results.map(r=>r.participant_id)),sessions=[...new Set(results.map(r=>r.session_key).filter(Boolean))];
  const totalBingos=results.reduce((n,r)=>n+Math.max(0,Number(r.count)||0),0),totalPoints=results.reduce((n,r)=>n+Math.max(0,Number(r.points)||0),0);
@@ -337,7 +338,7 @@ function renderManagerStats(){
    html+='<div class="card"><h3>Teilnehmeraktivität</h3><p class="muted">Anzahl unterschiedlicher Teilnehmer mit mindestens einem gespeicherten Ergebnis je Spieltag.</p>'+statsSvgLine(activity,"players","label")+'</div>';
    if(isBingo){
     const modes={};rounds.forEach(r=>{const key=r.mode||"Normal";modes[key]??={name:key,rounds:0,points:0,bingos:0};modes[key].rounds++;});
-    results.forEach(r=>{const rd=rounds.find(x=>x.id===r.round_id);if(rd){const key=rd.mode||"Normal";modes[key]??={name:key,rounds:0,points:0,bingos:0};modes[key].points+=Number(r.points)||0;modes[key].bingos+=Math.max(0,Number(r.count)||0);}});
+    results.forEach(r=>{const rd=roundById.get(r.round_id);if(rd){const key=rd.mode||"Normal";modes[key]??={name:key,rounds:0,points:0,bingos:0};modes[key].points+=Number(r.points)||0;modes[key].bingos+=Math.max(0,Number(r.count)||0);}});
     const modeRows=Object.values(modes);
     html+='<div class="card"><h3>Bingo-Modi vergleichen</h3><p class="muted">Bingo-Anzahl und Punkte werden getrennt ausgewiesen.</p><h4>Punkte je Modus</h4>'+statsSvgBars(modeRows,"points","name")+'<h4>Bingos je Modus</h4>'+statsSvgBars(modeRows,"bingos","name")+'<div class="item">'+modeRows.map(x=>esc(x.name)+': '+x.rounds+' Runden · '+x.bingos+' Bingos · '+x.points+' Punkte').join("<br>")+'</div></div>';
    }else html+='<div class="card"><h3>Turnierart-Analyse</h3><p class="muted">Für '+esc(selectedEvent?.event_type||"diese Turnierart")+' werden allgemeine Teilnehmeraktivität und gespeicherte Punkte gezeigt. Bingo-spezifische Kennzahlen sind hier ausgeblendet.</p></div>';
