@@ -303,11 +303,23 @@ async function setFamilyMember(id,checked){
  if(error){alert("Familienzugehörigkeit konnte nicht gespeichert werden: "+error.message);await loadCentralMembers();return;}
  m.is_family_member=!!checked;renderMembers();
 }
+async function deleteCentralMember(id){
+ const m=centralMembers.find(x=>x.id===id);if(!m)return;
+ if(!confirm("Mitglied „"+m.display_name+(m.family?" ("+m.family+")":"")+"“ wirklich endgültig löschen?"))return;
+ const localLinks=(db.players||[]).filter(p=>p.memberId===id);
+ if(localLinks.length){alert("Dieses Mitglied ist noch mit lokalen Bingo-Teilnehmerdaten verknüpft. Zum Schutz der bestehenden Bingo-Zuordnungen ist das Löschen gesperrt. Du kannst es stattdessen deaktivieren.");return;}
+ const {count,error:checkError}=await supabaseClient.from("event_participants").select("id",{count:"exact",head:true}).eq("member_id",id);
+ if(checkError){alert("Verknüpfungen konnten nicht geprüft werden: "+checkError.message+" — Löschen wurde vorsichtshalber abgebrochen.");return;}
+ if(count>0){alert("Dieses Mitglied ist noch mit "+count+" gespeicherten Event-Teilnahmen verknüpft. Zum Erhalt der Zuordnungen ist das Löschen gesperrt. Du kannst es stattdessen deaktivieren.");return;}
+ const {error}=await supabaseClient.from("members").delete().eq("id",id);
+ if(error){alert("Löschen fehlgeschlagen: "+error.message);return;}
+ await loadCentralMembers();
+}
 function renderMembers(){
  const el=$("memberList");if(!el)return;
  const familyCount=centralMembers.filter(m=>m.is_family_member).length;
  const countEl=$("memberFamilyCount");if(countEl)countEl.textContent=familyCount+" von "+centralMembers.length+" als Familienmitglied markiert.";
- el.innerHTML=centralMembers.map(m=>`<div class="item row between"><div><strong>${esc(m.display_name)}</strong>${m.family?` <span class="pill">${esc(m.family)}</span>`:""} <span class="muted">${m.is_active?"Aktiv":"Inaktiv"}</span></div><div class="row"><label class="family-check"><input type="checkbox" ${m.is_family_member?"checked":""} onchange="setFamilyMember('${m.id}',this.checked)"> Familienmitglied</label><button class="small" onclick="renameCentralMember('${m.id}')">Bearbeiten</button><button class="small ${m.is_active?"danger":""}" onclick="toggleCentralMember('${m.id}')">${m.is_active?"Deaktivieren":"Aktivieren"}</button></div></div>`).join("")||'<p class="muted">Noch keine Mitglieder angelegt.</p>';
+ el.innerHTML=centralMembers.map(m=>`<div class="item row between"><div><strong>${esc(m.display_name)}</strong>${m.family?` <span class="pill">${esc(m.family)}</span>`:""} <span class="muted">${m.is_active?"Aktiv":"Inaktiv"}</span></div><div class="row"><label class="family-check"><input type="checkbox" ${m.is_family_member?"checked":""} onchange="setFamilyMember('${m.id}',this.checked)"> Familienmitglied</label><button class="small" onclick="renameCentralMember('${m.id}')">Bearbeiten</button><button class="small ${m.is_active?"danger":""}" onclick="toggleCentralMember('${m.id}')">${m.is_active?"Deaktivieren":"Aktivieren"}</button><button class="small danger" onclick="deleteCentralMember('${m.id}')">Löschen</button></div></div>`).join("")||'<p class="muted">Noch keine Mitglieder angelegt.</p>';
 }
 
 function renderPlayers(){$("playerList").innerHTML=db.players.map(p=>'<div class="item row between"><strong>'+esc(p.name)+(p.family?' <span class="pill">('+esc(p.family)+')</span>':'')+'</strong><button class="small danger" onclick="delPlayer(\''+p.id+'\')">Entfernen</button></div>').join("")||'<p class="muted">Noch keine Teilnehmer angelegt.</p>'}
