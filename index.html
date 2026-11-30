@@ -454,7 +454,7 @@ function renderFamilyTournamentPicker(){
  const enrolled=new Set(db.players.map(p=>p.memberId).filter(Boolean));
  const available=centralMembers.filter(m=>m.is_active&&m.is_family_member&&!enrolled.has(m.id)&&((m.display_name+" "+(m.family||"")).toLocaleLowerCase("de").includes(q)));
  $("familyTournamentCount").textContent=available.length+" verfügbar";
- list.innerHTML=available.map(m=>'<label class="item row family-picker-row"><input type="checkbox" value="'+m.id+'"><span><strong>'+esc(m.display_name)+'</strong>'+(m.family?' <span class="pill">'+esc(m.family)+'</span>':'')+'</span></label>').join("")||'<p class="muted">Keine weiteren passenden Familienmitglieder verfügbar.</p>';
+ list.innerHTML=available.map(m=>'<label class="item row family-picker-row"><input type="checkbox" value="'+m.id+'"><span><strong>'+esc(m.display_name)+'</strong>'+(m.family?' ('+esc(m.family)+')':'')+'</span></label>').join("")||'<p class="muted">Keine weiteren passenden Familienmitglieder verfügbar.</p>';
 }
 function addSelectedFamilyPlayers(){
  const selected=[...$("familyTournamentList").querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);
@@ -613,7 +613,7 @@ async function deleteCentralMember(id){
 }
 function renderMembers(){
  const el=$("memberList");if(!el)return;
- el.innerHTML=centralMembers.map(m=>`<div class="item row between"><div><strong>${esc(m.display_name)}</strong>${m.family?` <span class="pill">${esc(m.family)}</span>`:""} <span class="muted">${m.is_active?"Aktiv":"Inaktiv"}</span></div><div class="row"><button class="small" onclick="renameCentralMember('${m.id}')">Bearbeiten</button><button class="small ${m.is_active?"danger":""}" onclick="toggleCentralMember('${m.id}')">${m.is_active?"Deaktivieren":"Aktivieren"}</button><button class="small danger" onclick="deleteCentralMember('${m.id}')">Löschen</button></div></div>`).join("")||'<p class="muted">Noch keine Mitglieder angelegt.</p>';
+ el.innerHTML=centralMembers.map(m=>`<div class="item row between"><div><strong>${esc(m.display_name)}</strong>${m.family?` (${esc(m.family)})`:""} <span class="muted">${m.is_active?"Aktiv":"Inaktiv"}</span></div><div class="row"><button class="small" onclick="renameCentralMember('${m.id}')">Bearbeiten</button><button class="small ${m.is_active?"danger":""}" onclick="toggleCentralMember('${m.id}')">${m.is_active?"Deaktivieren":"Aktivieren"}</button><button class="small danger" onclick="deleteCentralMember('${m.id}')">Löschen</button></div></div>`).join("")||'<p class="muted">Noch keine Mitglieder angelegt.</p>';
 }
 
 function renderPlayers(){renderPlayerMemberOptions();$("playerList").innerHTML=db.players.map(p=>{const member=p.memberId?centralMembers.find(m=>m.id===p.memberId):null;const name=member?.display_name||p.name;const family=member?.family??p.family;return '<div class="item row between"><strong>'+esc(name)+(family?' <span class="pill">('+esc(family)+')</span>':'')+'</strong><button class="small danger" onclick="delPlayer(\''+p.id+'\')">Entfernen</button></div>'}).join("")||'<p class="muted">Noch keine Teilnehmer angelegt.</p>'}
