@@ -550,7 +550,7 @@ async function addCentralMember(){
  const name=$("memberName").value.trim(),family=$("memberFamily").value.trim();if(!name)return alert("Bitte einen Anzeigenamen eingeben.");
  const {data}=await supabaseClient.auth.getUser();
  const {error}=await supabaseClient.from("members").insert({display_name:name,family,created_by:data.user.id});
- if(error){$("memberStatus").textContent=error.code==="23505"?"Dieses Mitglied mit dieser Familienangabe gibt es bereits.":"Anlegen fehlgeschlagen: "+error.message;return;}
+ if(error){$("memberStatus").textContent="Anlegen fehlgeschlagen: "+error.message;return;}
  $("memberName").value="";$("memberFamily").value="";await loadCentralMembers();
 }
 async function renameCentralMember(id){
