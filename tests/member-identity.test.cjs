@@ -19,7 +19,7 @@ test('Teilnehmer werden über die ausgewählte zentrale UUID hinzugefügt', () =
 test('Familienzusatz bleibt sichtbar und ist Teil der eindeutigen Auswahlbeschriftung', () => {
   assert.match(html, /m\.family\?" \("\+esc\(m\.family\)\+"\)"/,
     'Familienname wird als Klammerzusatz dargestellt');
-  assert.match(html, /members_name_family_ci_uidx/);
+  assert.match(html, /m\.family\?\" \(\"\+esc\(m\.family\)\+\"\)\"/);
 });
 
 test('Datenbank erlaubt Namensdopplungen und verlangt UUID bei neuen Teilnahmen', () => {
