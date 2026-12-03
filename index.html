@@ -213,6 +213,17 @@
 <section id="settings" class="pane hidden">
 <div class="card"><h2>Turnier-Einstellungen</h2><p class="muted">Lege ein Wertungssystem für das gesamte Turnier fest. Spieltage und Runden bleiben getrennt. Bei festen Punkten gelten die drei zentralen Werte für alle Runden des jeweiligen Spielmodus. Alternativ legst du eine zentrale Punktetabelle und die Anzahl der bepunkteten Plätze fest.</p><div class="row"><div class="field"><label for="roundCount">Anzahl der Runden</label><input id="roundCount" type="number" min="1" max="250" step="1" value="25"></div><button class="primary" onclick="applyRoundCount()">Rundenanzahl übernehmen</button></div><div class="card"><h3>Punktevergabe</h3><label>Wertungssystem</label><select id="scoringMode" onchange="setScoringMode(this.value)"><option value="mode">Feste Punkte je Spielmodus</option><option value="place">Punkte nach Platzierung</option></select><p id="fixedScoringHint" class="muted">Diese drei Werte gelten für alle Spieltage und alle Runden des jeweiligen Spielmodus.</p><div id="modePoints"><div class="grid"><div><label for="normalPoints">Normal · Punkte pro Bingo</label><input id="normalPoints" type="number" min="0" step="1" value="2" onchange="saveModePoints()"></div><div><label for="powerPoints">Power-up · Punkte pro Bingo</label><input id="powerPoints" type="number" min="0" step="1" value="1" onchange="saveModePoints()"></div><div><label for="blackoutPoints">Blackout · Punkte pro Bingo</label><input id="blackoutPoints" type="number" min="0" step="1" value="3" onchange="saveModePoints()"></div></div></div><div id="placePoints" class="hidden"><label>Punkte je Platzierung (Komma-getrennt)</label><input id="placementPoints" inputmode="numeric" value="10,8,7,6,5,4,3,2,1,1" onchange="savePlacementPoints()"><p id="placementCount" class="muted">10 Plätze erhalten Punkte.</p><p class="muted">Jeder Eintrag steht für einen Platz: Der erste Wert gilt für Platz 1, der zweite für Platz 2 usw. Die laufende Bingo-Nummer innerhalb der jeweiligen Runde bestimmt den Platz. Die Anzahl der eingetragenen Werte bestimmt, wie viele Plätze bepunktet werden.</p></div></div><div id="roundList"></div></div>
 <div class="card hidden" id="registrationAdminCard"><h2>👥 Kontoanfragen</h2><p class="muted">Nur der Eigentümer kann neue Registrierungen freigeben oder ablehnen.</p><div class="actions"><button class="primary" id="refreshRegistrationsButton" type="button">Anfragen aktualisieren</button></div><p id="registrationAdminStatus" class="muted" role="status">Noch nicht geladen.</p><div id="registrationRequests"></div></div>
+<div class="card" id="cloudSyncCard">
+<h2>☁️ Gemeinsamer Cloud-Spielstand</h2>
+<p class="muted">Der Spielstand wird zentral in Supabase gespeichert. Erst laden, vergleichen und den Schreibtest bestehen; danach kann die gemeinsame Bearbeitung aktiviert werden. Pascal und Heidi sehen denselben Datenbestand.</p>
+<div class="actions">
+<button class="primary" id="loadCloudEventButton" type="button">Cloud-Spielstand laden</button>
+<button id="cloudCompareButton" type="button" disabled>Inhalt vergleichen</button>
+<button id="cloudWriteTestButton" type="button" disabled>Cloud-Schreibtest</button>
+<button id="enableCloudEditButton" type="button" disabled>Cloud-Bearbeitung aktivieren</button>
+</div>
+<p id="cloudLoadStatus" class="muted" role="status">Noch nicht mit dem gemeinsamen Spielstand verbunden.</p>
+</div>
 <div class="card"><h2>Datensicherung</h2><p class="muted">Exportiere regelmäßig eine Sicherung. Import überschreibt den aktuellen lokalen Datenbestand.</p><div class="actions"><button class="primary" onclick="exportData()">Daten exportieren (JSON)</button><label class="tab" style="display:inline-block">Sicherung importieren<input id="importFile" type="file" accept="application/json" style="display:none" onchange="importData(event)"></label><button class="danger" onclick="resetData()">Alle lokalen Daten löschen</button></div></div>
 </section>
 </main><footer class="hidden" id="appFooter">WeFamily Spielmanager · Geschlossener Familienbereich</footer>
@@ -249,7 +260,152 @@ function loadDB(){
 }
 let db=loadDB();
 let centralMembers=[];let canManageMembers=false;let isOwnerSession=false;let canAccessInternalFolder=false;let internalFolder=null;let memberPage=0;const MEMBER_PAGE_SIZE=50;
-function persist(){localStorage.setItem("wf-adventbingo-v01",JSON.stringify(db));renderAll()}
+// CLOUD-SYNC-MAIN-V1
+let cloudReadOnly=false,cloudEditable=false,cloudComparePassed=false,cloudWriteTestPassed=false;
+let cloudSaveQueue=Promise.resolve(),cloudVersion=null,cloudBaseline=null,cloudSyncFunctionReady=false;
+const IMPORTED_EVENT_ID="9f575448-a1b6-4e07-990d-d73f3696b844";
+function sameCloudJSON(a,b){return JSON.stringify(a??null)===JSON.stringify(b??null)}
+function cloudMapBy(items,key){return new Map((items||[]).map(x=>[String(key(x)),x]))}
+function buildCloudOperations(before,after){
+ const ops=[],oldPlayers=cloudMapBy(before.players,x=>x.id),newPlayers=cloudMapBy(after.players,x=>x.id),
+ oldRounds=cloudMapBy(before.rounds,x=>x.n),newRounds=cloudMapBy(after.rounds,x=>x.n),
+ oldResults=cloudMapBy(before.results,x=>x.id),newResults=cloudMapBy(after.results,x=>x.id),
+ oldRooms=before.roomStats||{},newRooms=after.roomStats||{};
+ for(const [k,v] of newRounds)if(!oldRounds.has(k)||!sameCloudJSON(oldRounds.get(k),v))ops.push(["round","upsert",v]);
+ for(const [k,v] of newPlayers)if(!oldPlayers.has(k)||!sameCloudJSON(oldPlayers.get(k),v))ops.push(["participant","upsert",v]);
+ for(const [k,v] of oldResults)if(!newResults.has(k))ops.push(["result","delete",{id:v.id}]);
+ for(const [k,v] of newResults)if(!oldResults.has(k)||!sameCloudJSON(oldResults.get(k),v))ops.push(["result","upsert",v]);
+ for(const [k,v] of Object.entries(oldRooms))if(!(k in newRooms)){const [session,round]=k.split("|");ops.push(["room","delete",{session,round:Number(round)}]);}
+ for(const [k,v] of Object.entries(newRooms))if(!(k in oldRooms)||!sameCloudJSON(oldRooms[k],v)){const [session,round]=k.split("|");ops.push(["room","upsert",{session,round:Number(v.round||round),...v}]);}
+ for(const [k,v] of oldPlayers)if(!newPlayers.has(k))ops.push(["participant","delete",{id:v.id}]);
+ for(const [k,v] of oldRounds)if(!newRounds.has(k))ops.push(["round","delete",{n:v.n}]);
+ if(!sameCloudJSON(before.presence,after.presence)||!sameCloudJSON(before.attendance,after.attendance)||!sameCloudJSON(before.scoring,after.scoring))
+  ops.push(["meta","upsert",{presence:after.presence||{},attendance:after.attendance||{},scoring:after.scoring||{}}]);
+ return ops;
+}
+async function fetchCloudSnapshot(){
+ const eventQ=await supabaseClient.from("events").select("id,title,legacy_data,updated_at").eq("id",IMPORTED_EVENT_ID).single();
+ if(eventQ.error)throw eventQ.error;
+ const [pRes,rRes,bRes,roomRes]=await Promise.all([
+  fetchAllStatsRows(()=>supabaseClient.from("event_participants").select("id,display_name,family,source_participant_id,member_id").eq("event_id",IMPORTED_EVENT_ID).order("id")),
+  fetchAllStatsRows(()=>supabaseClient.from("rounds").select("id,round_number,mode,points_per_bingo,note").eq("event_id",IMPORTED_EVENT_ID).order("round_number")),
+  fetchAllStatsRows(()=>supabaseClient.from("bingo_results").select("id,source_result_id,round_id,participant_id,session_key,count,bingo_no,place,points,room_count").eq("event_id",IMPORTED_EVENT_ID).order("id")),
+  fetchAllStatsRows(()=>supabaseClient.from("room_statistics").select("session_key,round_id,start_count,current_count,peak_count,low_count,changes").eq("event_id",IMPORTED_EVENT_ID).order("session_key"))
+ ]);
+ const participantByDbId=new Map(pRes.map(p=>[p.id,p])),roundByDbId=new Map(rRes.map(r=>[r.id,r]));
+ const original=eventQ.data.legacy_data?.original||{};
+ const snapshot={
+  players:pRes.map(p=>({id:p.source_participant_id||p.id,memberId:p.member_id,name:p.display_name,family:p.family||""})),
+  rounds:rRes.map(r=>({n:r.round_number,mode:r.mode||"Normal",note:r.note||""})),
+  results:bRes.map(x=>{const p=participantByDbId.get(x.participant_id),r=roundByDbId.get(x.round_id);return {id:x.source_result_id||x.id,session:x.session_key,round:r?.round_number||1,playerId:p?.source_participant_id||p?.id||x.participant_id,count:Number(x.count)||1,bingoNo:x.bingo_no??null,place:x.place??null,points:x.points==null?0:Number(x.points),roomCount:x.room_count==null?null:Number(x.room_count)}}),
+  presence:original.presence&&typeof original.presence==="object"?original.presence:{},
+  attendance:original.attendance&&typeof original.attendance==="object"?original.attendance:{},
+  roomStats:Object.fromEntries(roomRes.map(x=>{const r=roundByDbId.get(x.round_id),key=x.session_key+"|"+(r?.round_number||"");return [key,{round:r?.round_number||0,start:x.start_count??0,current:x.current_count??0,peak:x.peak_count??0,low:x.low_count??0,changes:Array.isArray(x.changes)?x.changes:[]}]})),
+  scoring:original.scoring&&typeof original.scoring==="object"?original.scoring:{mode:"mode",normal:2,power:1,blackout:3,placements:[10,8,7,6,5,4,3,2,1,1]}
+ };
+ return {snapshot,event:eventQ.data};
+}
+function cloudComparable(d){
+ return {
+  players:d.players.map(p=>({id:p.id,memberId:p.memberId||null,name:p.name,family:p.family||""})).sort((a,b)=>a.id.localeCompare(b.id)),
+  rounds:d.rounds.map(r=>({n:Number(r.n),mode:r.mode||"Normal",note:r.note||""})).sort((a,b)=>a.n-b.n),
+  results:d.results.map(x=>({id:x.id,session:x.session||"Spieltag",round:Number(x.round),playerId:x.playerId,count:Math.max(1,Number(x.count)||1),bingoNo:x.bingoNo??null,place:x.place??null,points:x.points==null?0:Number(x.points),roomCount:x.roomCount==null?null:Number(x.roomCount)})).sort((a,b)=>a.id.localeCompare(b.id)),
+  roomStats:Object.fromEntries(Object.entries(d.roomStats||{}).sort(([a],[b])=>a.localeCompare(b)).map(([k,x])=>[k,{round:Number(x.round)||0,start:x.start??0,current:x.current??0,peak:x.peak??0,low:x.low??0,changes:x.changes||[]} ])),
+  presence:d.presence||{},attendance:d.attendance||{},scoring:d.scoring||{}
+ };
+}
+async function loadCloudEvent(){
+ const btn=$("loadCloudEventButton"),status=$("cloudLoadStatus");btn.disabled=true;status.textContent="Gemeinsamer Spielstand wird geladen …";
+ try{
+  const {snapshot,event}=await fetchCloudSnapshot();
+  if(snapshot.players.some(p=>!p.memberId))throw new Error("Mindestens ein Cloud-Teilnehmer hat keine zentrale Mitglieds-ID. Aus Sicherheitsgründen wurde nichts geladen.");
+  db=snapshot;localStorage.setItem("wf-adventbingo-v01",JSON.stringify(db));
+  cloudVersion=event.updated_at;cloudBaseline=JSON.parse(JSON.stringify(db));
+  cloudReadOnly=true;cloudEditable=false;cloudComparePassed=false;cloudWriteTestPassed=false;cloudSyncFunctionReady=false;
+  $("cloudCompareButton").disabled=false;$("cloudWriteTestButton").disabled=true;$("enableCloudEditButton").disabled=true;
+  renderAll();status.textContent="Cloud geladen: "+db.players.length+" Mitglieder, "+db.rounds.length+" Runden, "+db.results.length+" Ergebnisse. Jetzt Inhalt vergleichen.";
+  const notice=document.querySelector("#appMain .notice");if(notice)notice.textContent="Gemeinsamer Cloud-Spielstand geladen · zunächst schreibgeschützt. Änderungen werden erst nach erfolgreichem Schreibtest zentral gespeichert.";
+ }catch(e){status.textContent="Cloud-Laden fehlgeschlagen: "+(e.message||String(e));}
+ finally{btn.disabled=false}
+}
+async function compareCloudContent(){
+ const btn=$("cloudCompareButton"),status=$("cloudLoadStatus");btn.disabled=true;status.textContent="Cloud-Inhalte werden erneut vollständig gelesen und verglichen …";
+ try{
+  if(!cloudVersion||!cloudBaseline)throw new Error("Zuerst den Cloud-Spielstand laden.");
+  const {snapshot,event}=await fetchCloudSnapshot();
+  if(event.updated_at!==cloudVersion)throw new Error("Der Cloud-Spielstand wurde zwischenzeitlich verändert. Bitte neu laden.");
+  const equal=sameCloudJSON(cloudComparable(cloudBaseline),cloudComparable(snapshot));
+  cloudComparePassed=equal;
+  cloudSyncFunctionReady=false;cloudWriteTestPassed=false;
+  $("cloudWriteTestButton").disabled=!equal;$("enableCloudEditButton").disabled=true;
+  status.textContent=equal?"Inhaltsvergleich erfolgreich: Teilnehmer inklusive zentraler IDs, Runden, Ergebnisse, Tagesdaten und Raumstatistiken stimmen vollständig überein. Schreibtest kann gestartet werden.":"Abweichung zwischen geladenem Stand und Server. Cloud-Bearbeitung bleibt gesperrt.";
+ }catch(e){cloudComparePassed=false;$("cloudWriteTestButton").disabled=true;$("enableCloudEditButton").disabled=true;status.textContent="Inhaltsvergleich fehlgeschlagen: "+(e.message||String(e));}
+ finally{btn.disabled=false}
+}
+async function runCloudWriteTest(){
+ const btn=$("cloudWriteTestButton"),status=$("cloudLoadStatus");btn.disabled=true;status.textContent="Sicherer Schreibtest läuft: temporäre Datensätze werden innerhalb eines atomaren Batches angelegt und wieder entfernt …";
+ try{
+  if(!cloudComparePassed||!cloudVersion)throw new Error("Zuerst einen erfolgreichen Inhaltsvergleich durchführen.");
+  const memberId=db.players.find(p=>p.memberId)?.memberId;
+  if(!memberId)throw new Error("Kein zentral verknüpfter Teilnehmer für den Schreibtest vorhanden.");
+  const used=new Set(db.rounds.map(r=>Number(r.n)));let testRound=250;while(used.has(testRound)&&testRound>0)testRound--;
+  if(testRound<1)throw new Error("Keine freie Testrundennummer verfügbar.");
+  const tempId=crypto.randomUUID();
+  const changes=[
+   {entity:"participant",operation:"upsert",payload:{id:tempId,memberId,name:"__WEFAMILY_CLOUD_WRITE_TEST__",family:""}},
+   {entity:"round",operation:"upsert",payload:{n:testRound,mode:"Normal",note:"__WEFAMILY_CLOUD_WRITE_TEST__"}},
+   {entity:"round",operation:"delete",payload:{n:testRound}},
+   {entity:"participant",operation:"delete",payload:{id:tempId}}
+  ];
+  const oldVersion=cloudVersion;
+  const write=await supabaseClient.rpc("apply_bingo_changes",{p_event_id:IMPORTED_EVENT_ID,p_expected_updated_at:oldVersion,p_changes:changes});
+  if(write.error)throw write.error;
+  const stale=await supabaseClient.rpc("apply_bingo_changes",{p_event_id:IMPORTED_EVENT_ID,p_expected_updated_at:oldVersion,p_changes:[{entity:"__stale_probe__",operation:"upsert",payload:{}}]});
+  if(!stale.error&&!String(stale.error.message||"").includes("VERSION_CONFLICT"))throw new Error("Versionsschutz hat einen veralteten Schreibversuch nicht zurückgewiesen.");
+  if(stale.error&&!String(stale.error.message||"").includes("VERSION_CONFLICT"))throw stale.error;
+  cloudVersion=write.data;
+  const {snapshot,event}=await fetchCloudSnapshot();
+  if(!sameCloudJSON(cloudComparable(cloudBaseline),cloudComparable(snapshot)))throw new Error("Nach dem Schreibtest weicht der Cloud-Inhalt vom Ausgangsstand ab.");
+  cloudVersion=event.updated_at;cloudBaseline=JSON.parse(JSON.stringify(snapshot));
+  cloudSyncFunctionReady=true;cloudWriteTestPassed=true;
+  $("enableCloudEditButton").disabled=false;
+  status.textContent="Schreibtest bestanden: Anlegen/Löschen in einem atomaren Batch funktioniert, der Versionsschutz weist veraltete Änderungen zurück und der eigentliche Spielbestand ist unverändert.";
+ }catch(e){cloudSyncFunctionReady=false;cloudWriteTestPassed=false;$("enableCloudEditButton").disabled=true;status.textContent="Schreibtest fehlgeschlagen – Cloud-Bearbeitung bleibt gesperrt: "+(e.message||String(e));}
+ finally{btn.disabled=false}
+}
+function enableCloudEditing(){
+ if(!cloudComparePassed||!cloudSyncFunctionReady||!cloudWriteTestPassed||!cloudVersion){alert("Cloud-Bearbeitung bleibt gesperrt, bis Vergleich und Schreibtest erfolgreich sind.");return}
+ if(!confirm("Cloud-Bearbeitung aktivieren? Änderungen werden danach zentral gespeichert und sind für alle berechtigten Konten sichtbar."))return;
+ cloudReadOnly=false;cloudEditable=true;
+ const notice=document.querySelector("#appMain .notice");if(notice)notice.textContent="Cloud-Bearbeitung aktiv · Änderungen werden zentral in Supabase gespeichert. Bei Änderungen auf einem anderen Gerät wird ein Versionskonflikt gemeldet.";
+ $("cloudLoadStatus").textContent="Cloud-Bearbeitung aktiviert. Gemeinsamer Spielstand ist synchronisiert.";
+}
+async function saveCloudSnapshot(snapshot){
+ if(!cloudEditable||!cloudBaseline||!cloudVersion)throw new Error("Cloud-Bearbeitung ist nicht freigegeben.");
+ const operations=buildCloudOperations(cloudBaseline,snapshot);
+ if(!operations.length)return;
+ const changes=operations.map(([entity,operation,payload])=>({entity,operation,payload}));
+ const {data,error}=await supabaseClient.rpc("apply_bingo_changes",{p_event_id:IMPORTED_EVENT_ID,p_expected_updated_at:cloudVersion,p_changes:changes});
+ if(error)throw error;
+ cloudVersion=data;cloudBaseline=JSON.parse(JSON.stringify(snapshot));
+ const status=$("cloudLoadStatus");if(status)status.textContent=operations.length+" Änderung(en) zentral gespeichert · "+new Date().toLocaleTimeString("de-DE");
+}
+function persist(){
+ if(cloudReadOnly&&!cloudEditable){alert("Der gemeinsame Cloud-Spielstand ist schreibgeschützt. Erst nach erfolgreichem Vergleich und Schreibtest die Cloud-Bearbeitung aktivieren.");return}
+ const snapshot=JSON.parse(JSON.stringify(db));
+ localStorage.setItem("wf-adventbingo-v01",JSON.stringify(snapshot));renderAll();
+ if(!cloudEditable)return;
+ cloudSaveQueue=cloudSaveQueue.then(()=>saveCloudSnapshot(snapshot)).catch(async e=>{
+  cloudEditable=false;cloudReadOnly=true;
+  const status=$("cloudLoadStatus");if(status)status.textContent="Cloud-Speicherung gestoppt: "+(e.message||String(e))+". Bitte Cloud neu laden; lokale Änderungen bleiben als Sicherung im Browser erhalten.";
+  try{const {snapshot:serverSnapshot,event}=await fetchCloudSnapshot();db=serverSnapshot;cloudVersion=event.updated_at;cloudBaseline=JSON.parse(JSON.stringify(serverSnapshot));localStorage.setItem("wf-adventbingo-v01",JSON.stringify(db));renderAll();}catch(reloadError){if(status)status.textContent+=" Serverstand konnte nicht automatisch neu geladen werden: "+reloadError.message;}
+ });
+}
+$("loadCloudEventButton").addEventListener("click",loadCloudEvent);
+$("cloudCompareButton").addEventListener("click",compareCloudContent);
+$("cloudWriteTestButton").addEventListener("click",runCloudWriteTest);
+$("enableCloudEditButton").addEventListener("click",enableCloudEditing);
+// CLOUD-SYNC-MAIN-V1 END
 function showTab(id){if(id==="members"&&!canManageMembers)return;document.querySelectorAll(".pane").forEach(x=>x.classList.toggle("hidden",x.id!==id));document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.tab===id));if(id==="internal"){renderInternal();}else if(id==="results"){renderRoomStats();}else if(id==="members"&&isOwnerSession){loadMemberAccess();}}
 let managerStatsEvents=[],managerStatsCache={};
 async function openManagerStats(){
