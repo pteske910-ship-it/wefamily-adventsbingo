@@ -637,7 +637,7 @@ function addSelectedFamilyPlayers(){
  persist();$("familyTournamentSearch").value="";renderFamilyTournamentPicker();
  alert(added+" Familienmitglieder zum Turnier hinzugefügt.");
 }
-function delPlayer(id){if(confirm("Teilnehmer wirklich entfernen? Vorhandene Ergebnisse bleiben in der Sicherung erhalten, werden aber nicht mehr zugeordnet.")){db.players=db.players.filter(p=>p.id!==id);persist()}}
+function delPlayer(id){if(db.results.some(r=>r.playerId===id))return alert("Dieser Teilnehmer hat bereits Bingo-Ergebnisse. Zum Schutz der Historie kann er nicht entfernt werden.");if(confirm("Teilnehmer wirklich entfernen?")){db.players=db.players.filter(p=>p.id!==id);persist()}}
 
 async function loadInternalFolder(){
  const status=$("internalFolderStatus"),tools=$("internalFolderOwnerTools");
