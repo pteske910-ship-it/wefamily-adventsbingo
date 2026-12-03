@@ -16,12 +16,12 @@ function extractFunction(name) {
     const c = html[i], n = html[i + 1];
     if (quote) {
       if (escaped) escaped = false;
-      else if (c === '\\\\') escaped = true;
+      else if (c === '\\') escaped = true;
       else if (c === quote) quote = null;
       continue;
     }
     if (c === '"' || c === "'" || c === '`') { quote = c; continue; }
-    if (c === '/' && n === '/') { while (i < html.length && html[i] !== '\\n') i++; continue; }
+    if (c === '/' && n === '/') { while (i < html.length && html[i] !== '\n') i++; continue; }
     if (c === '/' && n === '*') { i += 2; while (i < html.length && !(html[i] === '*' && html[i+1] === '/')) i++; i++; continue; }
     if (c === '{') depth++;
     if (c === '}' && --depth === 0) return html.slice(start, i + 1);
@@ -59,7 +59,7 @@ test('100 verschiedene Personen je Runde; weitere Bingos derselben Person bleibe
   };
   vm.createContext(sandbox);
   const functions = ['saveResult', 'roomKey', 'roomRecord', 'setRoomCount'].map(extractFunction);
-  vm.runInContext(functions.join('\\n') + '\\nthis.api={saveResult,roomKey,roomRecord,setRoomCount};', sandbox);
+  vm.runInContext(functions.join('\n') + '\nthis.api={saveResult,roomKey,roomRecord,setRoomCount};', sandbox);
 
   for (let i = 0; i < 100; i++) {
     elements.resultPlayer.value = 'p' + i;
@@ -96,7 +96,7 @@ test('Voice-Raumstand akzeptiert 100 und lehnt 101 ab', () => {
   };
   vm.createContext(sandbox);
   const functions = ['roomKey', 'roomRecord', 'setRoomCount'].map(extractFunction);
-  vm.runInContext(functions.join('\\n') + '\\nthis.api={setRoomCount};', sandbox);
+  vm.runInContext(functions.join('\n') + '\nthis.api={setRoomCount};', sandbox);
 
   sandbox.api.setRoomCount();
   assert.equal(db.roomStats['Tag 1|1'].start, 100);
@@ -108,8 +108,8 @@ test('Voice-Raumstand akzeptiert 100 und lehnt 101 ab', () => {
 });
 
 test('Datenbank-Trigger schützt auch direkte und parallele Schreibwege', () => {
-  assert.match(migration, /before insert or update on public\\.bingo_results/i);
-  assert.match(migration, /count\\(distinct participant_id\\)/i);
+  assert.match(migration, /before insert or update on public\.bingo_results/i);
+  assert.match(migration, /count\(distinct participant_id\)/i);
   assert.match(migration, /v_count >= 100/i);
   assert.match(migration, /for update/i, 'Event-Zeile wird zur Serialisierung gesperrt');
 });
