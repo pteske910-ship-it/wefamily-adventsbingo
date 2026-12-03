@@ -215,12 +215,12 @@
 <div class="card hidden" id="registrationAdminCard"><h2>👥 Kontoanfragen</h2><p class="muted">Nur der Eigentümer kann neue Registrierungen freigeben oder ablehnen.</p><div class="actions"><button class="primary" id="refreshRegistrationsButton" type="button">Anfragen aktualisieren</button></div><p id="registrationAdminStatus" class="muted" role="status">Noch nicht geladen.</p><div id="registrationRequests"></div></div>
 <div class="card" id="cloudSyncCard">
 <h2>☁️ Gemeinsamer Cloud-Spielstand</h2>
-<p class="muted">Der Spielstand wird zentral in Supabase gespeichert. Erst laden, vergleichen und den Schreibtest bestehen; danach kann die gemeinsame Bearbeitung aktiviert werden. Pascal und Heidi sehen denselben Datenbestand.</p>
+<p class="muted">Einmal verbinden – der Spielstand wird automatisch geprüft und anschließend gemeinsam genutzt. Änderungen werden danach automatisch gespeichert.</p>
 <div class="actions">
-<button class="primary" id="loadCloudEventButton" type="button">Cloud-Spielstand laden</button>
-<button id="cloudCompareButton" type="button" disabled>Inhalt vergleichen</button>
-<button id="cloudWriteTestButton" type="button" disabled>Cloud-Schreibtest</button>
-<button id="enableCloudEditButton" type="button" disabled>Cloud-Bearbeitung aktivieren</button>
+<button class="primary" id="loadCloudEventButton" type="button">Gemeinsamen Spielstand verbinden</button>
+<button id="cloudCompareButton" type="button" disabled hidden>Inhalt vergleichen</button>
+<button id="cloudWriteTestButton" type="button" disabled hidden>Cloud-Schreibtest</button>
+<button id="enableCloudEditButton" type="button" disabled hidden>Cloud-Bearbeitung aktivieren</button>
 </div>
 <p id="cloudLoadStatus" class="muted" role="status">Noch nicht mit dem gemeinsamen Spielstand verbunden.</p>
 </div>
@@ -323,7 +323,7 @@ async function loadCloudEvent(){
   cloudVersion=event.updated_at;cloudBaseline=JSON.parse(JSON.stringify(db));
   cloudReadOnly=true;cloudEditable=false;cloudComparePassed=false;cloudWriteTestPassed=false;cloudSyncFunctionReady=false;
   $("cloudCompareButton").disabled=false;$("cloudWriteTestButton").disabled=true;$("enableCloudEditButton").disabled=true;
-  renderAll();status.textContent="Cloud geladen: "+db.players.length+" Mitglieder, "+db.rounds.length+" Runden, "+db.results.length+" Ergebnisse. Jetzt Inhalt vergleichen.";
+  renderAll();status.textContent="Spielstand geladen. Sicherheitsprüfung läuft automatisch …";await compareCloudContent();
   const notice=document.querySelector("#appMain .notice");if(notice)notice.textContent="Gemeinsamer Cloud-Spielstand geladen · zunächst schreibgeschützt. Änderungen werden erst nach erfolgreichem Schreibtest zentral gespeichert.";
  }catch(e){status.textContent="Cloud-Laden fehlgeschlagen: "+(e.message||String(e));}
  finally{btn.disabled=false}
@@ -338,7 +338,7 @@ async function compareCloudContent(){
   cloudComparePassed=equal;
   cloudSyncFunctionReady=false;cloudWriteTestPassed=false;
   $("cloudWriteTestButton").disabled=!equal;$("enableCloudEditButton").disabled=true;
-  status.textContent=equal?"Inhaltsvergleich erfolgreich: Teilnehmer inklusive zentraler IDs, Runden, Ergebnisse, Tagesdaten und Raumstatistiken stimmen vollständig überein. Schreibtest kann gestartet werden.":"Abweichung zwischen geladenem Stand und Server. Cloud-Bearbeitung bleibt gesperrt.";
+  status.textContent=equal?"Datenbestand stimmt überein. Schreibfunktion wird automatisch geprüft …":"Abweichung zwischen geladenem Stand und Server. Cloud-Bearbeitung bleibt gesperrt.";if(equal)await runCloudWriteTest();
  }catch(e){cloudComparePassed=false;$("cloudWriteTestButton").disabled=true;$("enableCloudEditButton").disabled=true;status.textContent="Inhaltsvergleich fehlgeschlagen: "+(e.message||String(e));}
  finally{btn.disabled=false}
 }
@@ -369,11 +369,11 @@ async function runCloudWriteTest(){
   cloudVersion=event.updated_at;cloudBaseline=JSON.parse(JSON.stringify(snapshot));
   cloudSyncFunctionReady=true;cloudWriteTestPassed=true;
   $("enableCloudEditButton").disabled=false;
-  status.textContent="Schreibtest bestanden: Anlegen/Löschen in einem atomaren Batch funktioniert, der Versionsschutz weist veraltete Änderungen zurück und der eigentliche Spielbestand ist unverändert.";
+  status.textContent="Verbunden · Spielstand geprüft · automatische Cloud-Speicherung aktiv.";enableCloudEditing(true);
  }catch(e){cloudSyncFunctionReady=false;cloudWriteTestPassed=false;$("enableCloudEditButton").disabled=true;status.textContent="Schreibtest fehlgeschlagen – Cloud-Bearbeitung bleibt gesperrt: "+(e.message||String(e));}
  finally{btn.disabled=false}
 }
-function enableCloudEditing(){
+function enableCloudEditing(automatic=false){
  if(!cloudComparePassed||!cloudSyncFunctionReady||!cloudWriteTestPassed||!cloudVersion){alert("Cloud-Bearbeitung bleibt gesperrt, bis Vergleich und Schreibtest erfolgreich sind.");return}
  if(!confirm("Cloud-Bearbeitung aktivieren? Änderungen werden danach zentral gespeichert und sind für alle berechtigten Konten sichtbar."))return;
  cloudReadOnly=false;cloudEditable=true;
