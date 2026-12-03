@@ -561,7 +561,6 @@ async function loadCentralMembers(){
  centralMembers=data||[];
   renderPlayerMemberOptions();
   renderMembers();renderPlayers();renderInternalFamilyMembers();if(status)status.textContent=centralMembers.length+" Mitglieder geladen.";
- renderMembers();renderPlayers();renderInternalFamilyMembers();if(status)status.textContent=centralMembers.length+" Mitglieder geladen.";
 }
 async function addCentralMember(){
  const name=$("memberName").value.trim(),family=$("memberFamily").value.trim();if(!name)return alert("Bitte einen Anzeigenamen eingeben.");
