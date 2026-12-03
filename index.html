@@ -94,7 +94,9 @@
 #familyProfilePanel>.card{margin-top:0}
 @media(max-width:650px){.family-profile-list{grid-template-columns:1fr}.family-profile-entry{padding:11px}.family-profile-open{font-size:.76rem}.stats-tabs button{flex:1;min-width:0;padding:10px 8px}}
 .stats-chart h3{margin-bottom:8px}.stats-chart-scroll{width:100%;overflow-x:auto}.stats-chart svg{display:block;width:100%;min-width:420px;height:auto;max-height:230px;color:var(--text,#eee)}.stats-chart p{margin:4px 0 0;font-size:.85rem}
-.stats-chart-scroll{width:100%;overflow-x:auto}.stats-chart{display:block;width:100%;min-width:520px;height:auto;max-height:360px}.chart-label{font-size:12px;fill:var(--muted,#aaa)}.chart-value{font-size:12px;fill:var(--text,#eee)}.chart-bar{fill:#8b5cf6;opacity:.85}.chart-line{fill:none;stroke:#a78bfa;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.chart-dot{fill:#c4b5fd;stroke:#7c3aed;stroke-width:2}.stats-metric{min-width:0}.stats-tabs{display:flex;gap:8px;flex-wrap:wrap}.stats-tabs button{min-width:110px}@media(max-width:650px){.stats-tabs button{flex:1 1 30%;min-width:0}.stats-chart{min-width:500px}.stats-metric .stat{font-size:1.35rem}}</style></head>
+.stats-chart-scroll{width:100%;overflow-x:auto}.stats-chart{display:block;width:100%;min-width:520px;height:auto;max-height:360px}.chart-label{font-size:12px;fill:var(--muted,#aaa)}.chart-value{font-size:12px;fill:var(--text,#eee)}.chart-bar{fill:#8b5cf6;opacity:.85}.chart-line{fill:none;stroke:#a78bfa;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.chart-dot{fill:#c4b5fd;stroke:#7c3aed;stroke-width:2}.stats-metric{min-width:0}.stats-tabs{display:flex;gap:8px;flex-wrap:wrap}.stats-tabs button{min-width:110px}@media(max-width:650px){.stats-tabs button{flex:1 1 30%;min-width:0}.stats-chart{min-width:500px}.stats-metric .stat{font-size:1.35rem}}
+.member-directory-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,220px);gap:8px;margin:12px 0}.member-pagination{align-items:center;justify-content:space-between}.member-pagination span{flex:1;text-align:center}@media(max-width:600px){.member-directory-tools{grid-template-columns:1fr}}
+</style></head>
 <body>
 <div id="introSplash" aria-label="WeFamily fliegt über den Nordpol" hidden>
  <img class="introSleigh" data-src="wefamily-sleigh.webp" alt="WeFamily-Schlitten mit Pinguin und zwei Rentieren">
@@ -182,7 +184,21 @@
 <div class="card"><h3>Spielregeln im Manager</h3><ul><li>Maximal zwei Karten pro Person werden vor dem Start in WePlay kontrolliert.</li><li>Normalrunde ohne Power-ups oder Blackout-Runde.</li><li>Bei Blackout zählt erst die vollständig ausgefüllte Karte als Bingo.</li><li>20 Münzen Einsatz und Ingame-Belohnungen werden nicht verwaltet.</li><li>WePlay bleibt für Spiel, Chat, Kicks und tatsächliche Platzierungen zuständig.</li></ul></div>
 </section>
 
-<section id="members" class="pane hidden"><div id="memberAccessCard" class="card hidden"><h2>Mitgliederverwaltung freigeben</h2><p class="muted">Nur du als Eigentümer kannst festlegen, welche Administratoren die zentrale Mitgliederliste sehen und bearbeiten dürfen.</p><div id="memberAccessList"></div><p id="memberAccessStatus" class="muted" role="status"></p></div><div class="card"><h2>Mitgliederverwaltung</h2><p class="muted">Zentrale WeFamily-Mitglieder. Ein Mitglied benötigt kein eigenes Manager-Konto. Änderungen hier überschreiben keine bereits gespeicherten Bingo-Namen.</p><div class="grid"><div><label for="memberName">Anzeigename</label><input id="memberName" maxlength="80" placeholder="Mitgliedsname"></div><div><label for="memberFamily">Familie / Zusatz (optional)</label><input id="memberFamily" maxlength="80" placeholder="Familie"></div></div><div class="actions"><button class="primary" onclick="addCentralMember()">Mitglied anlegen</button></div><div id="memberStatus" class="muted" role="status"></div></div></section>
+<section id="members" class="pane hidden"><div id="memberAccessCard" class="card hidden"><h2>Mitgliederverwaltung freigeben</h2><p class="muted">Nur du als Eigentümer kannst festlegen, welche Administratoren die zentrale Mitgliederliste sehen und bearbeiten dürfen.</p><div id="memberAccessList"></div><p id="memberAccessStatus" class="muted" role="status"></p></div><div class="card"><h2>Mitgliederverwaltung</h2><p class="muted">Zentrale WeFamily-Mitglieder. Ein Mitglied benötigt kein eigenes Manager-Konto. Änderungen hier überschreiben keine bereits gespeicherten Bingo-Namen.</p><div class="grid"><div><label for="memberName">Anzeigename</label><input id="memberName" maxlength="80" placeholder="Mitgliedsname"></div><div><label for="memberFamily">Familie / Zusatz (optional)</label><input id="memberFamily" maxlength="80" placeholder="Familie"></div></div><div class="actions"><button class="primary" onclick="addCentralMember()">Mitglied anlegen</button></div><div id="memberStatus" class="muted" role="status"></div>
+<div class="member-directory-tools">
+ <input id="memberSearch" type="search" placeholder="Mitglied oder Familie suchen …" aria-label="Mitglieder suchen" oninput="memberPage=0;renderMembers()">
+ <select id="memberFilter" aria-label="Mitglieder filtern" onchange="memberPage=0;renderMembers()">
+  <option value="all">Alle Mitglieder</option><option value="active">Nur aktive</option><option value="inactive">Nur inaktive</option><option value="family">Nur Familienmitglieder</option>
+ </select>
+</div>
+<p id="memberListSummary" class="muted" aria-live="polite"></p>
+<div id="memberList"></div>
+<div id="memberPagination" class="actions member-pagination hidden">
+ <button id="memberPrevPage" type="button" onclick="changeMemberPage(-1)">Zurück</button>
+ <span id="memberPageLabel" class="muted"></span>
+ <button id="memberNextPage" type="button" onclick="changeMemberPage(1)">Weiter</button>
+</div>
+</div></section>
 <section id="players" class="pane hidden">
 <div class="card"><h2>Teilnehmer verwalten</h2><p class="muted">Füge Familienmitglieder mit wenigen Klicks zu diesem Turnier hinzu. Bereits eingetragene Personen werden automatisch ausgeblendet.</p><div class="actions"><button class="primary" type="button" onclick="toggleFamilyTournamentPicker()">＋ Familienmitglieder hinzufügen</button><button type="button" onclick="toggleManualPlayerEntry()">＋ Anderen Teilnehmer hinzufügen</button></div><div id="familyTournamentPicker" class="card hidden"><div class="row between"><h3>Familienmitglieder auswählen</h3><span class="muted" id="familyTournamentCount"></span></div><input id="familyTournamentSearch" type="search" placeholder="Familienmitglied suchen …" oninput="renderFamilyTournamentPicker()"><div id="familyTournamentList"></div><div class="actions"><button class="primary" type="button" onclick="addSelectedFamilyPlayers()">Ausgewählte hinzufügen</button><button type="button" onclick="toggleFamilyTournamentPicker(false)">Schließen</button></div></div><div id="manualPlayerEntry" class="hidden"><div class="row"><div class="field"><label for="playerMemberSelect">Person aus Mitgliederverwaltung</label><select id="playerMemberSelect"><option value="">Mitglied auswählen …</option></select></div><button class="primary" onclick="addPlayer()">Hinzufügen</button></div><p class="muted">Gäste und andere Personen müssen zuerst in der zentralen Mitgliederverwaltung angelegt werden.</p></div><div id="playerList"></div></div>
 </section>
@@ -232,7 +248,7 @@ function loadDB(){
   }
 }
 let db=loadDB();
-let centralMembers=[];let canManageMembers=false;let isOwnerSession=false;let canAccessInternalFolder=false;let internalFolder=null;
+let centralMembers=[];let canManageMembers=false;let isOwnerSession=false;let canAccessInternalFolder=false;let internalFolder=null;let memberPage=0;const MEMBER_PAGE_SIZE=50;
 function persist(){localStorage.setItem("wf-adventbingo-v01",JSON.stringify(db));renderAll()}
 function showTab(id){if(id==="members"&&!canManageMembers)return;document.querySelectorAll(".pane").forEach(x=>x.classList.toggle("hidden",x.id!==id));document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.tab===id));if(id==="internal"){renderInternal();}else if(id==="results"){renderRoomStats();}else if(id==="members"&&isOwnerSession){loadMemberAccess();}}
 let managerStatsEvents=[],managerStatsCache={};
@@ -612,9 +628,24 @@ async function deleteCentralMember(id){
  if(error){alert("Löschen fehlgeschlagen: "+error.message);return;}
  await loadCentralMembers();
 }
+function changeMemberPage(delta){memberPage=Math.max(0,memberPage+Number(delta||0));renderMembers()}
 function renderMembers(){
  const el=$("memberList");if(!el)return;
- el.innerHTML=centralMembers.map(m=>`<div class="item row between"><div><strong>${esc(m.display_name)}</strong>${m.family?` (${esc(m.family)})`:""} <span class="muted">${m.is_active?"Aktiv":"Inaktiv"}</span></div><div class="row"><button class="small" onclick="renameCentralMember('${m.id}')">Bearbeiten</button><button class="small ${m.is_active?"danger":""}" onclick="toggleCentralMember('${m.id}')">${m.is_active?"Deaktivieren":"Aktivieren"}</button><button class="small danger" onclick="deleteCentralMember('${m.id}')">Löschen</button></div></div>`).join("")||'<p class="muted">Noch keine Mitglieder angelegt.</p>';
+ const q=($("memberSearch")?.value||"").trim().toLocaleLowerCase("de"),filter=$("memberFilter")?.value||"all";
+ let rows=centralMembers.slice();
+ if(filter==="active")rows=rows.filter(m=>m.is_active);
+ else if(filter==="inactive")rows=rows.filter(m=>!m.is_active);
+ else if(filter==="family")rows=rows.filter(m=>m.is_family_member);
+ if(q)rows=rows.filter(m=>(m.display_name+" "+(m.family||"")).toLocaleLowerCase("de").includes(q));
+ rows.sort((a,b)=>a.display_name.localeCompare(b.display_name,"de")||(a.family||"").localeCompare(b.family||"","de")||a.id.localeCompare(b.id));
+ const pageCount=Math.max(1,Math.ceil(rows.length/MEMBER_PAGE_SIZE));
+ memberPage=Math.min(Math.max(0,memberPage),pageCount-1);
+ const shown=rows.slice(memberPage*MEMBER_PAGE_SIZE,(memberPage+1)*MEMBER_PAGE_SIZE);
+ const summary=$("memberListSummary");if(summary)summary.textContent=rows.length+" Treffer von "+centralMembers.length+" Mitgliedern";
+ const pagination=$("memberPagination");if(pagination)pagination.classList.toggle("hidden",pageCount<=1);
+ const label=$("memberPageLabel");if(label)label.textContent="Seite "+(memberPage+1)+" von "+pageCount;
+ const prev=$("memberPrevPage"),next=$("memberNextPage");if(prev)prev.disabled=memberPage===0;if(next)next.disabled=memberPage>=pageCount-1;
+ el.innerHTML=shown.map(m=>`<div class="member-admin-row"><div><strong>${esc(m.display_name)}</strong>${m.family?' <span class="pill">'+esc(m.family)+'</span>':""}<div class="muted">${m.is_active?"Aktiv":"Inaktiv"} · ${m.is_family_member?"Familienmitglied":"Nicht zur Familie"}</div></div><div class="member-admin-actions"><button class="small ${m.is_family_member?"primary":""}" type="button" onclick="setFamilyMember('${m.id}',${!m.is_family_member})">${m.is_family_member?"✓ Familie":"＋ Familie"}</button><button class="small" type="button" onclick="renameCentralMember('${m.id}')">Bearbeiten</button><button class="small ${m.is_active?"danger":""}" type="button" onclick="toggleCentralMember('${m.id}')">${m.is_active?"Deaktivieren":"Aktivieren"}</button><button class="small danger" type="button" onclick="deleteCentralMember('${m.id}')">Löschen</button></div></div>`).join("")||'<p class="muted">Keine passenden Mitglieder gefunden.</p>';
 }
 
 function renderPlayers(){renderPlayerMemberOptions();$("playerList").innerHTML=db.players.map(p=>{const member=p.memberId?centralMembers.find(m=>m.id===p.memberId):null;const name=member?.display_name||p.name;const family=member?.family??p.family;return '<div class="item row between"><strong>'+esc(name)+(family?' ('+esc(family)+')':'')+'</strong><button class="small danger" onclick="delPlayer(\''+p.id+'\')">Entfernen</button></div>'}).join("")||'<p class="muted">Noch keine Teilnehmer angelegt.</p>'}
