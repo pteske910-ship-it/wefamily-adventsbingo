@@ -9,8 +9,10 @@ test('Inline-JavaScript der Webapp ist syntaktisch gültig', () => {
   const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)]
     .map(match => match[1])
     .filter(source => source.trim());
-  assert.equal(scripts.length, 1, 'Es wird genau ein Inline-App-Script erwartet');
-  assert.doesNotThrow(() => new vm.Script(scripts[0]), 'Inline-App-Script muss parsebar sein');
+  assert.ok(scripts.length >= 1, 'Mindestens ein Inline-App-Script wird erwartet');
+  scripts.forEach((source, index) => {
+    assert.doesNotThrow(() => new vm.Script(source), `Inline-Script ${index + 1} muss parsebar sein`);
+  });
 });
 
 test('Spielmanager zeigt zuerst die zentrale Startseite; Adventsbingo-Intro ist eventgebunden', () => {
