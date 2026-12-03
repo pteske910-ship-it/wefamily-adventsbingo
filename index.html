@@ -391,7 +391,7 @@ async function saveCloudSnapshot(snapshot){
  const status=$("cloudLoadStatus");if(status)status.textContent=operations.length+" Änderung(en) zentral gespeichert · "+new Date().toLocaleTimeString("de-DE");
 }
 function persist(){
- if(cloudReadOnly&&!cloudEditable){alert("Der gemeinsame Cloud-Spielstand ist schreibgeschützt. Erst nach erfolgreichem Vergleich und Schreibtest die Cloud-Bearbeitung aktivieren.");return}
+ if(cloudReadOnly&&!cloudEditable){if(cloudBaseline)db=JSON.parse(JSON.stringify(cloudBaseline));localStorage.setItem("wf-adventbingo-v01",JSON.stringify(db));renderAll();alert("Der gemeinsame Cloud-Spielstand ist schreibgeschützt. Erst nach erfolgreichem Vergleich und Schreibtest die Cloud-Bearbeitung aktivieren.");return}
  const snapshot=JSON.parse(JSON.stringify(db));
  localStorage.setItem("wf-adventbingo-v01",JSON.stringify(snapshot));renderAll();
  if(!cloudEditable)return;
