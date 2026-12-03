@@ -82,8 +82,8 @@ test('900 Mitglieder werden seitenweise angezeigt und sind durchsuchbar', () => 
   assert.equal((elements.memberList.innerHTML.match(/class="member-admin-row"/g) || []).length, 10);
   assert.equal(elements.memberPagination.hidden, true);
   assert.match(elements.memberList.innerHTML, /Sophie/);
-  assert.match(elements.memberList.innerHTML, /Sophie \\(Family 1\\)/);
-  assert.match(elements.memberList.innerHTML, /Sophie \\(Family 10\\)/);
+  assert.match(elements.memberList.innerHTML, /Sophie<\\/strong> \\(Family 1\\)/);
+  assert.match(elements.memberList.innerHTML, /Sophie<\\/strong> \\(Family 10\\)/);
 
   elements.memberSearch.value = '';
   elements.memberFilter.value = 'family';
