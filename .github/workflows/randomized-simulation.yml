@@ -23,3 +23,19 @@ jobs:
           node-version: 22
       - name: Simulation und Prüfungen ausführen
         run: node --test tests/*.test.cjs
+      - name: 25er Turnier-Prüfbericht veröffentlichen
+        if: always()
+        run: |
+          if [ -f test-results/25-turnier-pruefbericht.md ]; then
+            cat test-results/25-turnier-pruefbericht.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "## 25er Turnier-Prüfbericht" >> "$GITHUB_STEP_SUMMARY"
+            echo "Bericht wurde nicht erzeugt, weil die Testausführung vorher abgebrochen ist." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Prüfbericht als Artefakt speichern
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wefamily-25-turnier-pruefbericht
+          path: test-results/25-turnier-pruefbericht.md
+          if-no-files-found: ignore
