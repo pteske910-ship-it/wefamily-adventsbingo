@@ -25,7 +25,7 @@ test('Turnier-Grundeinstellung übernimmt den Modus auf alle Runden', () => {
   const end = html.indexOf('\nfunction applyRoundCount()', start);
   const source = html.slice(start, end);
   assert.match(source, /Array\.from\(\{length:count\}/);
-  assert.match(source, /mode,n\:i\+1/);
+  assert.match(source, /n:i\+1,mode/);
   assert.match(source, /db\.results/);
   assert.match(source, /db\.roomStats/);
 });
