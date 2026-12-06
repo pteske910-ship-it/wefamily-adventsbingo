@@ -1094,14 +1094,17 @@ function changeMemberPage(delta){memberPage=Math.max(0,memberPage+Number(delta||
 async function createCentralMemberFromSearch(){
  const input=$("memberSearch"),name=(input?.value||"").trim(),status=$("memberStatus");
  if(!name)return;
- if(centralMembers.some(m=>m.display_name.trim().toLocaleLowerCase("de")===name.toLocaleLowerCase("de")&&!(m.family||"").trim())){if(status)status.textContent="Dieses Mitglied ohne Familienzusatz existiert bereits.";return;}
+ const existing=centralMembers.find(m=>m.display_name.trim().toLocaleLowerCase("de")===name.toLocaleLowerCase("de")&&!(m.family||"").trim());
+ if(existing){if(status)status.textContent="Dieses Mitglied existiert bereits (ID: "+existing.id+").";return;}
  const button=$("memberList")?.querySelector("button[onclick=\"createCentralMemberFromSearch()\"]");if(button)button.disabled=true;
  try{
   const {data:auth,error:authError}=await supabaseClient.auth.getUser();
   if(authError||!auth?.user)throw new Error("Sitzung abgelaufen. Bitte erneut anmelden.");
-  const {error}=await supabaseClient.from("members").insert({display_name:name,family:"",created_by:auth.user.id});
+  const memberId=crypto.randomUUID();
+  const {data:created,error}=await supabaseClient.from("members").insert({id:memberId,display_name:name,family:"",is_active:true,is_family_member:false,created_by:auth.user.id}).select("id,display_name,family,is_active,is_family_member").single();
   if(error)throw error;
-  if(status)status.textContent="Mitglied „"+name+"“ wurde angelegt.";
+  if(!created?.id)throw new Error("Mitglied wurde nicht mit einer ID zurückgegeben.");
+  if(status)status.textContent="Mitglied angelegt · ID: "+created.id;
   input.value="";memberPage=0;await loadCentralMembers();
  }catch(error){if(status)status.textContent="Mitglied konnte nicht angelegt werden: "+(error.message||String(error));if(button)button.disabled=false;}
 }
