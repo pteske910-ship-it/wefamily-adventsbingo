@@ -608,7 +608,7 @@ async function loadManagerStats(){
   managerStatsEvents=events.filter(e=>!/^test\s*\d*$/i.test(String(e.title||"")));
   const visibleEventIds=new Set(managerStatsEvents.map(e=>e.id));
   managerStatsCache={participants:participants.filter(p=>visibleEventIds.has(p.event_id)),rounds:rounds.filter(r=>visibleEventIds.has(r.event_id)),results:results.filter(r=>visibleEventIds.has(r.event_id)),members};
-  const select=$("managerStatsEvent"),old=select.value||"__all";
+  const select=$("managerStatsEvent");if(!select)throw new Error("Statistik-Auswahlfeld fehlt in der Oberfläche.");const old=select.value||"__all";
   select.innerHTML='<option value="__all">Gesamtstatistik – alle Turniere</option>'+managerStatsEvents.map(e=>'<option value="'+esc(e.id)+'">'+esc(e.title||"Unbenanntes Turnier")+' · '+esc(e.event_type||"Turnier")+'</option>').join("");
   select.value=[...managerStatsEvents.map(e=>e.id),"__all"].includes(old)?old:"__all";
   status.textContent=managerStatsEvents.length+" Turnier(e), "+participants.length+" Teilnehmerzuordnungen, "+rounds.length+" Runden und "+results.length+" Ergebnisse vollständig geladen. Allgemeine Kennzahlen sind für alle Teilnehmer sichtbar; persönliche Profile nur für Familienmitglieder.";
@@ -1112,9 +1112,10 @@ function renderMembers(){
 
 function renderPlayers(){renderPlayerMemberOptions();$("playerList").innerHTML=db.players.map(p=>{const member=p.memberId?centralMembers.find(m=>m.id===p.memberId):null;const name=member?.display_name||p.name;const family=member?.family??p.family;return '<div class="item row between"><strong>'+esc(name)+(family?' ('+esc(family)+')':'')+'</strong><button class="small danger" onclick="delPlayer(\''+p.id+'\')">Entfernen</button></div>'}).join("")||'<p class="muted">Noch keine Teilnehmer angelegt.</p>'}
 function renderRounds(){
- $("normalPoints").value=db.scoring?.normal??2;
- $("powerPoints").value=db.scoring?.power??1;
- $("blackoutPoints").value=db.scoring?.blackout??3;
+ const normalPoints=$("normalPoints"),powerPoints=$("powerPoints"),blackoutPoints=$("blackoutPoints");
+ if(normalPoints)normalPoints.value=db.scoring?.normal??2;
+ if(powerPoints)powerPoints.value=db.scoring?.power??1;
+ if(blackoutPoints)blackoutPoints.value=db.scoring?.blackout??3;
  const defaultMode=db.scoring?.defaultMode||"Normal";
  const setupMode=$("setupDefaultMode");if(setupMode&&!setupMode.dataset.userChanged)setupMode.value=defaultMode;
  const nextMode=$("nextRoundMode");if(nextMode&&!nextMode.dataset.userChanged)nextMode.value=defaultMode;
@@ -1226,7 +1227,7 @@ function renderInternal(){
 
 }
 
-function renderAll(){renderPlayers();renderRounds();const roundCount=$("roundCount");if(roundCount)roundCount.value=db.rounds.length;fillSelects();fillRoomRounds();renderResults();updateNextBingoNumber();renderRoomStats();$("statPlayers").textContent=db.players.length;$("statRounds").textContent=db.rounds.length;$("statEntries").textContent=db.results.length}
+function renderAll(){renderPlayers();renderRounds();const roundCount=$("roundCount");if(roundCount)roundCount.value=db.rounds.length;fillSelects();fillRoomRounds();renderResults();updateNextBingoNumber();renderRoomStats();const statPlayers=$("statPlayers"),statRounds=$("statRounds"),statEntries=$("statEntries");if(statPlayers)statPlayers.textContent=db.players.length;if(statRounds)statRounds.textContent=db.rounds.length;if(statEntries)statEntries.textContent=db.results.length}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function exportData(){let a=document.createElement("a"),u=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:"application/json"}));a.href=u;a.download="wefamily-adventsbingo-sicherung.json";a.click();URL.revokeObjectURL(u)}
 function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.players)||!Array.isArray(d.rounds)||!Array.isArray(d.results))throw Error();db=d;persist();alert("Sicherung importiert.")}catch{alert("Datei ist keine gültige Sicherung.")}};r.readAsText(f)}
@@ -1289,7 +1290,7 @@ function compareDays(days){
  });
 }
 function renderStats(){
- const select=$("statsSession"),old=select.value||"__all",sessions=statSessions();
+ const select=$("statsSession");if(!select)return;const old=select.value||"__all",sessions=statSessions();
  select.innerHTML='<option value="__all">Gesamter Adventszeitraum</option>'+sessions.map(s=>'<option value="'+esc(s)+'">'+esc(s)+'</option>').join("");
  select.value=[...sessions,"__all"].includes(old)?old:"__all";
  const d=statData(select.value),days=d.daily;
