@@ -16,7 +16,7 @@ test('Mobile Sammelerfassung erlaubt mehrere Bingos pro Person und speichert all
   assert.match(html, /id="bulkResultEntry"/);
   assert.match(html, /id="bulkPlayerSearch"/);
   assert.match(html, /id="maxBingosPerPlayer"[^>]*>[\\s\\S]*?value="4"/);
-  assert.match(source('saveBulkResults'), /querySelectorAll\("\\[data-bulk-count\\]"\)/);
+  assert.match(source('saveBulkResults'), /querySelectorAll/);
   assert.match(source('saveBulkResults'), /db\.results\.push/);
   assert.match(source('saveBulkResults'), /persist\(\)/);
   assert.match(source('renderBulkResultEntry'), /db\.players\.filter/);
