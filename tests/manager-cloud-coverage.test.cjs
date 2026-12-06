@@ -43,3 +43,14 @@ test('Cloud-Start lädt mit stabiler Event-Version und aktiviert die gemeinsame 
   assert.match(loader, /subscribeToActiveEvent\(\)/);
   assert.doesNotMatch(loader, /await compareCloudContent\(\)/);
 });
+
+test('Ein erfolgreich gelesener Cloud-Spielstand bleibt auch bei lokalem Render- oder Speicherfehler verbunden', () => {
+  const start = html.indexOf('async function loadCloudEvent()');
+  const end = html.indexOf('async function compareCloudContent()', start);
+  const loader = html.slice(start, end);
+  assert.match(loader, /cloudEditable=true/);
+  assert.match(loader, /let renderWarning=""/);
+  assert.match(loader, /catch\(renderError\)/);
+  assert.match(loader, /catch\(storageError\)/);
+  assert.doesNotMatch(loader, /catch\(renderError\)[\s\S]*?cloudEditable=false/);
+});
