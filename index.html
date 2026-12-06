@@ -181,7 +181,7 @@
 <main class="wrap hidden" id="appMain">
 <div class="notice" id="cloudRuntimeNotice" role="status" aria-live="polite">Gemeinsamer Cloud-Spielstand wird geladen. Bearbeitung wird nach erfolgreicher Verbindung freigegeben.</div>
 <nav class="tabs" aria-label="Bereiche">
-<button class="tab active" data-tab="home">Bingo-Übersicht</button><button class="tab hidden" data-tab="members">Mitglieder</button><button class="tab" data-tab="players">Teilnehmer</button><button class="tab" data-tab="results">Ergebnisse</button><button class="tab secret" data-tab="internal">🔒 Nur Moderation</button><button class="tab" data-tab="settings">Einstellungen</button>
+<button class="tab active" data-tab="home">Bingo-Übersicht</button><button class="tab hidden" data-tab="members">Mitglieder</button><button class="tab" data-tab="players">Teilnehmer</button><button class="tab" data-tab="results">Ergebnisse</button><button class="tab secret" data-tab="internal">🔒 Nur Moderation</button><button class="tab" data-tab="settings">Turnier einrichten</button>
 </nav>
 <section id="home" class="pane">
 <div class="grid">
@@ -220,19 +220,35 @@
 
 </div><div id="adminStatsView" class="hidden"><div class="card"><h2>📊 Statistiken &amp; Auswertung</h2><p class="muted">Teilnehmerzahl, Raumbelegung und erzielte Bingos werden getrennt ausgewertet.</p><div class="grid no-print"><div><label>Auswertung</label><select id="statsSession" onchange="renderStats()"><option value="__all">Gesamter Adventszeitraum</option></select></div><div class="row" style="align-items:end"><button class="primary" onclick="exportStatsPDF()">PDF dieser Auswahl</button><button onclick="exportStatsPNG()">PNG dieser Auswahl</button></div></div><div id="statsReport"></div></div></div></section>
 <section id="settings" class="pane hidden">
-<div class="card"><h2>Turnier-Einstellungen</h2><p class="muted">Lege ein Wertungssystem für das gesamte Turnier fest. Spieltage und Runden bleiben getrennt. Bei festen Punkten gelten die drei zentralen Werte für alle Runden des jeweiligen Spielmodus. Alternativ legst du eine zentrale Punktetabelle und die Anzahl der bepunkteten Plätze fest.</p><div class="row"><div class="field"><label for="roundCount">Anzahl der Runden</label><input id="roundCount" type="number" min="1" max="250" step="1" value="25"></div><button class="primary" onclick="applyRoundCount()">Rundenanzahl übernehmen</button></div><div class="card"><h3>Punktevergabe</h3><label>Wertungssystem</label><select id="scoringMode" onchange="setScoringMode(this.value)"><option value="mode">Feste Punkte je Spielmodus</option><option value="place">Punkte nach Platzierung</option></select><p id="fixedScoringHint" class="muted">Diese drei Werte gelten für alle Spieltage und alle Runden des jeweiligen Spielmodus.</p><div id="modePoints"><div class="grid"><div><label for="normalPoints">Normal · Punkte pro Bingo</label><input id="normalPoints" type="number" min="0" step="1" value="2" onchange="saveModePoints()"></div><div><label for="powerPoints">Power-up · Punkte pro Bingo</label><input id="powerPoints" type="number" min="0" step="1" value="1" onchange="saveModePoints()"></div><div><label for="blackoutPoints">Blackout · Punkte pro Bingo</label><input id="blackoutPoints" type="number" min="0" step="1" value="3" onchange="saveModePoints()"></div></div></div><div id="placePoints" class="hidden"><label>Punkte je Platzierung (Komma-getrennt)</label><input id="placementPoints" inputmode="numeric" value="10,8,7,6,5,4,3,2,1,1" onchange="savePlacementPoints()"><p id="placementCount" class="muted">10 Plätze erhalten Punkte.</p><p class="muted">Jeder Eintrag steht für einen Platz: Der erste Wert gilt für Platz 1, der zweite für Platz 2 usw. Die laufende Bingo-Nummer innerhalb der jeweiligen Runde bestimmt den Platz. Die Anzahl der eingetragenen Werte bestimmt, wie viele Plätze bepunktet werden.</p></div></div><div id="roundList"></div></div>
+<div class="card">
+ <h2>Turnier einrichten</h2>
+ <p class="muted">Die Grundeinrichtung in einem Schritt. Lege fest, wie viele Runden gespielt werden und welcher Spielmodus zunächst für alle Runden gilt. Die Einzelheiten kannst du bei Bedarf später öffnen.</p>
+ <div class="grid">
+  <div><label for="setupRoundCount">Wie viele Runden?</label><input id="setupRoundCount" type="number" min="1" max="250" step="1" value="25"></div>
+  <div><label for="setupDefaultMode">Spielmodus für alle Runden</label><select id="setupDefaultMode"><option value="Normal">Normales Bingo</option><option value="Power-up">Power-up</option><option value="Blackout">Blackout</option></select></div>
+ </div>
+ <input id="roundCount" type="hidden" value="25">
+ <div class="actions"><button class="primary" type="button" onclick="applyTournamentSetup()">Turnier übernehmen</button></div>
+ <p class="muted" id="tournamentSetupSummary" role="status">25 Runden · Normales Bingo</p>
+</div>
+<details class="card">
+ <summary><strong>Erweiterte Einstellungen</strong> <span class="muted">Punktevergabe und Sonderregeln</span></summary>
+ <div class="card">
+  <h3>Punktevergabe</h3>
+  <label for="scoringMode">Wertungssystem</label>
+  <select id="scoringMode" onchange="setScoringMode(this.value)"><option value="mode">Feste Punkte je Spielmodus</option><option value="place">Punkte nach Platzierung</option></select>
+  <p id="fixedScoringHint" class="muted">Diese Werte gelten für alle Spieltage und Runden des jeweiligen Spielmodus.</p>
+  <div id="modePoints"><div class="grid"><div><label for="normalPoints">Normal · Punkte pro Bingo</label><input id="normalPoints" type="number" min="0" step="1" value="2" onchange="saveModePoints()"></div><div><label for="powerPoints">Power-up · Punkte pro Bingo</label><input id="powerPoints" type="number" min="0" step="1" value="1" onchange="saveModePoints()"></div><div><label for="blackoutPoints">Blackout · Punkte pro Bingo</label><input id="blackoutPoints" type="number" min="0" step="1" value="3" onchange="saveModePoints()"></div></div></div>
+  <div id="placePoints" class="hidden"><label for="placementPoints">Punkte je Platzierung (Komma-getrennt)</label><input id="placementPoints" inputmode="numeric" value="10,8,7,6,5,4,3,2,1,1" onchange="savePlacementPoints()"><p id="placementCount" class="muted">10 Plätze erhalten Punkte.</p><p class="muted">Der erste Wert gilt für Platz 1, der zweite für Platz 2 usw.</p></div>
+ </div>
+ <details class="card">
+  <summary><strong>Einzelne Runden anpassen</strong> <span class="muted">Nur öffnen, wenn einzelne Runden abweichen sollen</span></summary>
+  <p class="muted">Hier kannst du einzelne Runden auf einen anderen Spielmodus setzen oder eine interne Notiz hinterlegen. Standardmäßig übernehmen alle Runden den oben gewählten Modus.</p>
+  <div id="roundList"></div>
+ </details>
+</details>
 <div class="card hidden" id="registrationAdminCard"><h2>👥 Kontoanfragen</h2><p class="muted">Nur der Eigentümer kann neue Registrierungen freigeben oder ablehnen.</p><div class="actions"><button class="primary" id="refreshRegistrationsButton" type="button">Anfragen aktualisieren</button></div><p id="registrationAdminStatus" class="muted" role="status">Noch nicht geladen.</p><div id="registrationRequests"></div></div>
-<div class="card" id="cloudSyncCard">
-<h2>☁️ Gemeinsamer Cloud-Spielstand</h2>
-<p class="muted">Einmal verbinden – der Spielstand wird automatisch geprüft und anschließend gemeinsam genutzt. Änderungen werden danach automatisch gespeichert.</p>
-<div class="actions">
-<button class="primary" id="loadCloudEventButton" type="button">Gemeinsamen Spielstand verbinden</button>
-<button id="cloudCompareButton" type="button" disabled hidden>Inhalt vergleichen</button>
-<button id="cloudWriteTestButton" type="button" disabled hidden>Cloud-Schreibtest</button>
-<button id="enableCloudEditButton" type="button" disabled hidden>Cloud-Bearbeitung aktivieren</button>
-</div>
-<p id="cloudLoadStatus" class="muted" role="status">Noch nicht mit dem gemeinsamen Spielstand verbunden.</p>
-</div>
+<div class="card" id="cloudSyncCard"><h2>☁️ Gemeinsamer Cloud-Spielstand</h2><p class="muted">Einmal verbinden – der Spielstand wird automatisch geprüft und anschließend gemeinsam genutzt. Änderungen werden danach automatisch gespeichert.</p><div class="actions"><button class="primary" id="loadCloudEventButton" type="button">Gemeinsamen Spielstand verbinden</button><button id="cloudCompareButton" type="button" disabled hidden>Inhalt vergleichen</button><button id="cloudWriteTestButton" type="button" disabled hidden>Cloud-Schreibtest</button><button id="enableCloudEditButton" type="button" disabled hidden>Cloud-Bearbeitung aktivieren</button></div><p id="cloudLoadStatus" class="muted" role="status">Noch nicht mit dem gemeinsamen Spielstand verbunden.</p></div>
 <div class="card"><h2>Datensicherung</h2><p class="muted">Exportiere regelmäßig eine Sicherung. Import überschreibt den aktuellen lokalen Datenbestand.</p><div class="actions"><button class="primary" onclick="exportData()">Daten exportieren (JSON)</button><label class="tab" style="display:inline-block">Sicherung importieren<input id="importFile" type="file" accept="application/json" style="display:none" onchange="importData(event)"></label><button class="danger" onclick="resetData()">Alle lokalen Daten löschen</button></div></div>
 </section>
 </main><footer class="hidden" id="appFooter">WeFamily Spielmanager · Geschlossener Familienbereich</footer>
@@ -971,12 +987,22 @@ function renderRounds(){
  $("fixedScoringHint").classList.toggle("hidden",db.scoring?.mode==="place");
  $("placementCount").textContent=(db.scoring?.placements||[]).length+" Plätze erhalten Punkte.";
  $("roundList").innerHTML=db.rounds.map(r=>'<div class="item"><div class="row between"><strong>Runde '+r.n+'</strong><span class="pill">'+esc(r.mode||"Normal")+'</span></div><div class="grid"><div><label>Spielmodus</label><select onchange="setRound('+r.n+',\'mode\',this.value)"><option '+((r.mode||"Normal")==="Normal"?"selected":"")+' value="Normal">Normales Bingo</option><option '+(r.mode==="Power-up"?"selected":"")+' value="Power-up">Power-up</option><option '+(r.mode==="Blackout"?"selected":"")+' value="Blackout">Blackout</option></select></div><div><label>Interne Notiz / Preiszuordnung</label><input value="'+esc(r.note||"")+'" onchange="setRound('+r.n+',\'note\',this.value)" placeholder="Optional"></div></div></div>').join("");
- $("roundCount").value=db.rounds.length
+ $("roundCount").value=db.rounds.length;const setupCount=$("setupRoundCount");if(setupCount)setupCount.value=db.rounds.length;const setupMode=$("setupDefaultMode");if(setupMode)setupMode.value=db.rounds[0]?.mode||"Normal";const setupSummary=$("tournamentSetupSummary");if(setupSummary)setupSummary.textContent=db.rounds.length+" Runden · "+({Normal:"Normales Bingo","Power-up":"Power-up",Blackout:"Blackout"}[db.rounds[0]?.mode||"Normal"]||"Normales Bingo")
 }
 function setScoringMode(v){db.scoring.mode=v;persist()}
 function saveModePoints(){db.scoring.normal=Math.max(0,Math.floor(Number($("normalPoints").value)||0));db.scoring.power=Math.max(0,Math.floor(Number($("powerPoints").value)||0));db.scoring.blackout=Math.max(0,Math.floor(Number($("blackoutPoints").value)||0));persist()}
 function savePlacementPoints(){const raw=$("placementPoints").value.trim(),parts=raw?raw.split(",").map(x=>x.trim()):[];if(!parts.length||parts.some(x=>!/^[0-9]+$/.test(x)))return alert("Bitte mindestens einen ganzzahligen, nichtnegativen Punktwert eingeben. Werte mit Komma trennen.");const a=parts.map(Number);db.scoring.placements=a;persist()}
 function setRound(n,k,v){let r=db.rounds.find(x=>x.n===n);if(!r||!["mode","note"].includes(k))return;r[k]=v;persist()}
+function applyTournamentSetup(){
+ const count=Number($("setupRoundCount").value),mode=$("setupDefaultMode").value;
+ if(!Number.isInteger(count)||count<1||count>250){alert("Bitte eine ganze Rundenzahl zwischen 1 und 250 eingeben.");return}
+ const maxUsed=Math.max(0,...db.results.map(x=>Number(x.round)||0),...Object.values(db.roomStats||{}).map(x=>Number(x.round)||0));
+ if(count<maxUsed){alert("Die Rundenzahl kann nicht reduziert werden, weil bereits Daten bis Runde "+maxUsed+" gespeichert sind.");return}
+ const old=db.rounds.slice();
+ db.rounds=Array.from({length:count},(_,i)=>({...((old[i])||{}),n:i+1,mode,note:old[i]?.note||""}));
+ persist();
+ const summary=$("tournamentSetupSummary");if(summary)summary.textContent=count+" Runden · "+({Normal:"Normales Bingo","Power-up":"Power-up","Blackout":"Blackout"}[mode]||mode);
+}
 function applyRoundCount(){let n=Number($("roundCount").value);if(!Number.isInteger(n)||n<1||n>250)return alert("Bitte eine ganze Rundenzahl zwischen 1 und 250 eingeben.");let maxUsed=Math.max(0,...db.results.map(x=>Number(x.round)||0),...Object.values(db.roomStats||{}).map(x=>Number(x.round)||0));if(n<maxUsed)return alert("Die Rundenzahl kann nicht reduziert werden, weil bereits Daten bis Runde "+maxUsed+" gespeichert sind.");let old=db.rounds.slice();db.rounds=Array.from({length:n},(_,i)=>old[i]?{...old[i],n:i+1}:{n:i+1,mode:"Normal",note:""});persist();alert(n+" Runden sind eingerichtet.")}
 function fillPlayerOptions(){const select=$("resultPlayer"),input=$("playerSearch"),list=$("playerSuggestions");if(!select||!input||!list)return;const q=input.value.trim().toLocaleLowerCase("de");const matches=db.players.filter(p=>(p.name+" "+(p.family||"")).toLocaleLowerCase("de").includes(q)).slice(0,30);select.innerHTML=matches.map(p=>'<option value="'+p.id+'">'+esc(p.name)+(p.family?" ("+esc(p.family)+")":"")+'</option>').join("")||'<option value="">Keine Treffer</option>';if(!matches.some(p=>p.id===select.value)&&matches.length)select.value=matches[0].id;list.innerHTML=matches.length?matches.map(p=>'<button type="button" class="player-suggestion" role="option" onclick="chooseResultPlayer(\''+p.id+'\')">'+esc(p.name)+(p.family?" ("+esc(p.family)+")":"")+'</button>').join(""):'<div class="player-no-match">Keine passenden Teilnehmer gefunden.</div>';list.classList.remove("hidden")}function chooseResultPlayer(id){const p=db.players.find(x=>x.id===id);if(!p)return;$("resultPlayer").value=id;$("playerSearch").value=p.name;$("playerSuggestions").classList.add("hidden")}function fillSelects(){let oldRound=$("resultRound").value,oldPlayer=$("resultPlayer").value,oldSession=$("sessionName").value;const fixed=["1. Advent","2. Advent","3. Advent","4. Advent"];const extras=[...new Set([...db.results.map(r=>String(r.session||"").trim()),...Object.keys(db.roomStats||{}).map(k=>k.split("|")[0].trim())])].filter(s=>s&&!fixed.includes(s));$("sessionName").innerHTML=[...fixed,...extras].map(s=>'<option value="'+esc(s)+'">'+esc(s)+'</option>').join("");$("sessionName").value=[...fixed,...extras].includes(oldSession)?oldSession:"1. Advent";$("resultRound").innerHTML=db.rounds.map(r=>'<option value="'+r.n+'">Runde '+r.n+' – '+esc(r.mode||"Normal")+'</option>').join("");if(oldRound&&db.rounds.some(r=>String(r.n)===oldRound))$("resultRound").value=oldRound;fillPlayerOptions();if(oldPlayer&&db.players.some(p=>p.id===oldPlayer)&&[...$("resultPlayer").options].some(o=>o.value===oldPlayer))$("resultPlayer").value=oldPlayer}
 function nextBingoNumber(){const session=($("sessionName").value.trim()||"Spieltag").trim(),round=Number($("resultRound").value);return db.results.filter(r=>String(r.session||"Spieltag").trim()===session&&Number(r.round)===round).reduce((sum,r)=>sum+Math.max(0,Number(r.count)||0),0)+1}
