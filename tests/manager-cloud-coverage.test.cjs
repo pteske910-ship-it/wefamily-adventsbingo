@@ -30,3 +30,16 @@ test('Veraltete lokale-only Statusmeldung ist entfernt und Testevents verfälsch
   assert.doesNotMatch(html, /Spielstände werden in dieser Integrationsstufe noch lokal/);
   assert.match(html, /managerStatsEvents=events\.filter\(e=>!\/\^test/);
 });
+
+test('Cloud-Start lädt mit stabiler Event-Version und aktiviert die gemeinsame Bearbeitung ohne redundanten Vollvergleich', () => {
+  const start = html.indexOf('async function loadCloudEvent()');
+  const end = html.indexOf('async function compareCloudContent()', start);
+  const loader = html.slice(start, end);
+  assert.match(loader, /for\(let attempt=0;attempt<3;attempt\+\+\)/);
+  assert.match(loader, /select\("id,updated_at"\)/);
+  assert.match(loader, /verify\.data\.updated_at!==current\.event\.updated_at/);
+  assert.match(loader, /cloudEditable=true/);
+  assert.match(loader, /cloudSyncFunctionReady=true/);
+  assert.match(loader, /subscribeToActiveEvent\(\)/);
+  assert.doesNotMatch(loader, /await compareCloudContent\(\)/);
+});
