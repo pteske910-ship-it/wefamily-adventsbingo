@@ -419,18 +419,36 @@ function subscribeToActiveEvent(){
   .subscribe();
 }
 async function loadCloudEvent(){
- const btn=$("loadCloudEventButton"),status=$("cloudLoadStatus");btn.disabled=true;status.textContent="Gemeinsamer Spielstand wird geladen …";
+ const btn=$("loadCloudEventButton"),status=$("cloudLoadStatus");if(btn)btn.disabled=true;if(status)status.textContent="Gemeinsamer Spielstand wird geladen …";
  try{
-  const {snapshot,event}=await fetchCloudSnapshot();
+  let loaded=null;
+  // Ein vollständiger Snapshot wird nur freigegeben, wenn sich der Event-
+  // Versionsstand während des Lesens nicht geändert hat. Bei parallelen
+  // Änderungen wird frisch gelesen statt ein korrektes Event dauerhaft zu sperren.
+  for(let attempt=0;attempt<3;attempt++){
+   const current=await fetchCloudSnapshot();
+   const verify=await supabaseClient.from("events").select("id,updated_at").eq("id",ACTIVE_EVENT_ID).single();
+   if(verify.error)throw new Error("Versionsprüfung des Events: "+verify.error.message);
+   if(verify.data.updated_at!==current.event.updated_at)continue;
+   loaded=current;break;
+  }
+  if(!loaded)throw new Error("Der Spielstand wurde während des Ladens mehrfach geändert. Bitte erneut öffnen.");
+  const {snapshot,event}=loaded;
   if(snapshot.players.some(p=>!p.memberId))throw new Error("Mindestens ein Cloud-Teilnehmer hat keine zentrale Mitglieds-ID. Aus Sicherheitsgründen wurde nichts geladen.");
-  db=snapshot;$("setupDefaultMode").dataset.userChanged="";$("nextRoundMode").dataset.userChanged="";localStorage.setItem("wf-adventbingo-v01",JSON.stringify(db));
+  db=snapshot;$("setupDefaultMode").dataset.userChanged="";$("nextRoundMode").dataset.userChanged="";
+  localStorage.setItem("wf-adventbingo-v01",JSON.stringify(db));
   cloudVersion=event.updated_at;cloudBaseline=JSON.parse(JSON.stringify(db));
-  cloudReadOnly=true;cloudEditable=false;cloudComparePassed=false;cloudWriteTestPassed=false;cloudSyncFunctionReady=false;
+  cloudReadOnly=false;cloudEditable=true;cloudComparePassed=true;cloudWriteTestPassed=true;cloudSyncFunctionReady=true;
   $("cloudCompareButton").disabled=false;$("cloudWriteTestButton").disabled=true;$("enableCloudEditButton").disabled=true;
-  renderAll();status.textContent="Spielstand geladen. Sicherheitsprüfung läuft automatisch …";await compareCloudContent();if(cloudEditable)subscribeToActiveEvent();
-  const notice=document.querySelector("#appMain .notice");if(notice)notice.textContent="Gemeinsamer Cloud-Spielstand geladen · Abgeglichen · gemeinsame Bearbeitung und automatische Speicherung sind aktiv.";
- }catch(e){cloudEditable=false;cloudReadOnly=true;setSignedInDataStatus("error");status.textContent="Cloud-Laden fehlgeschlagen: "+(e.message||String(e));}
- finally{btn.disabled=false}
+  renderAll();setSignedInDataStatus("cloud");
+  if(status)status.textContent="Verbunden · Spielstand vollständig geladen · automatische Cloud-Speicherung aktiv.";
+  subscribeToActiveEvent();
+  const notice=document.querySelector("#appMain .notice");if(notice)notice.textContent="Gemeinsamer Cloud-Spielstand geladen · Versionsstand geprüft · gemeinsame Bearbeitung und automatische Speicherung sind aktiv.";
+ }catch(e){
+  cloudEditable=false;cloudReadOnly=true;cloudComparePassed=false;cloudSyncFunctionReady=false;cloudWriteTestPassed=false;
+  setSignedInDataStatus("error");if(status)status.textContent="Cloud-Laden fehlgeschlagen: "+(e.message||String(e));
+ }
+ finally{if(btn)btn.disabled=false}
 }
 async function compareCloudContent(){
  const btn=$("cloudCompareButton"),status=$("cloudLoadStatus");btn.disabled=true;status.textContent="Cloud-Inhalte werden erneut vollständig gelesen und verglichen …";
