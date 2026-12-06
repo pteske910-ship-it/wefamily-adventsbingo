@@ -125,7 +125,16 @@
  <div class="manager-grid">
   <article class="card manager-module">
    <div class="manager-module-head"><div class="manager-module-mark" aria-hidden="true">🎯</div><div><h3>Bingo</h3><p class="muted">Bingo-Events verwalten und auswerten</p></div></div>
-   <div id="managerEventList" class="manager-event"><p class="muted">Zentrale Events werden geladen …</p></div>
+   <div class="actions"><button class="primary" type="button" onclick="showNewBingoForm()">＋ Neues Bingo erstellen</button></div>
+  <div id="newBingoForm" class="card hidden" style="margin-top:12px">
+   <h4>Neues Bingo anlegen</h4>
+   <p class="muted">Erstellt einen eigenen, leeren Spieltag. Bestehende Turniere und Ergebnisse bleiben unverändert. Die Punkte und Spielmodi richtest du anschließend im Turnier-Assistenten ein.</p>
+   <label for="newBingoTitle">Name des Bingos / Spieltags</label>
+   <input id="newBingoTitle" maxlength="120" placeholder="z. B. Adventsbingo – 5. Spieltag">
+   <div class="actions"><button type="button" onclick="hideNewBingoForm()">Abbrechen</button><button id="createNewBingoButton" class="primary" type="button" onclick="createNewBingoEvent()">Bingo erstellen</button></div>
+   <p id="newBingoStatus" class="muted" role="status"></p>
+  </div>
+  <div id="managerEventList" class="manager-event"><p class="muted">Zentrale Events werden geladen …</p></div>
   </article>
   <article class="card manager-module">
    <div class="manager-module-head"><div class="manager-module-mark" aria-hidden="true">📁</div><div><h3>Interner Mitgliederordner</h3><p class="muted">Geschützter Familienbereich und interne Unterlagen</p></div></div>
@@ -689,6 +698,49 @@ function closeManagerInternalFolder(){
  $("managerInternalFolderView").classList.add("hidden");
  $("managerHome").classList.remove("hidden");
  $("headerTitle").textContent="WeFamily Spielmanager";
+}
+function showNewBingoForm(){
+ const panel=$("newBingoForm");if(!panel)return;
+ panel.classList.remove("hidden");$("newBingoTitle").focus();
+}
+function hideNewBingoForm(){
+ $("newBingoForm")?.classList.add("hidden");
+ if($("newBingoStatus"))$("newBingoStatus").textContent="";
+}
+async function createNewBingoEvent(){
+ const title=$("newBingoTitle")?.value.trim(),status=$("newBingoStatus"),button=$("createNewBingoButton");
+ if(!title){if(status)status.textContent="Bitte gib dem neuen Bingo einen Namen.";return;}
+ if(title.length>120){if(status)status.textContent="Der Name darf höchstens 120 Zeichen lang sein.";return;}
+ if(button)button.disabled=true;if(status)status.textContent="Neues Bingo wird angelegt …";
+ let createdId=null;
+ try{
+  const {data:userData,error:userError}=await supabaseClient.auth.getUser();
+  if(userError)throw userError;
+  if(!userData?.user)throw new Error("Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.");
+  const scoring={mode:"mode",defaultMode:"Normal",normal:2,power:1,blackout:3,roundRules:[]};
+  const settings={scoring:{mode:"mode",normal:2,power:1,blackout:3},sessionLabels:["1. Advent","2. Advent","3. Advent","4. Advent"]};
+  const legacy_data={original:{presence:{},attendance:{},scoring}};
+  const inserted=await supabaseClient.from("events").insert({title,event_type:"bingo",status:"draft",created_by:userData.user.id,settings,legacy_data}).select("id,title,event_type,status,created_at").single();
+  if(inserted.error)throw inserted.error;
+  createdId=inserted.data.id;
+  const firstRound=await supabaseClient.from("rounds").insert({event_id:createdId,round_number:1,mode:"Normal",points_per_bingo:2,note:""});
+  if(firstRound.error)throw firstRound.error;
+  managerEventsById[createdId]=inserted.data;
+  if(status)status.textContent="Bingo wurde erstellt. Der neue Spieltag wird geöffnet …";
+  await loadManagerEvents();
+  await openManagedEvent(createdId);
+  if(cloudEditable){
+   showTab("settings");
+   showSetupStep(1);
+   const nameInput=$("newBingoTitle");if(nameInput)nameInput.value="";
+   hideNewBingoForm();
+  }
+ }catch(error){
+  if(createdId){
+   try{await supabaseClient.from("events").delete().eq("id",createdId);}catch(cleanupError){console.error("Leeres Event konnte nach einem Einrichtungsfehler nicht entfernt werden:",cleanupError);}
+  }
+  if(status)status.textContent="Neues Bingo konnte nicht angelegt werden: "+(error?.message||String(error));
+ }finally{if(button)button.disabled=false;}
 }
 async function loadManagerEvents(){
  const target=$("managerEventList");if(!target)return;
