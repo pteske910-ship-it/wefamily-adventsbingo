@@ -1336,7 +1336,7 @@ function saveResult(){
  const roundPlayers=new Set(db.results.filter(r=>String(r.session||"Spieltag").trim()===session&&Number(r.round)===roundNo).map(r=>r.playerId));
  if(!roundPlayers.has(pid)&&roundPlayers.size>=MAX_PLAYERS_PER_ROUND)return alert("Pro Spieltag und Runde sind höchstens 100 verschiedene Teilnehmer zulässig.");
  const bingoNo=nextBingoNumber(),round=db.rounds.find(r=>Number(r.n)===roundNo),points=resolveBingoPoints(round,bingoNo,db.scoring);
- db.results.push({id:crypto.randomUUID(),session,round:roundNo,playerId:pid,count,bingoNo,points});
+ db.results.push({id:crypto.randomUUID(),session,round:roundNo,playerId:pid,count,bingoNo,points:points*count});
  const countInput=$("resultBingoCount");if(countInput)countInput.value="1";
  updateNextBingoNumber();
  const status=$("resultSaveStatus");if(status)status.textContent="Bingo wird gespeichert …";
