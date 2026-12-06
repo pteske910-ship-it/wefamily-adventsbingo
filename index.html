@@ -745,7 +745,7 @@ async function loadCentralMembers(){
  if(error){if(status)status.textContent="Mitglieder konnten nicht geladen werden: "+error.message;return;}
  centralMembers=data||[];
   renderPlayerMemberOptions();
-  renderMembers();renderPlayers();renderInternalFamilyMembers();if(status)status.textContent=centralMembers.length+" Mitglieder geladen.";
+  renderMembers();renderPlayers();if(isOwnerSession||canAccessInternalFolder)renderInternalFamilyMembers();if(status)status.textContent=centralMembers.length+" Mitglieder geladen.";
 }
 async function addCentralMember(){
  const name=$("memberName").value.trim(),family=$("memberFamily").value.trim();if(!name)return alert("Bitte einen Anzeigenamen eingeben.");
@@ -1094,7 +1094,7 @@ async function verifyAndShowSession(user){
  $("signedInLabel").textContent="Angemeldet als "+(profile.display_name||user.email||"WeFamily-Konto")+" · "+(isOwnerSession?"Eigentümer":"Administrator");setSignedInDataStatus("local");
  // Die Anmeldung ist ab hier abgeschlossen. Zusatzdaten laden wir getrennt,
  // damit ein Problem in einem Nebenbereich den erfolgreichen Login nicht blockiert.
- if(canManageMembers)loadCentralMembers().catch(err=>{const status=$("memberStatus");if(status)status.textContent="Mitglieder konnten nicht geladen werden: "+err.message;});
+ loadCentralMembers().catch(err=>{const status=$("memberStatus");if(status)status.textContent="Mitglieder konnten nicht geladen werden: "+err.message;});
  const adminCard=$("registrationAdminCard");if(adminCard){const isOwner=profile.app_role==="owner";adminCard.classList.toggle("hidden",!isOwner);if(isOwner)loadPendingRegistrations().catch(err=>{$("registrationAdminStatus").textContent="Registrierungen konnten nicht geladen werden: "+err.message;});}
  // Der gemeinsame Turnierstand wird direkt nach erfolgreicher Anmeldung geladen.
  // Niemand muss dafür erst die Einstellungen öffnen oder einen zweiten Knopf suchen.
