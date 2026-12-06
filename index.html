@@ -1091,6 +1091,20 @@ async function deleteCentralMember(id){
  await loadCentralMembers();
 }
 function changeMemberPage(delta){memberPage=Math.max(0,memberPage+Number(delta||0));renderMembers()}
+async function createCentralMemberFromSearch(){
+ const input=$("memberSearch"),name=(input?.value||"").trim(),status=$("memberStatus");
+ if(!name)return;
+ if(centralMembers.some(m=>m.display_name.trim().toLocaleLowerCase("de")===name.toLocaleLowerCase("de")&&!(m.family||"").trim())){if(status)status.textContent="Dieses Mitglied ohne Familienzusatz existiert bereits.";return;}
+ const button=$("memberList")?.querySelector("button[onclick=\"createCentralMemberFromSearch()\"]");if(button)button.disabled=true;
+ try{
+  const {data:auth,error:authError}=await supabaseClient.auth.getUser();
+  if(authError||!auth?.user)throw new Error("Sitzung abgelaufen. Bitte erneut anmelden.");
+  const {error}=await supabaseClient.from("members").insert({display_name:name,family:"",created_by:auth.user.id});
+  if(error)throw error;
+  if(status)status.textContent="Mitglied „"+name+"“ wurde angelegt.";
+  input.value="";memberPage=0;await loadCentralMembers();
+ }catch(error){if(status)status.textContent="Mitglied konnte nicht angelegt werden: "+(error.message||String(error));if(button)button.disabled=false;}
+}
 function renderMembers(){
  const el=$("memberList");if(!el)return;
  const q=($("memberSearch")?.value||"").trim().toLocaleLowerCase("de"),filter=$("memberFilter")?.value||"all";
@@ -1107,7 +1121,7 @@ function renderMembers(){
  const pagination=$("memberPagination");if(pagination)pagination.classList.toggle("hidden",pageCount<=1);
  const label=$("memberPageLabel");if(label)label.textContent="Seite "+(memberPage+1)+" von "+pageCount;
  const prev=$("memberPrevPage"),next=$("memberNextPage");if(prev)prev.disabled=memberPage===0;if(next)next.disabled=memberPage>=pageCount-1;
- el.innerHTML=shown.map(m=>`<div class="member-admin-row"><div><strong>${esc(m.display_name)}</strong>${m.family?' ('+esc(m.family)+')':""}<div class="muted">${m.is_active?"Aktiv":"Inaktiv"} · ${m.is_family_member?"Familienmitglied":"Nicht zur Familie"}</div></div><div class="member-admin-actions"><button class="small ${m.is_family_member?"primary":""}" type="button" onclick="setFamilyMember('${m.id}',${!m.is_family_member})">${m.is_family_member?"✓ Familie":"＋ Familie"}</button><button class="small" type="button" onclick="renameCentralMember('${m.id}')">Bearbeiten</button><button class="small ${m.is_active?"danger":""}" type="button" onclick="toggleCentralMember('${m.id}')">${m.is_active?"Deaktivieren":"Aktivieren"}</button><button class="small danger" type="button" onclick="deleteCentralMember('${m.id}')">Löschen</button></div></div>`).join("")||'<p class="muted">Keine passenden Mitglieder gefunden.</p>';
+ el.innerHTML=shown.map(m=>`<div class="member-admin-row"><div><strong>${esc(m.display_name)}</strong>${m.family?' ('+esc(m.family)+')':""}<div class="muted">${m.is_active?"Aktiv":"Inaktiv"} · ${m.is_family_member?"Familienmitglied":"Nicht zur Familie"}</div></div><div class="member-admin-actions"><button class="small ${m.is_family_member?"primary":""}" type="button" onclick="setFamilyMember('${m.id}',${!m.is_family_member})">${m.is_family_member?"✓ Familie":"＋ Familie"}</button><button class="small" type="button" onclick="renameCentralMember('${m.id}')">Bearbeiten</button><button class="small ${m.is_active?"danger":""}" type="button" onclick="toggleCentralMember('${m.id}')">${m.is_active?"Deaktivieren":"Aktivieren"}</button><button class="small danger" type="button" onclick="deleteCentralMember('${m.id}')">Löschen</button></div></div>`).join("")|| (q?'<div class="item"><p class="muted">Kein Mitglied gefunden.</p><button class="small primary" type="button" onclick="createCentralMemberFromSearch()">＋ „'+esc($("memberSearch").value.trim())+'“ als neues Mitglied anlegen</button></div>':'<p class="muted">Keine passenden Mitglieder gefunden.</p>');
 }
 
 function renderPlayers(){renderPlayerMemberOptions();$("playerList").innerHTML=db.players.map(p=>{const member=p.memberId?centralMembers.find(m=>m.id===p.memberId):null;const name=member?.display_name||p.name;const family=member?.family??p.family;return '<div class="item row between"><strong>'+esc(name)+(family?' ('+esc(family)+')':'')+'</strong><button class="small danger" onclick="delPlayer(\''+p.id+'\')">Entfernen</button></div>'}).join("")||'<p class="muted">Noch keine Teilnehmer angelegt.</p>'}
