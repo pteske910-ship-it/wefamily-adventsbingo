@@ -95,7 +95,7 @@
 @media(max-width:650px){.family-profile-list{grid-template-columns:1fr}.family-profile-entry{padding:11px}.family-profile-open{font-size:.76rem}.stats-tabs button{flex:1;min-width:0;padding:10px 8px}}
 .stats-chart h3{margin-bottom:8px}.stats-chart-scroll{width:100%;overflow-x:auto}.stats-chart svg{display:block;width:100%;min-width:420px;height:auto;max-height:230px;color:var(--text,#eee)}.stats-chart p{margin:4px 0 0;font-size:.85rem}
 .stats-chart-scroll{width:100%;overflow-x:auto}.stats-chart{display:block;width:100%;min-width:520px;height:auto;max-height:360px}.chart-label{font-size:12px;fill:var(--muted,#aaa)}.chart-value{font-size:12px;fill:var(--text,#eee)}.chart-bar{fill:#8b5cf6;opacity:.85}.chart-line{fill:none;stroke:#a78bfa;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.chart-dot{fill:#c4b5fd;stroke:#7c3aed;stroke-width:2}.stats-metric{min-width:0}.stats-tabs{display:flex;gap:8px;flex-wrap:wrap}.stats-tabs button{min-width:110px}@media(max-width:650px){.stats-tabs button{flex:1 1 30%;min-width:0}.stats-chart{min-width:500px}.stats-metric .stat{font-size:1.35rem}}
-.setup-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:14px 0}.setup-step-button{white-space:normal;min-width:0;padding:10px 6px;font-size:13px}.setup-step-button.active{background:linear-gradient(120deg,#8c3f83,#5140a1);border-color:#a76db2}.setup-step h3{margin:8px 0}.setup-step .actions{justify-content:space-between}@media(max-width:520px){.setup-steps{gap:5px}.setup-step-button{font-size:12px;padding:9px 4px}}\n.member-directory-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,220px);gap:8px;margin:12px 0}.member-pagination{align-items:center;justify-content:space-between}.member-pagination span{flex:1;text-align:center}@media(max-width:600px){.member-directory-tools{grid-template-columns:1fr}}
+.setup-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:14px 0}.setup-step-button{white-space:normal;min-width:0;padding:10px 6px;font-size:13px}.setup-step-button.active{background:linear-gradient(120deg,#8c3f83,#5140a1);border-color:#a76db2}.setup-step h3{margin:8px 0}.setup-step .actions{justify-content:space-between}.round-rule-row{display:grid;grid-template-columns:minmax(90px,1fr) minmax(150px,1.5fr) auto;gap:8px;align-items:end;padding:9px 0;border-bottom:1px solid var(--line)}.round-preview{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:6px;margin:10px 0}.round-preview-item{background:#100e1b;border:1px solid var(--line);border-radius:9px;padding:8px;font-size:12px}.round-preview-item strong{display:block;font-size:13px}@media(max-width:520px){.round-rule-row{grid-template-columns:1fr 1fr}.round-rule-row button{grid-column:1/-1}}@media(max-width:520px){.setup-steps{gap:5px}.setup-step-button{font-size:12px;padding:9px 4px}}\n.member-directory-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,220px);gap:8px;margin:12px 0}.member-pagination{align-items:center;justify-content:space-between}.member-pagination span{flex:1;text-align:center}@media(max-width:600px){.member-directory-tools{grid-template-columns:1fr}}
 </style></head>
 <body>
 <div id="introSplash" aria-label="WeFamily fliegt über den Nordpol" hidden>
@@ -239,9 +239,14 @@
    <option value="advent">Adventsbingo · empfohlene Startwerte</option>
    <option value="custom">Eigene Einstellungen</option>
   </select>
-  <label for="setupDefaultMode">Standardmodus für neu angelegte Runden</label>
-  <select id="setupDefaultMode" onchange="this.dataset.userChanged='true'"><option value="Normal">Normales Bingo</option><option value="Power-up">Bingo Power Up</option><option value="Blackout">Blackout</option></select>
-  <p class="muted">Die Vorlage legt nur Startwerte fest. Du kannst alle Punkte danach selbst anpassen. Es wird keine feste Rundenzahl vorgegeben.</p>
+  <label for="setupDefaultMode">Standardmodus für neue Runden</label>
+  <select id="setupDefaultMode" onchange="this.dataset.userChanged='true';renderRoundSchedulePreview()"><option value="Normal">Normales Bingo</option><option value="Power-up">Bingo Power Up</option><option value="Blackout">Blackout</option></select>
+  <h3>Besondere Runden automatisch einplanen</h3>
+  <p class="muted">Lege Wiederholungen fest. Beispiel: Jede 6. Runde Blackout. Alle übrigen Runden bleiben beim Standardmodus. Du kannst mehrere Regeln kombinieren.</p>
+  <div id="roundRulesList"></div>
+  <div class="actions"><button type="button" onclick="addRoundRule()">＋ Wiederholungsregel hinzufügen</button></div>
+  <div id="roundSchedulePreview" class="round-preview" aria-live="polite"></div>
+  <p class="muted">Die Regeln bestimmen nur die Modi noch nicht gespielter Runden. Bereits erfasste Runden und Ergebnisse bleiben unverändert. Eine feste Rundenzahl gibt es nicht.</p>
   <div class="actions"><button class="primary" type="button" onclick="showSetupStep(2)">Weiter zu den Punkten</button></div>
  </div>
  <div id="setupStep2" class="setup-step hidden">
@@ -258,6 +263,7 @@
  <div id="setupStep3" class="setup-step hidden">
   <h3>Deine Grundeinstellungen</h3>
   <div id="tournamentSetupSummary" class="notice" role="status">Adventsbingo · Normales Bingo als Standard · Punkte je Modus</div>
+  <div id="tournamentScheduleSummary" class="muted" style="margin-top:10px"></div>
   <p class="muted">Du kannst jederzeit zurückgehen und die Werte ändern. Bestehende Runden, Ergebnisse und Spieltagsdaten werden durch das Übernehmen nicht verändert.</p>
   <div class="actions"><button type="button" onclick="showSetupStep(2)">Zurück</button><button class="primary" type="button" onclick="applyTournamentSetup()">Einstellungen übernehmen</button></div>
  </div>
@@ -283,7 +289,7 @@ const $=id=>document.getElementById(id);
 window.addEventListener("error",event=>{const box=$("authMessage");if(box&&!$("authGate").classList.contains("hidden"))box.textContent="Technischer Fehler: "+(event.message||"Unbekannter JavaScript-Fehler");});
 window.addEventListener("unhandledrejection",event=>{const box=$("authMessage");if(box&&!$("authGate").classList.contains("hidden"))box.textContent="Technischer Fehler: "+(event.reason?.message||String(event.reason||"Unbekannter Fehler"));});
 if(!window.supabase){$("authMessage").textContent="Die Anmeldekomponente konnte nicht geladen werden. Bitte Internetverbindung prüfen und die Testseite neu laden.";$("loginButton").disabled=true;throw new Error("Supabase client library unavailable from primary and fallback CDN");}
-const defaultRounds=Array.from({length:25},(_,i)=>({n:i+1,mode:"Normal",note:""}));
+const defaultRounds=[{n:1,mode:"Normal",note:""}];
 const MAX_PLAYERS_PER_ROUND=100;
 const emptyDB=()=>({players:[],rounds:defaultRounds.map(r=>({...r})),results:[],presence:{},attendance:{},roomStats:{},scoring:{mode:"mode",defaultMode:"Normal",normal:2,power:1,blackout:3}});
 function loadDB(){
@@ -1005,8 +1011,44 @@ function renderRounds(){
  const nextMode=$("nextRoundMode");if(nextMode&&!nextMode.dataset.userChanged)nextMode.value=defaultMode;
  const preset=$("setupPreset");if(preset&&!preset.value)preset.value="advent";
  $("roundList").innerHTML=db.rounds.map(r=>'<div class="item"><div class="row between"><strong>Runde '+r.n+'</strong><span class="pill">'+esc(r.mode||"Normal")+'</span></div><div class="grid"><div><label>Spielmodus</label><select onchange="setRound('+r.n+',\'mode\',this.value)"><option '+((r.mode||"Normal")==="Normal"?"selected":"")+' value="Normal">Normales Bingo</option><option '+(r.mode==="Power-up"?"selected":"")+' value="Power-up">Bingo Power Up</option><option '+(r.mode==="Blackout"?"selected":"")+' value="Blackout">Blackout</option></select></div><div><label>Interne Notiz / Preiszuordnung</label><input value="'+esc(r.note||"")+'" onchange="setRound('+r.n+',\'note\',this.value)" placeholder="Optional"></div></div></div>').join("");
+ renderRoundRules();
 }
 function saveModePoints(){db.scoring.normal=Math.max(0,Math.floor(Number($("normalPoints").value)||0));db.scoring.power=Math.max(0,Math.floor(Number($("powerPoints").value)||0));db.scoring.blackout=Math.max(0,Math.floor(Number($("blackoutPoints").value)||0));persist();updateNextBingoNumber()}
+function roundRuleMode(number,scoring=db.scoring){
+ const rules=Array.isArray(scoring?.roundRules)?scoring.roundRules:[];
+ let mode=scoring?.defaultMode||"Normal";
+ for(const rule of rules){const every=Math.floor(Number(rule.every));if(every>0&&number%every===0&&["Normal","Power-up","Blackout"].includes(rule.mode))mode=rule.mode;}
+ return mode;
+}
+function renderRoundRules(){
+ const target=$("roundRulesList");if(!target)return;
+ const rules=Array.isArray(db.scoring.roundRules)?db.scoring.roundRules:[];
+ target.innerHTML=rules.map((rule,index)=>'<div class="round-rule-row"><div><label>Jede wievielte Runde?</label><input type="number" min="2" max="999" step="1" value="'+Math.max(2,Number(rule.every)||6)+'" onchange="updateRoundRule('+index+',\'every\',this.value)"></div><div><label>Spielmodus</label><select onchange="updateRoundRule('+index+',\'mode\',this.value)"><option value="Blackout" '+(rule.mode==="Blackout"?"selected":"")+'>Blackout</option><option value="Power-up" '+(rule.mode==="Power-up"?"selected":"")+'>Bingo Power Up</option><option value="Normal" '+(rule.mode==="Normal"?"selected":"")+'>Normales Bingo</option></select></div><button class="small danger" type="button" onclick="removeRoundRule('+index+')">Entfernen</button></div>').join("")||'<p class="muted">Noch keine Wiederholungsregeln. Alle neuen Runden verwenden den Standardmodus.</p>';
+ renderRoundSchedulePreview();
+}
+function updateRoundRule(index,key,value){
+ if(!Array.isArray(db.scoring.roundRules))db.scoring.roundRules=[];
+ const rule=db.scoring.roundRules[index];if(!rule)return;
+ if(key==="every")rule.every=Math.max(2,Math.min(999,Math.floor(Number(value)||2)));
+ if(key==="mode"&&["Normal","Power-up","Blackout"].includes(value))rule.mode=value;
+ persist();
+}
+function addRoundRule(){
+ if(!Array.isArray(db.scoring.roundRules))db.scoring.roundRules=[];
+ db.scoring.roundRules.push({every:6,mode:"Blackout"});
+ persist();
+}
+function removeRoundRule(index){
+ if(!Array.isArray(db.scoring.roundRules))return;
+ db.scoring.roundRules.splice(index,1);persist();
+}
+function renderRoundSchedulePreview(){
+ const target=$("roundSchedulePreview");if(!target)return;
+ const scoring={...db.scoring,defaultMode:$("setupDefaultMode")?.value||db.scoring.defaultMode||"Normal"};
+ const rules=Array.isArray(scoring.roundRules)?scoring.roundRules:[];
+ target.innerHTML=Array.from({length:12},(_,i)=>{const n=i+1,matches=rules.filter(r=>Number(r.every)>0&&n%Number(r.every)===0),mode=roundRuleMode(n,scoring),label={Normal:"Normales Bingo","Power-up":"Bingo Power Up",Blackout:"Blackout"}[mode]||mode;return '<div class="round-preview-item"><strong>Runde '+n+'</strong>'+label+(matches.length>1?'<br><span class="muted">Mehrere Regeln · letzte Regel gilt</span>':"")+'</div>';}).join("");
+}
+
 function applySetupPreset(preset){
  if(preset==="advent"){db.scoring.normal=2;db.scoring.power=1;db.scoring.blackout=3;$("normalPoints").value=2;$("powerPoints").value=1;$("blackoutPoints").value=3;}
 }
@@ -1021,19 +1063,24 @@ function updateTournamentSetupSummary(){
  const name=$("setupPreset")?.selectedOptions?.[0]?.textContent||"Eigene Einstellungen";
  const label={Normal:"Normales Bingo","Power-up":"Bingo Power Up",Blackout:"Blackout"}[mode]||mode;
  const summary=$("tournamentSetupSummary");
- if(summary)summary.textContent=name+" · Standard für neue Runden: "+label+" · Punkte: Normal "+(db.scoring.normal??2)+", Power Up "+(db.scoring.power??1)+", Blackout "+(db.scoring.blackout??3);
+ if(summary)summary.textContent=name+" · Standard: "+label+" · Punkte je Bingo: Normal "+(db.scoring.normal??2)+", Power Up "+(db.scoring.power??1)+", Blackout "+(db.scoring.blackout??3);
+ renderRoundSchedulePreview();
 }
 function setRound(n,k,v){let r=db.rounds.find(x=>x.n===n);if(!r||!["mode","note"].includes(k))return;r[k]=v;persist();if(k==="mode")updateNextBingoNumber()}
 function applyTournamentSetup(){
  db.scoring.mode="mode";
  db.scoring.defaultMode=$("setupDefaultMode").value;
+ db.scoring.roundRules=Array.isArray(db.scoring.roundRules)?db.scoring.roundRules.filter(r=>Number(r.every)>=2&&["Normal","Power-up","Blackout"].includes(r.mode)).map(r=>({every:Math.min(999,Math.floor(Number(r.every))),mode:r.mode})):[]; 
+ const playedRounds=new Set(db.results.map(result=>Number(result.round)));
+ db.rounds.forEach(round=>{if(!playedRounds.has(Number(round.n)))round.mode=roundRuleMode(Number(round.n),db.scoring);});
  saveModePoints();
  updateTournamentSetupSummary();
+ const schedule=$("tournamentScheduleSummary");if(schedule)schedule.textContent="Vorschau der nächsten 12 Runden: "+Array.from({length:12},(_,i)=>"R"+(i+1)+" "+({Normal:"Normal","Power-up":"Power Up",Blackout:"Blackout"}[roundRuleMode(i+1,db.scoring)])).join(" · ");
  const status=$("cloudLoadStatus");if(status)status.textContent="Turniereinstellungen übernommen. Bestehende Runden und Ergebnisse wurden nicht verändert.";
 }
 function addRoundFromResults(){
  const maxRound=Math.max(0,...db.rounds.map(r=>Number(r.n)||0));
- const mode=$("nextRoundMode")?.value||db.scoring.defaultMode||"Normal";
+ const mode=roundRuleMode(maxRound+1,db.scoring);
  const next={n:maxRound+1,mode,note:""};
  db.rounds.push(next);
  persist();
@@ -1050,7 +1097,7 @@ function updateNextBingoNumber(){const el=$("nextBingoNumber");if(!el)return;con
 function resolveBingoPoints(round,bingoNo,scoring){const sc=scoring||{};const mode=round?.mode==="Blackout"?"blackout":round?.mode==="Power-up"?"power":"normal";return Math.max(0,Math.floor(Number(sc[mode])||0))}
 function pointsForResult(result){if(result.bingoNo){const round=db.rounds.find(r=>Number(r.n)===Number(result.round));return resolveBingoPoints(round,Number(result.bingoNo),db.scoring)}return Number(result.points)||0}
 function saveResult(){if(!db.players.length)return alert("Lege zuerst Teilnehmer an.");let pid=$("resultPlayer").value;if(!pid)return alert("Bitte Teilnehmer auswählen.");let session=$("sessionName").value.trim()||"Spieltag",roundNo=Number($("resultRound").value);const roundPlayers=new Set(db.results.filter(r=>String(r.session||"Spieltag").trim()===session&&Number(r.round)===roundNo).map(r=>r.playerId));if(!roundPlayers.has(pid)&&roundPlayers.size>=MAX_PLAYERS_PER_ROUND)return alert("Pro Spieltag und Runde sind höchstens 100 verschiedene Teilnehmer zulässig.");let bingoNo=nextBingoNumber(),round=db.rounds.find(r=>r.n===roundNo),points=resolveBingoPoints(round,bingoNo,db.scoring);db.results.push({id:crypto.randomUUID(),session,round:roundNo,playerId:pid,count:1,bingoNo,points});persist();updateNextBingoNumber()}
-function completeRound(){let current=Number($("resultRound").value);let next=db.rounds.find(r=>r.n>current);if(!confirm("Runde "+current+" abschließen und mit der nächsten Runde fortfahren? Bereits gespeicherte Ergebnisse bleiben erhalten."))return;if(!next){const maxRound=Math.max(0,...db.rounds.map(r=>Number(r.n)||0));const mode=$("nextRoundMode")?.value||db.scoring.defaultMode||"Normal";next={n:maxRound+1,mode,note:""};db.rounds.push(next);persist();}fillSelects();$("resultRound").value=String(next.n);updateNextBingoNumber();$("resultPlayer").selectedIndex=0;renderRoomStats();const hint=$("roundAdvanceHint");if(hint)hint.textContent="Du bist jetzt bei Runde "+next.n+". Neue Runden werden bei Bedarf automatisch ergänzt.";}
+function completeRound(){let current=Number($("resultRound").value);let next=db.rounds.find(r=>r.n>current);if(!confirm("Runde "+current+" abschließen und mit der nächsten Runde fortfahren? Bereits gespeicherte Ergebnisse bleiben erhalten."))return;if(!next){const maxRound=Math.max(0,...db.rounds.map(r=>Number(r.n)||0));const mode=roundRuleMode(maxRound+1,db.scoring);next={n:maxRound+1,mode,note:""};db.rounds.push(next);persist();}fillSelects();$("resultRound").value=String(next.n);updateNextBingoNumber();$("resultPlayer").selectedIndex=0;renderRoomStats();const hint=$("roundAdvanceHint");if(hint)hint.textContent="Du bist jetzt bei Runde "+next.n+". Neue Runden werden bei Bedarf automatisch ergänzt.";}
 function renderResults(){const ordered=db.results.slice().sort((a,b)=>String(a.session).localeCompare(String(b.session))||Number(a.round)-Number(b.round)||Number(a.bingoNo||0)-Number(b.bingoNo||0));$("resultList").innerHTML=ordered.map(x=>{let p=db.players.find(p=>p.id===x.playerId),label=x.bingoNo?"Bingo Nr. "+x.bingoNo:(Number(x.count)>1?x.count+" Bingos (Altbestand)":"Bingo");return '<div class="item row between"><span><strong>'+esc(p?.name||"Gelöschter Teilnehmer")+(p?.family?" ("+esc(p.family)+")":"")+'</strong><br><small class="muted">'+esc(x.session)+' · Runde '+x.round+' · '+label+'</small></span><button class="small danger" onclick="delResult(\''+x.id+'\')">×</button></div>'}).join("")||'<p class="muted">Noch keine Ergebnisse erfasst.</p>'}
 function delResult(id){db.results=db.results.filter(x=>x.id!==id);persist()}
 function tally(session,round=null){
@@ -1073,7 +1120,7 @@ function renderAll(){renderPlayers();renderRounds();$("roundCount").value=db.rou
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function exportData(){let a=document.createElement("a"),u=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:"application/json"}));a.href=u;a.download="wefamily-adventsbingo-sicherung.json";a.click();URL.revokeObjectURL(u)}
 function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.players)||!Array.isArray(d.rounds)||!Array.isArray(d.results))throw Error();db=d;persist();alert("Sicherung importiert.")}catch{alert("Datei ist keine gültige Sicherung.")}};r.readAsText(f)}
-function resetData(){if(confirm("Wirklich alle lokalen Teilnehmer und Ergebnisse löschen?")){localStorage.removeItem("wf-adventbingo-v01");db={players:[],rounds:defaultRounds,results:[],presence:{}};persist()}}
+function resetData(){if(confirm("Wirklich alle lokalen Teilnehmer und Ergebnisse löschen?")){localStorage.removeItem("wf-adventbingo-v01");db={players:[],rounds:defaultRounds.map(r=>({...r})),results:[],presence:{},attendance:{},roomStats:{},scoring:{mode:"mode",defaultMode:"Normal",normal:2,power:1,blackout:3,roundRules:[]}};persist()}}
 
 
 function setAdminView(v){
