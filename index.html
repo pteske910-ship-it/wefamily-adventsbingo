@@ -1347,7 +1347,14 @@ function saveResult(){
  });
 }
 function completeRound(){let current=Number($("resultRound").value);let next=db.rounds.find(r=>r.n>current);if(!confirm("Runde "+current+" abschließen und mit der nächsten Runde fortfahren? Bereits gespeicherte Ergebnisse bleiben erhalten."))return;if(!next){const maxRound=Math.max(0,...db.rounds.map(r=>Number(r.n)||0));const mode=roundRuleMode(maxRound+1,db.scoring);next={n:maxRound+1,mode,note:""};db.rounds.push(next);persist();}fillSelects();$("resultRound").value=String(next.n);updateNextBingoNumber();$("resultPlayer").selectedIndex=0;renderRoomStats();const hint=$("roundAdvanceHint");if(hint)hint.textContent="Du bist jetzt bei Runde "+next.n+". Neue Runden werden bei Bedarf automatisch ergänzt.";}
-function renderResults(){const ordered=db.results.slice().sort((a,b)=>String(a.session).localeCompare(String(b.session))||Number(a.round)-Number(b.round)||Number(a.bingoNo||0)-Number(b.bingoNo||0));$("resultList").innerHTML=ordered.map(x=>{let p=db.players.find(p=>p.id===x.playerId),label=x.bingoNo?"Bingo Nr. "+x.bingoNo:(Number(x.count)>1?x.count+" Bingos (Altbestand)":"Bingo");return '<div class="item row between"><span><strong>'+esc(p?.name||"Gelöschter Teilnehmer")+(p?.family?" ("+esc(p.family)+")":"")+'</strong><br><small class="muted">'+esc(x.session)+' · Runde '+x.round+' · '+label+'</small></span><button class="small danger" onclick="delResult(\''+x.id+'\')">×</button></div>'}).join("")||'<p class="muted">Noch keine Ergebnisse erfasst.</p>'}
+function renderResults(){
+ const ordered=db.results.slice().sort((a,b)=>String(a.session).localeCompare(String(b.session))||Number(a.round)-Number(b.round)||Number(a.bingoNo||0)-Number(b.bingoNo||0));
+ $("resultList").innerHTML=ordered.map(x=>{
+  const p=db.players.find(p=>p.id===x.playerId),count=Math.max(1,Number(x.count)||1);
+  const label=x.bingoNo?(count>1?"Bingo Nr. "+x.bingoNo+"–"+(Number(x.bingoNo)+count-1)+" ("+count+")":"Bingo Nr. "+x.bingoNo):(count>1?count+" Bingos (Altbestand)":"Bingo");
+  return '<div class="item row between"><span><strong>'+esc(p?.name||"Gelöschter Teilnehmer")+(p?.family?" ("+esc(p.family)+")":"")+'</strong><br><small class="muted">'+esc(x.session)+' · Runde '+x.round+' · '+label+'</small></span><button class="small danger" onclick="delResult(\\''+x.id+'\\')">×</button></div>';
+ }).join("")||'<p class="muted">Noch keine Ergebnisse erfasst.</p>';
+}
 function delResult(id){db.results=db.results.filter(x=>x.id!==id);persist()}
 function tally(session,round=null){
  let map={};db.players.forEach(p=>map[p.id]={bingos:0,points:0});
