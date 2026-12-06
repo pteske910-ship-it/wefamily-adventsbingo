@@ -1001,10 +1001,10 @@ function renderRounds(){
  $("powerPoints").value=db.scoring?.power??1;
  $("blackoutPoints").value=db.scoring?.blackout??3;
  const defaultMode=db.scoring?.defaultMode||"Normal";
- const setupMode=$("setupDefaultMode");if(setupMode)setupMode.value=defaultMode;
- const nextMode=$("nextRoundMode");if(nextMode)nextMode.value=defaultMode;
+ const setupMode=$("setupDefaultMode");if(setupMode&&!setupMode.dataset.initialized){setupMode.value=defaultMode;setupMode.dataset.initialized="true";}
+ const nextMode=$("nextRoundMode");if(nextMode&&!nextMode.dataset.initialized){nextMode.value=defaultMode;nextMode.dataset.initialized="true";}
  const preset=$("setupPreset");if(preset&&!preset.value)preset.value="advent";
- $("roundList").innerHTML=db.rounds.map(r=>'<div class="item"><div class="row between"><strong>Runde '+r.n+'</strong><span class="pill">'+esc(r.mode||"Normal")+'</span></div><div class="grid"><div><label>Spielmodus</label><select onchange="setRound('+r.n+',\\'mode\\',this.value)"><option '+((r.mode||"Normal")==="Normal"?"selected":"")+' value="Normal">Normales Bingo</option><option '+(r.mode==="Power-up"?"selected":"")+' value="Power-up">Bingo Power Up</option><option '+(r.mode==="Blackout"?"selected":"")+' value="Blackout">Blackout</option></select></div><div><label>Interne Notiz / Preiszuordnung</label><input value="'+esc(r.note||"")+'" onchange="setRound('+r.n+',\\'note\\',this.value)" placeholder="Optional"></div></div></div>').join("");
+ $("roundList").innerHTML=db.rounds.map(r=>'<div class="item"><div class="row between"><strong>Runde '+r.n+'</strong><span class="pill">'+esc(r.mode||"Normal")+'</span></div><div class="grid"><div><label>Spielmodus</label><select onchange="setRound('+r.n+',\'mode\',this.value)"><option '+((r.mode||"Normal")==="Normal"?"selected":"")+' value="Normal">Normales Bingo</option><option '+(r.mode==="Power-up"?"selected":"")+' value="Power-up">Bingo Power Up</option><option '+(r.mode==="Blackout"?"selected":"")+' value="Blackout">Blackout</option></select></div><div><label>Interne Notiz / Preiszuordnung</label><input value="'+esc(r.note||"")+'" onchange="setRound('+r.n+',\'note\',this.value)" placeholder="Optional"></div></div></div>').join("");
 }
 function saveModePoints(){db.scoring.normal=Math.max(0,Math.floor(Number($("normalPoints").value)||0));db.scoring.power=Math.max(0,Math.floor(Number($("powerPoints").value)||0));db.scoring.blackout=Math.max(0,Math.floor(Number($("blackoutPoints").value)||0));persist();updateNextBingoNumber()}
 function applySetupPreset(preset){
