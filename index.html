@@ -383,6 +383,8 @@ function enableCloudEditing(automatic=false){
  if(!cloudComparePassed||!cloudSyncFunctionReady||!cloudWriteTestPassed||!cloudVersion){alert("Cloud-Bearbeitung bleibt gesperrt, bis Vergleich und Schreibtest erfolgreich sind.");return}
  if(!automatic&&!confirm("Cloud-Bearbeitung aktivieren? Änderungen werden danach zentral gespeichert und sind für alle berechtigten Konten sichtbar."))return;
  cloudReadOnly=false;cloudEditable=true;
+ const label=$("signedInLabel");
+ if(label){const base=label.textContent.replace(/ · (Daten aktuell lokal auf diesem Gerät|Gemeinsamer Cloud-Spielstand aktiv|Cloud-Verbindung unterbrochen)$/,"");label.textContent=base+" · Gemeinsamer Cloud-Spielstand aktiv";}
  const notice=document.querySelector("#appMain .notice");if(notice)notice.textContent="Cloud-Bearbeitung aktiv · Änderungen werden zentral in Supabase gespeichert. Bei Änderungen auf einem anderen Gerät wird ein Versionskonflikt gemeldet.";
  $("cloudLoadStatus").textContent="Cloud-Bearbeitung aktiviert. Gemeinsamer Spielstand ist synchronisiert.";
 }
@@ -403,6 +405,7 @@ function persist(){
  if(!cloudEditable)return;
  cloudSaveQueue=cloudSaveQueue.then(()=>saveCloudSnapshot(snapshot)).catch(async e=>{
   cloudEditable=false;cloudReadOnly=true;
+  const label=$("signedInLabel");if(label){const base=label.textContent.replace(/ · (Daten aktuell lokal auf diesem Gerät|Gemeinsamer Cloud-Spielstand aktiv|Cloud-Verbindung unterbrochen)$/,"");label.textContent=base+" · Cloud-Verbindung unterbrochen";}
   const status=$("cloudLoadStatus");if(status)status.textContent="Cloud-Speicherung gestoppt: "+(e.message||String(e))+". Bitte Cloud neu laden; lokale Änderungen bleiben als Sicherung im Browser erhalten.";
   try{const {snapshot:serverSnapshot,event}=await fetchCloudSnapshot();db=serverSnapshot;cloudVersion=event.updated_at;cloudBaseline=JSON.parse(JSON.stringify(serverSnapshot));localStorage.setItem("wf-adventbingo-v01",JSON.stringify(db));renderAll();}catch(reloadError){if(status)status.textContent+=" Serverstand konnte nicht automatisch neu geladen werden: "+reloadError.message;}
  });
