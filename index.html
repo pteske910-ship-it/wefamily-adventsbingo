@@ -222,30 +222,28 @@
 <section id="settings" class="pane hidden">
 <div class="card">
  <h2>Turnier einrichten</h2>
- <p class="muted">Die Grundeinrichtung in einem Schritt. Lege fest, wie viele Runden gespielt werden und welcher Spielmodus zunächst für alle Runden gilt. Die Einzelheiten kannst du bei Bedarf später öffnen.</p>
+ <p class="muted">Nur das Nötigste festlegen. Der Spielmodus und die Punktevergabe gelten automatisch für alle Runden. Einzelne Abweichungen kannst du später optional einstellen.</p>
  <div class="grid">
-  <div><label for="setupRoundCount">Wie viele Runden?</label><input id="setupRoundCount" type="number" min="1" max="250" step="1" value="25"></div>
+  <div><label for="setupRoundCount">Anzahl der Runden</label><input id="setupRoundCount" type="number" min="1" max="250" step="1" value="25"></div>
   <div><label for="setupDefaultMode">Spielmodus für alle Runden</label><select id="setupDefaultMode"><option value="Normal">Normales Bingo</option><option value="Power-up">Power-up</option><option value="Blackout">Blackout</option></select></div>
+ </div>
+ <div class="card">
+  <h3>Punktevergabe für das ganze Turnier</h3>
+  <p class="muted">Diese Einstellung gilt für jede Runde. Du musst keine Runde einzeln öffnen.</p>
+  <label for="scoringMode">Wie sollen Punkte vergeben werden?</label>
+  <select id="scoringMode" onchange="setScoringMode(this.value)"><option value="mode">Feste Punkte je Spielmodus</option><option value="place">Punkte nach Bingo-Reihenfolge</option></select>
+  <p id="fixedScoringHint" class="muted">Jedes Bingo erhält je nach Spielmodus dieselbe Punktzahl.</p>
+  <div id="modePoints"><div class="grid"><div><label for="normalPoints">Normales Bingo · Punkte</label><input id="normalPoints" type="number" min="0" step="1" value="2" onchange="saveModePoints()"></div><div><label for="powerPoints">Power-up · Punkte</label><input id="powerPoints" type="number" min="0" step="1" value="1" onchange="saveModePoints()"></div><div><label for="blackoutPoints">Blackout · Punkte</label><input id="blackoutPoints" type="number" min="0" step="1" value="3" onchange="saveModePoints()"></div></div></div>
+  <div id="placePoints" class="hidden"><label for="placementPoints">Punkte je Bingo-Reihenfolge</label><input id="placementPoints" inputmode="numeric" value="10,8,7,6,5,4,3,2,1,1" onchange="savePlacementPoints()"><p id="placementCount" class="muted">10 Plätze erhalten Punkte.</p><p class="muted">Die erste erfasste Bingo-Meldung erhält die ersten Punkte, die zweite die nächsten usw.</p></div>
  </div>
  <input id="roundCount" type="hidden" value="25">
  <div class="actions"><button class="primary" type="button" onclick="applyTournamentSetup()">Turnier übernehmen</button></div>
  <p class="muted" id="tournamentSetupSummary" role="status">25 Runden · Normales Bingo</p>
 </div>
 <details class="card">
- <summary><strong>Erweiterte Einstellungen</strong> <span class="muted">Punktevergabe und Sonderregeln</span></summary>
- <div class="card">
-  <h3>Punktevergabe</h3>
-  <label for="scoringMode">Wertungssystem</label>
-  <select id="scoringMode" onchange="setScoringMode(this.value)"><option value="mode">Feste Punkte je Spielmodus</option><option value="place">Punkte nach Platzierung</option></select>
-  <p id="fixedScoringHint" class="muted">Diese Werte gelten für alle Spieltage und Runden des jeweiligen Spielmodus.</p>
-  <div id="modePoints"><div class="grid"><div><label for="normalPoints">Normal · Punkte pro Bingo</label><input id="normalPoints" type="number" min="0" step="1" value="2" onchange="saveModePoints()"></div><div><label for="powerPoints">Power-up · Punkte pro Bingo</label><input id="powerPoints" type="number" min="0" step="1" value="1" onchange="saveModePoints()"></div><div><label for="blackoutPoints">Blackout · Punkte pro Bingo</label><input id="blackoutPoints" type="number" min="0" step="1" value="3" onchange="saveModePoints()"></div></div></div>
-  <div id="placePoints" class="hidden"><label for="placementPoints">Punkte je Platzierung (Komma-getrennt)</label><input id="placementPoints" inputmode="numeric" value="10,8,7,6,5,4,3,2,1,1" onchange="savePlacementPoints()"><p id="placementCount" class="muted">10 Plätze erhalten Punkte.</p><p class="muted">Der erste Wert gilt für Platz 1, der zweite für Platz 2 usw.</p></div>
- </div>
- <details class="card">
-  <summary><strong>Einzelne Runden anpassen</strong> <span class="muted">Nur öffnen, wenn einzelne Runden abweichen sollen</span></summary>
-  <p class="muted">Hier kannst du einzelne Runden auf einen anderen Spielmodus setzen oder eine interne Notiz hinterlegen. Standardmäßig übernehmen alle Runden den oben gewählten Modus.</p>
-  <div id="roundList"></div>
- </details>
+ <summary><strong>Optionale Feineinstellungen</strong> <span class="muted">Nur öffnen, wenn einzelne Runden abweichen sollen</span></summary>
+ <p class="muted">Hier kannst du bei Bedarf einzelne Runden auf einen anderen Spielmodus setzen oder eine interne Notiz hinterlegen. Alle anderen Runden behalten die Grundeinstellung.</p>
+ <div id="roundList"></div>
 </details>
 <div class="card hidden" id="registrationAdminCard"><h2>👥 Kontoanfragen</h2><p class="muted">Nur der Eigentümer kann neue Registrierungen freigeben oder ablehnen.</p><div class="actions"><button class="primary" id="refreshRegistrationsButton" type="button">Anfragen aktualisieren</button></div><p id="registrationAdminStatus" class="muted" role="status">Noch nicht geladen.</p><div id="registrationRequests"></div></div>
 <div class="card" id="cloudSyncCard"><h2>☁️ Gemeinsamer Cloud-Spielstand</h2><p class="muted">Einmal verbinden – der Spielstand wird automatisch geprüft und anschließend gemeinsam genutzt. Änderungen werden danach automatisch gespeichert.</p><div class="actions"><button class="primary" id="loadCloudEventButton" type="button">Gemeinsamen Spielstand verbinden</button><button id="cloudCompareButton" type="button" disabled hidden>Inhalt vergleichen</button><button id="cloudWriteTestButton" type="button" disabled hidden>Cloud-Schreibtest</button><button id="enableCloudEditButton" type="button" disabled hidden>Cloud-Bearbeitung aktivieren</button></div><p id="cloudLoadStatus" class="muted" role="status">Noch nicht mit dem gemeinsamen Spielstand verbunden.</p></div>
