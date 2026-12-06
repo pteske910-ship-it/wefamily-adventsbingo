@@ -4,26 +4,29 @@ const fs = require('node:fs');
 const path = require('node:path');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 
-test('Turnier-Grundeinrichtung ist auf wenige zentrale Angaben reduziert', () => {
-  assert.match(html, /id="setupRoundCount"/);
+test('Turniereinrichtung führt in drei Schritten durch Vorlage, Punkte und Übersicht', () => {
+  assert.match(html, /data-setup-step="1"/);
+  assert.match(html, /data-setup-step="2"/);
+  assert.match(html, /data-setup-step="3"/);
+  assert.match(html, /id="setupPreset"/);
   assert.match(html, /id="setupDefaultMode"/);
-  assert.match(html, /onclick="applyTournamentSetup\(\)"/);
-  assert.match(html, /Turnier übernehmen/);
+  assert.match(html, /function showSetupStep\(step\)/);
   assert.match(html, /function applyTournamentSetup\(\)/);
 });
 
-test('Punktevergabe ist zentral sichtbar und nur einzelne Runden sind optional', () => {
+test('Rundenanzahl wird nicht bei der Einrichtung abgefragt; Modi haben zentrale Punktwerte', () => {
   const settings = html.slice(html.indexOf('<section id="settings"'), html.indexOf('<div class="card hidden" id="registrationAdminCard"'));
-  assert.ok(settings.indexOf('id="scoringMode"') < settings.indexOf('<details class="card">'));
-  assert.match(settings, /<summary><strong>Optionale Feineinstellungen/);
-  assert.match(settings, /id="roundList"/);
+  assert.doesNotMatch(settings, /setupRoundCount|scoringMode|placementPoints/);
+  assert.match(settings, /id="normalPoints"/);
+  assert.match(settings, /id="powerPoints"/);
+  assert.match(settings, /id="blackoutPoints"/);
+  assert.match(settings, /Punkte je Bingo-Modus/);
+  assert.match(settings, /Optionale Feineinstellungen/);
 });
 
-test('Die einfache Einrichtung erhält vorhandene Ergebnisse und verhindert unzulässiges Kürzen', () => {
-  const fn = html.slice(html.indexOf('function applyTournamentSetup()'), html.indexOf('function applyRoundCount()'));
-  assert.match(fn, /maxUsed/);
-  assert.match(fn, /count<maxUsed/);
-  assert.match(fn, /db\.rounds=Array\.from/);
-  assert.match(fn, /mode,note:old\[i\]\?\.note/);
-  assert.match(fn, /persist\(\)/);
+test('Neue Runden können während des Spieltags hinzugefügt werden', () => {
+  assert.match(html, /id="nextRoundMode"/);
+  assert.match(html, /onclick="addRoundFromResults\(\)"/);
+  assert.match(html, /function addRoundFromResults\(\)/);
+  assert.match(html, /function completeRound\(\)[\s\S]*?db\.rounds\.push\(next\)/);
 });
