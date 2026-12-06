@@ -1209,7 +1209,7 @@ function renderMembers(){
  if(filter==="active")rows=rows.filter(m=>m.is_active);
  else if(filter==="inactive")rows=rows.filter(m=>!m.is_active);
  else if(filter==="family")rows=rows.filter(m=>m.is_family_member);
- if(q)rows=rows.filter(m=>(m.display_name+" "+(m.family||"")).toLocaleLowerCase("de").includes(q));
+ if(q)rows=rows.filter(m=>normalizeSearchText(m.display_name+" "+(m.family||"")).includes(q));
  rows.sort((a,b)=>a.display_name.localeCompare(b.display_name,"de")||(a.family||"").localeCompare(b.family||"","de")||a.id.localeCompare(b.id));
  const pageCount=Math.max(1,Math.ceil(rows.length/MEMBER_PAGE_SIZE));
  memberPage=Math.min(Math.max(0,memberPage),pageCount-1);
