@@ -1421,7 +1421,7 @@ function renderInternal(){
 
 }
 
-function renderAll(){renderPlayers();renderRounds();renderBulkResultEntry();const roundCount=$("roundCount");if(roundCount)roundCount.value=db.rounds.length;fillSelects();fillRoomRounds();renderResults();updateNextBingoNumber();renderRoomStats();const statPlayers=$("statPlayers"),statRounds=$("statRounds"),statEntries=$("statEntries");if(statPlayers)statPlayers.textContent=db.players.length;if(statRounds)statRounds.textContent=db.rounds.length;if(statEntries)statEntries.textContent=db.results.length}
+function renderAll(){renderPlayers();renderRounds();const roundCount=$("roundCount");if(roundCount)roundCount.value=db.rounds.length;fillSelects();renderBulkResultEntry();fillRoomRounds();renderResults();updateNextBingoNumber();renderRoomStats();const statPlayers=$("statPlayers"),statRounds=$("statRounds"),statEntries=$("statEntries");if(statPlayers)statPlayers.textContent=db.players.length;if(statRounds)statRounds.textContent=db.rounds.length;if(statEntries)statEntries.textContent=db.results.length}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function exportData(){let a=document.createElement("a"),u=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:"application/json"}));a.href=u;a.download="wefamily-adventsbingo-sicherung.json";a.click();URL.revokeObjectURL(u)}
 function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.players)||!Array.isArray(d.rounds)||!Array.isArray(d.results))throw Error();db=d;persist();alert("Sicherung importiert.")}catch{alert("Datei ist keine gültige Sicherung.")}};r.readAsText(f)}
