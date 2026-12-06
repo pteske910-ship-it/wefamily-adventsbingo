@@ -343,19 +343,17 @@ async function compareCloudContent(){
  finally{btn.disabled=false}
 }
 async function runCloudWriteTest(){
- const btn=$("cloudWriteTestButton"),status=$("cloudLoadStatus");btn.disabled=true;status.textContent="Sicherer Schreibtest läuft: temporäre Datensätze werden innerhalb eines atomaren Batches angelegt und wieder entfernt …";
+ const btn=$("cloudWriteTestButton"),status=$("cloudLoadStatus");btn.disabled=true;status.textContent="Sicherer Schreibtest läuft: vorhandene Teilnehmerdaten werden unverändert bestätigt und eine temporäre Runde wird atomar angelegt und entfernt …";
  try{
   if(!cloudComparePassed||!cloudVersion)throw new Error("Zuerst einen erfolgreichen Inhaltsvergleich durchführen.");
-  const memberId=db.players.find(p=>p.memberId)?.memberId;
-  if(!memberId)throw new Error("Kein zentral verknüpfter Teilnehmer für den Schreibtest vorhanden.");
+  const testPlayer=db.players.find(p=>p.memberId&&p.id);
+  if(!testPlayer)throw new Error("Kein zentral verknüpfter Teilnehmer für den Schreibtest vorhanden.");
   const used=new Set(db.rounds.map(r=>Number(r.n)));let testRound=250;while(used.has(testRound)&&testRound>0)testRound--;
   if(testRound<1)throw new Error("Keine freie Testrundennummer verfügbar.");
-  const tempId=crypto.randomUUID();
   const changes=[
-   {entity:"participant",operation:"upsert",payload:{id:tempId,memberId,name:"__WEFAMILY_CLOUD_WRITE_TEST__",family:""}},
+   {entity:"participant",operation:"upsert",payload:{id:testPlayer.id,memberId:testPlayer.memberId,name:testPlayer.name,family:testPlayer.family||""}},
    {entity:"round",operation:"upsert",payload:{n:testRound,mode:"Normal",note:"__WEFAMILY_CLOUD_WRITE_TEST__"}},
-   {entity:"round",operation:"delete",payload:{n:testRound}},
-   {entity:"participant",operation:"delete",payload:{id:tempId}}
+   {entity:"round",operation:"delete",payload:{n:testRound}}
   ];
   const oldVersion=cloudVersion;
   const write=await supabaseClient.rpc("apply_bingo_changes",{p_event_id:IMPORTED_EVENT_ID,p_expected_updated_at:oldVersion,p_changes:changes});
@@ -375,7 +373,7 @@ async function runCloudWriteTest(){
 }
 function enableCloudEditing(automatic=false){
  if(!cloudComparePassed||!cloudSyncFunctionReady||!cloudWriteTestPassed||!cloudVersion){alert("Cloud-Bearbeitung bleibt gesperrt, bis Vergleich und Schreibtest erfolgreich sind.");return}
- if(!confirm("Cloud-Bearbeitung aktivieren? Änderungen werden danach zentral gespeichert und sind für alle berechtigten Konten sichtbar."))return;
+ if(!automatic&&!confirm("Cloud-Bearbeitung aktivieren? Änderungen werden danach zentral gespeichert und sind für alle berechtigten Konten sichtbar."))return;
  cloudReadOnly=false;cloudEditable=true;
  const notice=document.querySelector("#appMain .notice");if(notice)notice.textContent="Cloud-Bearbeitung aktiv · Änderungen werden zentral in Supabase gespeichert. Bei Änderungen auf einem anderen Gerät wird ein Versionskonflikt gemeldet.";
  $("cloudLoadStatus").textContent="Cloud-Bearbeitung aktiviert. Gemeinsamer Spielstand ist synchronisiert.";
