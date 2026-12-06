@@ -352,14 +352,24 @@ function buildCloudOperations(before,after){
   ops.push(["meta","upsert",{presence:after.presence||{},attendance:after.attendance||{},scoring:after.scoring||{}}]);
  return ops;
 }
+async function fetchCloudRows(makeQuery,label){
+ const pageSize=1000,all=[];
+ for(let offset=0;;offset+=pageSize){
+  const response=await makeQuery().range(offset,offset+pageSize-1);
+  if(response.error)throw new Error(label+": "+response.error.message);
+  const rows=response.data||[];all.push(...rows);
+  if(rows.length<pageSize)break;
+ }
+ return all;
+}
 async function fetchCloudSnapshot(){
  const eventQ=await supabaseClient.from("events").select("id,title,legacy_data,updated_at").eq("id",ACTIVE_EVENT_ID).single();
- if(eventQ.error)throw eventQ.error;
+ if(eventQ.error)throw new Error("Event-Datensatz: "+eventQ.error.message);
  const [pRes,rRes,bRes,roomRes]=await Promise.all([
-  fetchAllStatsRows(()=>supabaseClient.from("event_participants").select("id,display_name,family,source_participant_id,member_id").eq("event_id",ACTIVE_EVENT_ID).order("id")),
-  fetchAllStatsRows(()=>supabaseClient.from("rounds").select("id,round_number,mode,points_per_bingo,note").eq("event_id",ACTIVE_EVENT_ID).order("round_number")),
-  fetchAllStatsRows(()=>supabaseClient.from("bingo_results").select("id,source_result_id,round_id,participant_id,session_key,count,bingo_no,place,points,room_count").eq("event_id",ACTIVE_EVENT_ID).order("id")),
-  fetchAllStatsRows(()=>supabaseClient.from("room_statistics").select("session_key,round_id,start_count,current_count,peak_count,low_count,changes").eq("event_id",ACTIVE_EVENT_ID).order("session_key"))
+  fetchCloudRows(()=>supabaseClient.from("event_participants").select("id,display_name,family,source_participant_id,member_id").eq("event_id",ACTIVE_EVENT_ID).order("id"),"Teilnehmer"),
+  fetchCloudRows(()=>supabaseClient.from("rounds").select("id,round_number,mode,points_per_bingo,note").eq("event_id",ACTIVE_EVENT_ID).order("round_number"),"Runden"),
+  fetchCloudRows(()=>supabaseClient.from("bingo_results").select("id,source_result_id,round_id,participant_id,session_key,count,bingo_no,place,points,room_count").eq("event_id",ACTIVE_EVENT_ID).order("id"),"Bingo-Ergebnisse"),
+  fetchCloudRows(()=>supabaseClient.from("room_statistics").select("session_key,round_id,start_count,current_count,peak_count,low_count,changes").eq("event_id",ACTIVE_EVENT_ID).order("session_key"),"Raumstatistiken")
  ]);
  const participantByDbId=new Map(pRes.map(p=>[p.id,p])),roundByDbId=new Map(rRes.map(r=>[r.id,r]));
  const original=eventQ.data.legacy_data?.original||{};
