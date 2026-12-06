@@ -49,3 +49,15 @@ test('Speicherfehler werden direkt an der Ergebniserfassung angezeigt', () => {
   assert.match(source('saveResult'), /savePromise&&typeof savePromise\.then==="function"/);
   assert.match(html, /Lokale Änderungen bleiben als Sicherung im Browser erhalten/);
 });
+
+test('Sammelerfassung wird beim Öffnen und bei jedem Rundenwechsel aktualisiert', () => {
+  assert.match(html, /id="resultRound" onchange="updateNextBingoNumber\(\);renderBulkResultEntry\(\);renderRoomStats\(\)"/);
+  assert.match(source('renderAll'), /renderBulkResultEntry\(\)/);
+});
+
+test('Verschnörkelte Unicode-Buchstaben und normale Schreibweise sind gegenseitig auffindbar', () => {
+  assert.match(source('normalizeSearchText'), /normalize\("NFKD"\)/);
+  assert.match(source('normalizeSearchText'), /\\u0300-\\u036f/);
+  assert.match(source('renderBulkResultEntry'), /normalizeSearchText\(p\.name/);
+  assert.match(source('renderMembers'), /normalizeSearchText\(m\.display_name/);
+});
