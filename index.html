@@ -257,7 +257,7 @@ let db=loadDB();
 let centralMembers=[];let canManageMembers=false;let isOwnerSession=false;let canAccessInternalFolder=false;let internalFolder=null;let memberPage=0;const MEMBER_PAGE_SIZE=50;
 // CLOUD-SYNC-MAIN-V1
 let cloudReadOnly=false,cloudEditable=false,cloudComparePassed=false,cloudWriteTestPassed=false;
-let cloudSaveQueue=Promise.resolve(),cloudVersion=null,cloudBaseline=null,cloudSyncFunctionReady=false;
+let cloudSaveQueue=Promise.resolve(),cloudVersion=null,cloudBaseline=null,cloudSyncFunctionReady=false,cloudSaveInFlight=false,activeEventRealtimeChannel=null;
 const IMPORTED_EVENT_ID="9f575448-a1b6-4e07-990d-d73f3696b844";
 let ACTIVE_EVENT_ID=IMPORTED_EVENT_ID,ACTIVE_EVENT_TITLE="Adventsbingo",managerEventsById={};
 function setSignedInDataStatus(mode){
@@ -316,6 +316,31 @@ function cloudComparable(d){
   presence:d.presence||{},attendance:d.attendance||{},scoring:d.scoring||{}
  };
 }
+function subscribeToActiveEvent(){
+ if(activeEventRealtimeChannel)supabaseClient.removeChannel(activeEventRealtimeChannel);
+ activeEventRealtimeChannel=supabaseClient.channel("wefamily-manager-"+ACTIVE_EVENT_ID)
+  .on("postgres_changes",{event:"UPDATE",schema:"public",table:"events",filter:"id=eq."+ACTIVE_EVENT_ID},async payload=>{
+   if(cloudSaveInFlight||!payload.new||payload.new.updated_at===cloudVersion)return;
+   if(!cloudBaseline||!cloudEditable)return;
+   const localIsClean=sameCloudJSON(cloudComparable(db),cloudComparable(cloudBaseline));
+   if(!localIsClean){
+    const backupKey="wf-cloud-conflict-backup-"+ACTIVE_EVENT_ID;
+    localStorage.setItem(backupKey,JSON.stringify(db));
+    cloudEditable=false;cloudReadOnly=true;setSignedInDataStatus("error");
+    const status=$("cloudLoadStatus");if(status)status.textContent="Dieses Event wurde auf einem anderen Gerät geändert. Deine lokalen Änderungen wurden als Sicherung gespeichert ("+backupKey+"). Bitte Cloud neu laden, bevor du weiterarbeitest.";
+    return;
+   }
+   try{
+    const latest=await fetchCloudSnapshot();
+    if(latest.event.updated_at===cloudVersion)return;
+    db=latest.snapshot;cloudVersion=latest.event.updated_at;cloudBaseline=JSON.parse(JSON.stringify(db));
+    localStorage.setItem("wf-adventbingo-v01",JSON.stringify(db));renderAll();
+    const status=$("cloudLoadStatus");if(status)status.textContent="Änderungen von einem anderen Gerät automatisch übernommen · "+new Date().toLocaleTimeString("de-DE");
+   }catch(error){const status=$("cloudLoadStatus");if(status)status.textContent="Aktualisierung von einem anderen Gerät fehlgeschlagen: "+error.message;}
+  })
+  .on("postgres_changes",{event:"*",schema:"public",table:"members"},()=>loadCentralMembers().catch(error=>{const status=$("memberStatus");if(status)status.textContent="Mitgliederaktualisierung fehlgeschlagen: "+error.message;}))
+  .subscribe();
+}
 async function loadCloudEvent(){
  const btn=$("loadCloudEventButton"),status=$("cloudLoadStatus");btn.disabled=true;status.textContent="Gemeinsamer Spielstand wird geladen …";
  try{
@@ -325,7 +350,7 @@ async function loadCloudEvent(){
   cloudVersion=event.updated_at;cloudBaseline=JSON.parse(JSON.stringify(db));
   cloudReadOnly=true;cloudEditable=false;cloudComparePassed=false;cloudWriteTestPassed=false;cloudSyncFunctionReady=false;
   $("cloudCompareButton").disabled=false;$("cloudWriteTestButton").disabled=true;$("enableCloudEditButton").disabled=true;
-  renderAll();status.textContent="Spielstand geladen. Sicherheitsprüfung läuft automatisch …";await compareCloudContent();
+  renderAll();status.textContent="Spielstand geladen. Sicherheitsprüfung läuft automatisch …";await compareCloudContent();if(cloudEditable)subscribeToActiveEvent();
   const notice=document.querySelector("#appMain .notice");if(notice)notice.textContent="Gemeinsamer Cloud-Spielstand geladen · Abgeglichen · gemeinsame Bearbeitung und automatische Speicherung sind aktiv.";
  }catch(e){status.textContent="Cloud-Laden fehlgeschlagen: "+(e.message||String(e));}
  finally{btn.disabled=false}
@@ -394,7 +419,10 @@ async function saveCloudSnapshot(snapshot){
  const operations=buildCloudOperations(cloudBaseline,snapshot);
  if(!operations.length)return;
  const changes=operations.map(([entity,operation,payload])=>({entity,operation,payload}));
- const {data,error}=await supabaseClient.rpc("apply_bingo_changes",{p_event_id:ACTIVE_EVENT_ID,p_expected_updated_at:cloudVersion,p_changes:changes});
+ cloudSaveInFlight=true;
+ let response;
+ try{response=await supabaseClient.rpc("apply_bingo_changes",{p_event_id:ACTIVE_EVENT_ID,p_expected_updated_at:cloudVersion,p_changes:changes});}finally{cloudSaveInFlight=false;}
+ const {data,error}=response;
  if(error)throw error;
  cloudVersion=data;cloudBaseline=JSON.parse(JSON.stringify(snapshot));
  const status=$("cloudLoadStatus");if(status)status.textContent=operations.length+" Änderung(en) zentral gespeichert · "+new Date().toLocaleTimeString("de-DE");
@@ -405,6 +433,7 @@ function persist(){
  localStorage.setItem("wf-adventbingo-v01",JSON.stringify(snapshot));renderAll();
  if(!cloudEditable)return;
  cloudSaveQueue=cloudSaveQueue.then(()=>saveCloudSnapshot(snapshot)).catch(async e=>{
+  localStorage.setItem("wf-cloud-conflict-backup-"+ACTIVE_EVENT_ID,JSON.stringify(snapshot));
   cloudEditable=false;cloudReadOnly=true;
   setSignedInDataStatus("error");
   const status=$("cloudLoadStatus");if(status)status.textContent="Cloud-Speicherung gestoppt: "+(e.message||String(e))+". Bitte Cloud neu laden; lokale Änderungen bleiben als Sicherung im Browser erhalten.";
