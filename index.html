@@ -160,7 +160,21 @@
   <div class="row between"><div><h2>📁 Interner Mitgliederordner</h2><p class="muted">Geschützter Familienbereich. Sichtbar ausschließlich für dich und Personen, denen du ausdrücklich Zugriff gibst.</p></div><span class="pill">Privat</span></div>
   <div id="internalFolderStatus" class="muted" role="status">Ordner wird geladen …</div>
   <div id="internalFolderOwnerTools" class="hidden"><h3>Zugriff freigeben</h3><p class="muted">Nur du als Eigentümer kannst Administratoren für diesen Ordner freischalten.</p><div id="internalFolderAccessList"></div></div>
-  <div class="card" id="internalFolderContents"><h3>👨‍👩‍👧‍👦 Familienverwaltung</h3><p class="muted">Hier verwaltest du zentral, wer zur WeFamily-Familie gehört. Diese Liste gilt für alle Spielmodule und Turniere.</p><div id="internalMemberTools" class="hidden"><div class="member-add-grid"><input id="internalNewMemberName" maxlength="80" placeholder="Neues Mitglied hinzufügen" aria-label="Name des neuen Mitglieds"><input id="internalNewMemberFamily" maxlength="80" placeholder="Familie / Zusatz (optional)" aria-label="Familie oder Zusatz"><button type="button" class="primary" onclick="addInternalMember()">＋ Hinzufügen</button></div><input id="internalMemberSearch" type="search" placeholder="Mitglied suchen …" aria-label="Mitglied suchen" oninput="renderInternalFamilyMembers()"><div class="member-filter-row"><button type="button" class="small primary" onclick="setInternalMemberFilter(0)">Alle</button><button type="button" class="small" onclick="setInternalMemberFilter(1)">Familie</button><button type="button" class="small" onclick="setInternalMemberFilter(2)">Inaktiv</button></div></div><div id="internalFamilyMembers" aria-live="polite"><p class="muted">Mitglieder werden geladen …</p></div><div class="divider"></div><h3>📂 Familienunterlagen</h3><p class="muted">Die Dateiablage mit Unterordnern und Upload-Funktion folgt als nächster Ausbauschritt.</p></div>
+  <div class="card" id="internalFolderContents"><h3>👨‍👩‍👧‍👦 Familienverwaltung</h3><p class="muted">Hier verwaltest du zentral, wer zur WeFamily-Familie gehört. Diese Liste gilt für alle Spielmodule und Turniere.</p><div id="internalMemberTools" class="hidden"><div class="member-add-grid"><input id="internalNewMemberName" maxlength="80" placeholder="Neues Mitglied hinzufügen" aria-label="Name des neuen Mitglieds"><input id="internalNewMemberFamily" maxlength="80" placeholder="Familie / Zusatz (optional)" aria-label="Familie oder Zusatz"><button type="button" class="primary" onclick="addInternalMember()">＋ Hinzufügen</button></div><input id="internalMemberSearch" type="search" placeholder="Mitglied suchen …" aria-label="Mitglied suchen" oninput="renderInternalFamilyMembers()"><div class="member-filter-row"><button type="button" class="small primary" onclick="setInternalMemberFilter(0)">Alle</button><button type="button" class="small" onclick="setInternalMemberFilter(1)">Familie</button><button type="button" class="small" onclick="setInternalMemberFilter(2)">Inaktiv</button></div></div><div id="internalFamilyMembers" aria-live="polite"><p class="muted">Mitglieder werden geladen …</p></div><div class="divider"></div>
+  <section class="family-files-section">
+   <h3>📂 Familienunterlagen</h3>
+   <p class="muted">Private Dateien für alle ausdrücklich freigeschalteten Konten. Uploads sind nur für diesen Personenkreis sichtbar.</p>
+   <div class="actions"><button type="button" class="primary" onclick="$('internalFileInput').click()">Datei hochladen</button><input id="internalFileInput" type="file" multiple hidden onchange="uploadInternalFiles(event)"></div>
+   <p class="muted">Maximal 20 MB je Datei. Für den Versand über WePlay kannst du Dateien herunterladen und dort wie gewohnt anhängen.</p>
+   <div id="internalFilesList" aria-live="polite"><p class="muted">Dateien werden geladen …</p></div>
+  </section>
+  <div class="divider"></div>
+  <section class="gift-lists-section">
+   <h3>🎁 Geschenkelisten</h3>
+   <p class="muted">Gemeinsame Wunsch- und Geschenklisten. Du kannst eine Liste kopieren und anschließend in WePlay verschicken.</p>
+   <div class="member-add-grid"><input id="newGiftListTitle" maxlength="160" placeholder="Neue Liste, z. B. Weihnachten 2026" aria-label="Titel der neuen Geschenkeliste"><button type="button" class="primary" onclick="createGiftList()">＋ Liste erstellen</button></div>
+   <div id="internalGiftLists" aria-live="polite"><p class="muted">Geschenkelisten werden geladen …</p></div>
+  </section></div>
   <div class="actions"><button type="button" onclick="closeManagerInternalFolder()">← Zurück zum Dashboard</button></div>
  </div>
 </section>
@@ -722,6 +736,7 @@ async function loadInternalFolder(){
  status.textContent="Geschützter Bereich · Zugriff serverseitig geprüft.";
  $("internalFolderContents").querySelector("h3").textContent="👨‍👩‍👧‍👦 Familienmitglieder";
  await loadInternalFamilyMembers(folder.id);
+ await loadInternalFolderResources(folder.id);
  tools.classList.toggle("hidden",!isOwnerSession);
  if(isOwnerSession)await loadInternalFolderAccess(folder.id);
 }
@@ -751,6 +766,83 @@ function renderInternalFamilyMembers(){
 }
 
 async function saveInternalMember(id){const row=document.querySelector('[data-member-id="'+id+'"]');if(!row)return;const fields=row.querySelectorAll(".member-editor input"),name=fields[0].value.trim(),family=fields[1].value.trim();if(!name){alert("Bitte einen Namen eingeben.");fields[0].focus();return;}const {data,error:authError}=await supabaseClient.auth.getUser();if(authError||!data.user){alert("Sitzung abgelaufen. Bitte erneut anmelden.");return;}const {error}=await supabaseClient.from("members").update({display_name:name,family,updated_by:data.user.id,updated_at:new Date().toISOString()}).eq("id",id);if(error){alert("Änderung konnte nicht gespeichert werden: "+error.message);return;}await loadCentralMembers();}
+async function loadInternalFolderResources(folderId){await Promise.all([loadInternalFiles(folderId),loadInternalGiftLists(folderId)]);}
+const INTERNAL_FILES_BUCKET="wefamily-family-files";
+async function loadInternalFiles(folderId){
+ const target=$("internalFilesList");if(!target)return;target.textContent="Dateien werden geladen …";
+ const {data,error}=await supabaseClient.storage.from(INTERNAL_FILES_BUCKET).list(folderId,{limit:100,sortBy:{column:"created_at",order:"desc"}});
+ if(error){target.textContent="Dateien konnten nicht geladen werden: "+error.message;return;}
+ const files=(data||[]).filter(x=>x.name&&!x.name.startsWith("."));
+ if(!files.length){target.innerHTML='<p class="muted">Noch keine Dateien vorhanden.</p>';return;}
+ target.innerHTML=files.map(file=>'<div class="item row between"><div><strong>'+esc(file.name.replace(/^[0-9a-f-]{36}-/i,""))+'</strong><div class="muted">'+(file.metadata?.size?Math.ceil(file.metadata.size/1024)+" KB":"Datei")+' · '+(file.created_at?new Date(file.created_at).toLocaleDateString("de-DE"):"")+'</div></div><div class="actions"><button type="button" class="small primary" onclick="downloadInternalFile(\''+folderId+'\',\''+encodeURIComponent(file.name)+'\')">Herunterladen</button><button type="button" class="small danger" onclick="deleteInternalFile(\''+folderId+'\',\''+encodeURIComponent(file.name)+'\')">Löschen</button></div></div>').join("");
+}
+async function uploadInternalFiles(event){
+ const files=Array.from(event.target.files||[]);if(!files.length||!internalFolder)return;
+ const status=$("internalFolderStatus");
+ for(const file of files){
+  if(file.size>20*1024*1024){status.textContent=file.name+": größer als 20 MB – übersprungen.";continue;}
+  const safeName=file.name.replace(/[^\w.\-äöüÄÖÜß() ]/g,"_");
+  const path=internalFolder.id+"/"+crypto.randomUUID()+"-"+safeName;
+  status.textContent="Lade "+file.name+" hoch …";
+  const {error}=await supabaseClient.storage.from(INTERNAL_FILES_BUCKET).upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type||"application/octet-stream"});
+  if(error){status.textContent="Upload fehlgeschlagen: "+error.message;continue;}
+ }
+ event.target.value="";await loadInternalFiles(internalFolder.id);status.textContent="Dateiübertragung abgeschlossen.";
+}
+async function downloadInternalFile(folderId,encodedName){
+ const name=decodeURIComponent(encodedName),{data,error}=await supabaseClient.storage.from(INTERNAL_FILES_BUCKET).createSignedUrl(folderId+"/"+name,60);
+ if(error){alert("Download-Link konnte nicht erstellt werden: "+error.message);return;}
+ window.open(data.signedUrl,"_blank","noopener");
+}
+async function deleteInternalFile(folderId,encodedName){
+ const name=decodeURIComponent(encodedName);if(!isOwnerSession&&!canAccessInternalFolder)return;
+ if(!confirm("Datei wirklich dauerhaft löschen?"))return;
+ const {error}=await supabaseClient.storage.from(INTERNAL_FILES_BUCKET).remove([folderId+"/"+name]);
+ if(error){alert("Datei konnte nicht gelöscht werden: "+error.message);return;}
+ await loadInternalFiles(folderId);
+}
+async function loadInternalGiftLists(folderId){
+ const target=$("internalGiftLists");if(!target)return;target.textContent="Geschenkelisten werden geladen …";
+ const {data:lists,error}=await supabaseClient.from("internal_gift_lists").select("id,title,description,created_at").eq("folder_id",folderId).order("updated_at",{ascending:false});
+ if(error){target.textContent="Geschenkelisten konnten nicht geladen werden: "+error.message;return;}
+ if(!lists?.length){target.innerHTML='<p class="muted">Noch keine Geschenkelisten angelegt.</p>';return;}
+ const sections=[];
+ for(const list of lists){
+  const {data:items,error:itemError}=await supabaseClient.from("internal_gift_list_items").select("id,title,url,notes,quantity,is_done").eq("list_id",list.id).order("sort_order").order("created_at");
+  if(itemError){sections.push('<article class="card"><strong>'+esc(list.title)+'</strong><p class="muted">Einträge konnten nicht geladen werden: '+esc(itemError.message)+'</p></article>');continue;}
+  sections.push('<article class="card" data-gift-list="'+list.id+'"><div class="row between"><div><h4>'+esc(list.title)+'</h4><span class="muted">'+(items||[]).length+' Einträge</span></div><div class="actions"><button class="small" type="button" onclick="copyGiftList(\''+list.id+'\')">Liste kopieren für WePlay</button><button class="small danger" type="button" onclick="deleteGiftList(\''+list.id+'\')">Löschen</button></div></div>'+
+  (items||[]).map(item=>'<div class="item row between"><label class="row"><input type="checkbox" '+(item.is_done?"checked":"")+' onchange="toggleGiftListItem(\''+item.id+'\',this.checked)"><span '+(item.is_done?'style="text-decoration:line-through;opacity:.65"':"")+'>'+esc(item.title)+' × '+item.quantity+(item.notes?' <small class="muted"> · '+esc(item.notes)+'</small>':"")+'</span></label><div class="actions">'+(item.url?'<a class="small" href="'+esc(item.url)+'" target="_blank" rel="noopener">Link</a>':"")+'<button class="small danger" type="button" onclick="deleteGiftListItem(\''+item.id+'\')">Entfernen</button></div></div>').join("")+
+  '<div class="member-add-grid gift-item-form"><input data-gift-title maxlength="240" placeholder="Geschenk / Wunsch" aria-label="Geschenk oder Wunsch"><input data-gift-quantity type="number" min="1" max="999" value="1" aria-label="Menge"><input data-gift-url type="url" placeholder="Link (optional)" aria-label="Produktlink"><input data-gift-notes maxlength="500" placeholder="Notiz (optional)" aria-label="Notiz"><button class="primary" type="button" onclick="addGiftListItem(\''+list.id+'\')">＋ Eintrag</button></div></article>');
+ }
+ target.innerHTML=sections.join("");
+}
+async function createGiftList(){
+ const title=$("newGiftListTitle").value.trim();if(!title||!internalFolder)return;
+ const {data:user}=await supabaseClient.auth.getUser();if(!user.user){alert("Bitte erneut anmelden.");return;}
+ const {error}=await supabaseClient.from("internal_gift_lists").insert({folder_id:internalFolder.id,title,created_by:user.user.id});
+ if(error){alert("Liste konnte nicht angelegt werden: "+error.message);return;}
+ $("newGiftListTitle").value="";await loadInternalGiftLists(internalFolder.id);
+}
+async function addGiftListItem(listId){
+ const card=document.querySelector('[data-gift-list="'+listId+'"]');if(!card)return;
+ const title=card.querySelector("[data-gift-title]").value.trim();if(!title){card.querySelector("[data-gift-title]").focus();return;}
+ const quantity=Math.max(1,Math.min(999,Number(card.querySelector("[data-gift-quantity]").value)||1));
+ const url=card.querySelector("[data-gift-url]").value.trim(),notes=card.querySelector("[data-gift-notes]").value.trim();
+ if(url&&!/^https?:\/\//i.test(url)){alert("Bitte einen vollständigen Link mit https:// oder http:// eingeben.");return;}
+ const {data:user}=await supabaseClient.auth.getUser();if(!user.user)return;
+ const {error}=await supabaseClient.from("internal_gift_list_items").insert({list_id:listId,title,quantity,url,notes,created_by:user.user.id});
+ if(error){alert("Eintrag konnte nicht gespeichert werden: "+error.message);return;}
+ await loadInternalGiftLists(internalFolder.id);
+}
+async function toggleGiftListItem(id,checked){const {error}=await supabaseClient.from("internal_gift_list_items").update({is_done:checked,updated_at:new Date().toISOString()}).eq("id",id);if(error)alert("Status konnte nicht geändert werden: "+error.message);else await loadInternalGiftLists(internalFolder.id);}
+async function deleteGiftListItem(id){if(!confirm("Eintrag entfernen?"))return;const {error}=await supabaseClient.from("internal_gift_list_items").delete().eq("id",id);if(error){alert("Eintrag konnte nicht gelöscht werden: "+error.message);return;}await loadInternalGiftLists(internalFolder.id);}
+async function deleteGiftList(id){if(!confirm("Geschenkeliste und alle Einträge wirklich löschen?"))return;const {error}=await supabaseClient.from("internal_gift_lists").delete().eq("id",id);if(error){alert("Liste konnte nicht gelöscht werden: "+error.message);return;}await loadInternalGiftLists(internalFolder.id);}
+async function copyGiftList(id){
+ const {data:list,error}=await supabaseClient.from("internal_gift_lists").select("title,description").eq("id",id).single();if(error){alert("Liste konnte nicht gelesen werden: "+error.message);return;}
+ const {data:items,error:itemError}=await supabaseClient.from("internal_gift_list_items").select("title,quantity,url,notes,is_done").eq("list_id",id).order("sort_order").order("created_at");if(itemError){alert("Einträge konnten nicht gelesen werden: "+itemError.message);return;}
+ const textOut=[list.title,"",...(items||[]).map(x=>(x.is_done?"✓ ":"• ")+x.title+" × "+x.quantity+(x.url?"\n  "+x.url:"")+(x.notes?"\n  "+x.notes:"")),"","— WeFamily"].join("\n");
+ try{await navigator.clipboard.writeText(textOut);alert("Geschenkeliste kopiert. Du kannst sie jetzt in WePlay einfügen.");}catch(e){alert("Kopieren wurde vom Browser blockiert. Bitte die Liste im Browser markieren und kopieren.");}
+}
 async function loadInternalFolderAccess(folderId){
  const target=$("internalFolderAccessList"),status=$("internalFolderStatus");
  const [{data:admins,error:adminError},{data:grants,error:grantError}]=await Promise.all([
