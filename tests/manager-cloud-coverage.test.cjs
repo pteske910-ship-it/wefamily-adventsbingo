@@ -52,5 +52,7 @@ test('Ein erfolgreich gelesener Cloud-Spielstand bleibt auch bei lokalem Render-
   assert.match(loader, /let renderWarning=""/);
   assert.match(loader, /catch\(renderError\)/);
   assert.match(loader, /catch\(storageError\)/);
-  const renderCatch = loader.match(/catch\\(renderError\\)\\{([^}]*)\\}/);\n  assert.ok(renderCatch);\n  assert.doesNotMatch(renderCatch[1], /cloudEditable=false/);
+  const renderCatch = loader.match(/catch\(renderError\)\{([^}]*)\}/);
+  assert.ok(renderCatch);
+  assert.doesNotMatch(renderCatch[1], /cloudEditable=false/);
 });
