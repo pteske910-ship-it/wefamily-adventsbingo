@@ -765,8 +765,8 @@ function renderManagerStats(){
  $("managerStatsReport").innerHTML=html;
 }
 function filterFamilyProfiles(){
- const q=($("familyProfileSearch")?.value||"").trim().toLowerCase();let shown=0;
- document.querySelectorAll(".family-profile-entry").forEach(row=>{const match=(row.dataset.search||"").includes(q);row.style.display=match?"":"none";if(match)shown++;});
+ const q=normalizeSearchText($("familyProfileSearch")?.value||"");let shown=0;
+ document.querySelectorAll(".family-profile-entry").forEach(row=>{const match=normalizeSearchText(row.dataset.search||"").includes(q);row.style.display=match?"":"none";if(match)shown++;});
  $("familyProfileNoResults")?.classList.toggle("hidden",shown>0);
 }
 function closeFamilyMemberProfile(){
@@ -774,8 +774,8 @@ function closeFamilyMemberProfile(){
  $("familyDirectory")?.classList.remove("hidden");
 }
 function filterStatsParticipants(){
- const q=($("statsParticipantSearch")?.value||"").toLowerCase();
- document.querySelectorAll(".stats-participant-row").forEach(row=>{row.style.display=(row.dataset.search||"").includes(q)?"":"none";});
+ const q=normalizeSearchText($("statsParticipantSearch")?.value||"");
+ document.querySelectorAll(".stats-participant-row").forEach(row=>{row.style.display=normalizeSearchText(row.dataset.search||"").includes(q)?"":"none";});
 }
 async function openFamilyMemberProfile(memberId){
  const m=managerStatsCache.members.find(x=>x.id===memberId&&x.is_family_member);
@@ -940,9 +940,9 @@ function updateTournamentMemberCount(){
 }
 function renderFamilyTournamentPicker(){
  const list=$("familyTournamentList");if(!list)return;
- const q=($("familyTournamentSearch")?.value||"").trim().toLocaleLowerCase("de");
+ const q=normalizeSearchText($("familyTournamentSearch")?.value||"");
  const enrolled=new Set(db.players.map(p=>p.memberId).filter(Boolean));
- const available=centralMembers.filter(m=>m.is_active&&!enrolled.has(m.id)&&((m.display_name+" "+(m.family||"")).toLocaleLowerCase("de").includes(q)));
+ const available=centralMembers.filter(m=>m.is_active&&!enrolled.has(m.id)&&(normalizeSearchText(m.display_name+" "+(m.family||"")).includes(q)));
  for(const id of [...tournamentMemberSelection])if(enrolled.has(id)||!centralMembers.some(m=>m.id===id&&m.is_active))tournamentMemberSelection.delete(id);
  list.innerHTML=available.map(m=>'<label class="item row family-picker-row"><input type="checkbox" value="'+m.id+'" onchange="updateTournamentMemberSelection(this)" '+(tournamentMemberSelection.has(m.id)?'checked':'')+'><span><strong>'+esc(m.display_name)+'</strong>'+(m.family?' ('+esc(m.family)+')':'')+' <small class="muted">· '+(m.is_family_member?'Familie':'Mitglied')+'</small></span></label>').join("")||'<p class="muted">Keine weiteren passenden Mitglieder verfügbar.</p>';
  const allButton=$("selectVisibleTournamentMembersButton");if(allButton)allButton.textContent=available.length?"Alle "+available.length+" Treffer auswählen":"Keine Treffer";
@@ -995,7 +995,7 @@ function toggleMemberEditor(id){
 }
 function renderInternalFamilyMembers(){
  const target=$("internalFamilyMembers");if(!target||!isOwnerSession)return;
- const q=($("internalMemberSearch")?.value||"").trim().toLocaleLowerCase("de");
+ const q=normalizeSearchText($("internalMemberSearch")?.value||"");
  let rows=centralMembers.slice().sort((a,b)=>a.display_name.localeCompare(b.display_name,"de"));
  if(internalMemberFilter===1)rows=rows.filter(m=>m.is_family_member);
  if(internalMemberFilter===2)rows=rows.filter(m=>!m.is_active);
