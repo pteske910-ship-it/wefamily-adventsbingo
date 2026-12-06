@@ -125,12 +125,7 @@
  <div class="manager-grid">
   <article class="card manager-module">
    <div class="manager-module-head"><div class="manager-module-mark" aria-hidden="true">🎯</div><div><h3>Bingo</h3><p class="muted">Bingo-Events verwalten und auswerten</p></div></div>
-   <div class="manager-event">
-    <div class="manager-event-label">EVENT · 2026</div>
-    <div class="manager-event-title">Adventsbingo</div>
-    <p class="muted">Teilnehmer, Runden, Bingo-Ergebnisse und interne Auswertungen für die Adventssonntage.</p>
-    <div class="actions"><button class="primary" type="button" onclick="openBingoEvent()">Adventsbingo öffnen</button></div>
-   </div>
+   <div id="managerEventList" class="manager-event"><p class="muted">Zentrale Events werden geladen …</p></div>
   </article>
   <article class="card manager-module">
    <div class="manager-module-head"><div class="manager-module-mark" aria-hidden="true">📁</div><div><h3>Interner Mitgliederordner</h3><p class="muted">Geschützter Familienbereich und interne Unterlagen</p></div></div>
@@ -264,6 +259,7 @@ let centralMembers=[];let canManageMembers=false;let isOwnerSession=false;let ca
 let cloudReadOnly=false,cloudEditable=false,cloudComparePassed=false,cloudWriteTestPassed=false;
 let cloudSaveQueue=Promise.resolve(),cloudVersion=null,cloudBaseline=null,cloudSyncFunctionReady=false;
 const IMPORTED_EVENT_ID="9f575448-a1b6-4e07-990d-d73f3696b844";
+let ACTIVE_EVENT_ID=IMPORTED_EVENT_ID,ACTIVE_EVENT_TITLE="Adventsbingo";
 function setSignedInDataStatus(mode){
  const label=$("signedInLabel");if(!label)return;
  const base=label.textContent.replace(/ · (Daten aktuell lokal auf diesem Gerät|Gemeinsamer Cloud-Spielstand aktiv|Cloud-Spielstand noch nicht verbunden|Cloud-Verbindung unterbrochen)$/,"");
@@ -290,13 +286,13 @@ function buildCloudOperations(before,after){
  return ops;
 }
 async function fetchCloudSnapshot(){
- const eventQ=await supabaseClient.from("events").select("id,title,legacy_data,updated_at").eq("id",IMPORTED_EVENT_ID).single();
+ const eventQ=await supabaseClient.from("events").select("id,title,legacy_data,updated_at").eq("id",ACTIVE_EVENT_ID).single();
  if(eventQ.error)throw eventQ.error;
  const [pRes,rRes,bRes,roomRes]=await Promise.all([
-  fetchAllStatsRows(()=>supabaseClient.from("event_participants").select("id,display_name,family,source_participant_id,member_id").eq("event_id",IMPORTED_EVENT_ID).order("id")),
-  fetchAllStatsRows(()=>supabaseClient.from("rounds").select("id,round_number,mode,points_per_bingo,note").eq("event_id",IMPORTED_EVENT_ID).order("round_number")),
-  fetchAllStatsRows(()=>supabaseClient.from("bingo_results").select("id,source_result_id,round_id,participant_id,session_key,count,bingo_no,place,points,room_count").eq("event_id",IMPORTED_EVENT_ID).order("id")),
-  fetchAllStatsRows(()=>supabaseClient.from("room_statistics").select("session_key,round_id,start_count,current_count,peak_count,low_count,changes").eq("event_id",IMPORTED_EVENT_ID).order("session_key"))
+  fetchAllStatsRows(()=>supabaseClient.from("event_participants").select("id,display_name,family,source_participant_id,member_id").eq("event_id",ACTIVE_EVENT_ID).order("id")),
+  fetchAllStatsRows(()=>supabaseClient.from("rounds").select("id,round_number,mode,points_per_bingo,note").eq("event_id",ACTIVE_EVENT_ID).order("round_number")),
+  fetchAllStatsRows(()=>supabaseClient.from("bingo_results").select("id,source_result_id,round_id,participant_id,session_key,count,bingo_no,place,points,room_count").eq("event_id",ACTIVE_EVENT_ID).order("id")),
+  fetchAllStatsRows(()=>supabaseClient.from("room_statistics").select("session_key,round_id,start_count,current_count,peak_count,low_count,changes").eq("event_id",ACTIVE_EVENT_ID).order("session_key"))
  ]);
  const participantByDbId=new Map(pRes.map(p=>[p.id,p])),roundByDbId=new Map(rRes.map(r=>[r.id,r]));
  const original=eventQ.data.legacy_data?.original||{};
@@ -370,9 +366,9 @@ async function runCloudWriteTest(){
    {entity:"round",operation:"delete",payload:{n:testRound}}
   ];
   const oldVersion=cloudVersion;
-  const write=await supabaseClient.rpc("apply_bingo_changes",{p_event_id:IMPORTED_EVENT_ID,p_expected_updated_at:oldVersion,p_changes:changes});
+  const write=await supabaseClient.rpc("apply_bingo_changes",{p_event_id:ACTIVE_EVENT_ID,p_expected_updated_at:oldVersion,p_changes:changes});
   if(write.error)throw write.error;
-  const stale=await supabaseClient.rpc("apply_bingo_changes",{p_event_id:IMPORTED_EVENT_ID,p_expected_updated_at:oldVersion,p_changes:[{entity:"__stale_probe__",operation:"upsert",payload:{}}]});
+  const stale=await supabaseClient.rpc("apply_bingo_changes",{p_event_id:ACTIVE_EVENT_ID,p_expected_updated_at:oldVersion,p_changes:[{entity:"__stale_probe__",operation:"upsert",payload:{}}]});
   if(!stale.error&&!String(stale.error.message||"").includes("VERSION_CONFLICT"))throw new Error("Versionsschutz hat einen veralteten Schreibversuch nicht zurückgewiesen.");
   if(stale.error&&!String(stale.error.message||"").includes("VERSION_CONFLICT"))throw stale.error;
   cloudVersion=write.data;
@@ -398,7 +394,7 @@ async function saveCloudSnapshot(snapshot){
  const operations=buildCloudOperations(cloudBaseline,snapshot);
  if(!operations.length)return;
  const changes=operations.map(([entity,operation,payload])=>({entity,operation,payload}));
- const {data,error}=await supabaseClient.rpc("apply_bingo_changes",{p_event_id:IMPORTED_EVENT_ID,p_expected_updated_at:cloudVersion,p_changes:changes});
+ const {data,error}=await supabaseClient.rpc("apply_bingo_changes",{p_event_id:ACTIVE_EVENT_ID,p_expected_updated_at:cloudVersion,p_changes:changes});
  if(error)throw error;
  cloudVersion=data;cloudBaseline=JSON.parse(JSON.stringify(snapshot));
  const status=$("cloudLoadStatus");if(status)status.textContent=operations.length+" Änderung(en) zentral gespeichert · "+new Date().toLocaleTimeString("de-DE");
@@ -604,11 +600,28 @@ function closeManagerInternalFolder(){
  $("managerHome").classList.remove("hidden");
  $("headerTitle").textContent="WeFamily Spielmanager";
 }
+async function loadManagerEvents(){
+ const target=$("managerEventList");if(!target)return;
+ target.innerHTML='<p class="muted">Events werden aus der Cloud geladen …</p>';
+ const {data,error}=await supabaseClient.from("events").select("id,title,event_type,status,created_at").order("created_at",{ascending:false}).order("id",{ascending:true});
+ if(error){target.innerHTML='<p class="notice">Events konnten nicht geladen werden: '+esc(error.message)+'</p>';return;}
+ const events=(data||[]).filter(e=>["advent-bingo","bingo"].includes(String(e.event_type||"").toLowerCase())&&!/^test\\s*\\d*$/i.test(String(e.title||"")));
+ if(!events.length){target.innerHTML='<p class="muted">Noch keine Bingo-Events vorhanden.</p>';return;}
+ target.innerHTML=events.map(e=>'<div class="item"><div class="manager-event-label">'+esc(String(e.status||"Entwurf").toUpperCase())+'</div><div class="manager-event-title">'+esc(e.title||"Unbenanntes Event")+'</div><p class="muted">'+(e.status==="active"?"Laufende Veranstaltung":e.status==="archived"?"Archiviertes Event":"Noch nicht gestartetes Event")+'</p><div class="actions"><button class="primary" type="button" onclick="openManagedEvent(\''+e.id+'\',\''+esc(e.title||"Bingo").replace(/'/g,"&#39;")+'\')">Event öffnen</button></div></div>').join("");
+}
+async function openManagedEvent(eventId,title){
+ if(!eventId)return;
+ ACTIVE_EVENT_ID=eventId;ACTIVE_EVENT_TITLE=title||"Bingo";
+ const status=$("cloudLoadStatus");if(status)status.textContent=ACTIVE_EVENT_TITLE+": gemeinsamer Spielstand wird geladen …";
+ await loadCloudEvent();
+ if(!cloudEditable){alert("Dieses Event konnte nicht sicher aus der Cloud geladen werden. Es wurde nicht zur Bearbeitung geöffnet.");return;}
+ openBingoEvent();
+}
 function openBingoEvent(){
  $("managerHome").classList.add("hidden");
  $("appMain").classList.remove("hidden");
  $("managerHomeButton").classList.remove("hidden");
- $("headerTitle").textContent="WeFamily Spielmanager · Bingo";
+ $("headerTitle").textContent="WeFamily Spielmanager · "+ACTIVE_EVENT_TITLE;
  showTab("home");
  runBingoIntro();
 }
@@ -1086,6 +1099,7 @@ async function verifyAndShowSession(user){
  const cloudStatus=$("cloudLoadStatus");if(cloudStatus)cloudStatus.textContent="Gemeinsamer Spielstand wird beim Anmelden automatisch geladen …";
  await loadCloudEvent();
  if(!cloudEditable)setSignedInDataStatus("error");
+ try{await loadManagerEvents();}catch(eventError){const target=$("managerEventList");if(target)target.textContent="Events konnten nicht geladen werden: "+eventError.message;}
 }
 $("showRegisterButton").addEventListener("click",()=>showAuthView("register"));
 $("showLoginButton").addEventListener("click",()=>showAuthView("login"));
