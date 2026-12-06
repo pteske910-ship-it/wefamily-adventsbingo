@@ -62,3 +62,11 @@ test('Verschnörkelte Unicode-Buchstaben und normale Schreibweise sind gegenseit
   assert.match(source('renderBulkResultEntry'), /normalizeSearchText\(p\.name/);
   assert.match(source('renderMembers'), /normalizeSearchText\(m\.display_name/);
 });
+
+test('Alle Suchfelder normalisieren Suchbegriff und Namen identisch', () => {
+  assert.match(source('renderFamilyTournamentPicker'), /const q=normalizeSearchText/);
+  assert.match(source('renderFamilyTournamentPicker'), /normalizeSearchText\(m\.display_name/);
+  assert.match(source('renderInternalFamilyMembers'), /const q=normalizeSearchText/);
+  assert.match(source('filterStatsParticipants'), /normalizeSearchText\(\$\("statsParticipantSearch"\)/);
+  assert.match(source('filterFamilyProfiles'), /normalizeSearchText\(\$\("familyProfileSearch"\)/);
+});
