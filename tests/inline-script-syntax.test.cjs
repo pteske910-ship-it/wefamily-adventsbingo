@@ -11,7 +11,12 @@ test('Inline-JavaScript der Webapp ist syntaktisch gültig', () => {
     .filter(source => source.trim());
   assert.ok(scripts.length >= 1, 'Mindestens ein Inline-App-Script wird erwartet');
   scripts.forEach((source, index) => {
-    assert.doesNotThrow(() => new vm.Script(source), `Inline-Script ${index + 1} muss parsebar sein`);
+    try { new vm.Script(source); } catch (error) {
+      const match = String(error.stack || '').match(/<anonymous>:(\\d+)/);
+      const line = Number(match?.[1] || 0);
+      const context = line ? source.split('\\n').slice(Math.max(0, line - 3), line + 2).join('\\n') : source.slice(0, 1200);
+      assert.fail(`Inline-Script ${index + 1}: ${error.message}\\nZeile ${line}:\\n${context}`);
+    }
   });
 });
 
