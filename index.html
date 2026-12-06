@@ -95,7 +95,7 @@
 @media(max-width:650px){.family-profile-list{grid-template-columns:1fr}.family-profile-entry{padding:11px}.family-profile-open{font-size:.76rem}.stats-tabs button{flex:1;min-width:0;padding:10px 8px}}
 .stats-chart h3{margin-bottom:8px}.stats-chart-scroll{width:100%;overflow-x:auto}.stats-chart svg{display:block;width:100%;min-width:420px;height:auto;max-height:230px;color:var(--text,#eee)}.stats-chart p{margin:4px 0 0;font-size:.85rem}
 .stats-chart-scroll{width:100%;overflow-x:auto}.stats-chart{display:block;width:100%;min-width:520px;height:auto;max-height:360px}.chart-label{font-size:12px;fill:var(--muted,#aaa)}.chart-value{font-size:12px;fill:var(--text,#eee)}.chart-bar{fill:#8b5cf6;opacity:.85}.chart-line{fill:none;stroke:#a78bfa;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.chart-dot{fill:#c4b5fd;stroke:#7c3aed;stroke-width:2}.stats-metric{min-width:0}.stats-tabs{display:flex;gap:8px;flex-wrap:wrap}.stats-tabs button{min-width:110px}@media(max-width:650px){.stats-tabs button{flex:1 1 30%;min-width:0}.stats-chart{min-width:500px}.stats-metric .stat{font-size:1.35rem}}
-.member-directory-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,220px);gap:8px;margin:12px 0}.member-pagination{align-items:center;justify-content:space-between}.member-pagination span{flex:1;text-align:center}@media(max-width:600px){.member-directory-tools{grid-template-columns:1fr}}
+.setup-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:14px 0}.setup-step-button{white-space:normal;min-width:0;padding:10px 6px;font-size:13px}.setup-step-button.active{background:linear-gradient(120deg,#8c3f83,#5140a1);border-color:#a76db2}.setup-step h3{margin:8px 0}.setup-step .actions{justify-content:space-between}@media(max-width:520px){.setup-steps{gap:5px}.setup-step-button{font-size:12px;padding:9px 4px}}\n.member-directory-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,220px);gap:8px;margin:12px 0}.member-pagination{align-items:center;justify-content:space-between}.member-pagination span{flex:1;text-align:center}@media(max-width:600px){.member-directory-tools{grid-template-columns:1fr}}
 </style></head>
 <body>
 <div id="introSplash" aria-label="WeFamily fliegt über den Nordpol" hidden>
@@ -212,7 +212,11 @@
 <div class="card"><h2>Teilnehmer verwalten</h2><p class="muted">Füge Familienmitglieder mit wenigen Klicks zu diesem Turnier hinzu. Bereits eingetragene Personen werden automatisch ausgeblendet.</p><div class="actions"><button class="primary" type="button" onclick="toggleFamilyTournamentPicker()">＋ Familienmitglieder hinzufügen</button><button type="button" onclick="toggleManualPlayerEntry()">＋ Anderen Teilnehmer hinzufügen</button></div><div id="familyTournamentPicker" class="card hidden"><div class="row between"><h3>Familienmitglieder auswählen</h3><span class="muted" id="familyTournamentCount"></span></div><input id="familyTournamentSearch" type="search" placeholder="Familienmitglied suchen …" oninput="renderFamilyTournamentPicker()"><div id="familyTournamentList"></div><div class="actions"><button class="primary" type="button" onclick="addSelectedFamilyPlayers()">Ausgewählte hinzufügen</button><button type="button" onclick="toggleFamilyTournamentPicker(false)">Schließen</button></div></div><div id="manualPlayerEntry" class="hidden"><div class="row"><div class="field"><label for="playerMemberSelect">Person aus Mitgliederverwaltung</label><select id="playerMemberSelect"><option value="">Mitglied auswählen …</option></select></div><button class="primary" onclick="addPlayer()">Hinzufügen</button></div><p class="muted">Gäste und andere Personen müssen zuerst in der zentralen Mitgliederverwaltung angelegt werden.</p></div><div id="playerList"></div></div>
 </section>
 <section id="results" class="pane hidden">
-<div class="card"><h2>Bingos erfassen</h2><div class="grid"><div><label for="sessionName">Spieltag / Sitzung</label><select id="sessionName" onchange="updateNextBingoNumber();renderRoomStats()"><option value="1. Advent">1. Advent</option><option value="2. Advent">2. Advent</option><option value="3. Advent">3. Advent</option><option value="4. Advent">4. Advent</option></select></div><div><label>Runde</label><select id="resultRound" onchange="updateNextBingoNumber();renderRoomStats()"></select></div><div><label for="playerSearch">Teilnehmer</label><div class="player-autocomplete"><input id="playerSearch" type="search" placeholder="Namen teilweise eingeben, z. B. Sophi …" autocomplete="off" oninput="fillPlayerOptions()" onfocus="fillPlayerOptions()" aria-autocomplete="list" aria-controls="playerSuggestions"><div id="playerSuggestions" class="player-suggestions hidden" role="listbox"></div></div><select id="resultPlayer" class="hidden" aria-hidden="true" tabindex="-1"></select></div><div><label>Nächste Bingo-Nummer</label><div class="input-like" id="nextBingoNumber">Bingo Nr. 1</div><small class="muted">Die Nummer wird automatisch fortlaufend vergeben.</small></div></div><div class="actions"><button class="primary" onclick="saveResult()">Ergebnis speichern</button><button onclick="completeRound()">Runde abschließen &amp; nächste Runde</button></div><p class="muted" id="roundAdvanceHint">Nach Abschluss springt die Auswahl automatisch zur nächsten Runde. Bereits gespeicherte Ergebnisse bleiben erhalten.</p><div class="card" id="roomCard"><h3>Gesamt im Voice-Raum</h3><p class="muted">Optional: Raumgröße für diese Runde erfassen. Der Wert fließt in die Statistiken ein.</p><div class="grid"><div><label>Alle Personen im Raum</label><input id="roomCount" type="number" min="0" step="1" placeholder="Alle Personen im Raum (optional)"></div><div class="row" style="align-items:end"><button class="primary" onclick="setRoomCount()">Personenzahl speichern</button></div></div><p class="muted">Trage für die ausgewählte Runde einfach ein, wie viele Personen aktuell im Raum sind.</p><div id="roomStatsView"></div></div><div id="resultList"></div></div>
+<div class="card"><h2>Bingos erfassen</h2><div class="grid"><div><label for="sessionName">Spieltag / Sitzung</label><select id="sessionName" onchange="updateNextBingoNumber();renderRoomStats()"><option value="1. Advent">1. Advent</option><option value="2. Advent">2. Advent</option><option value="3. Advent">3. Advent</option><option value="4. Advent">4. Advent</option></select></div><div><label>Runde</label><select id="resultRound" onchange="updateNextBingoNumber();renderRoomStats()"></select></div><div><label for="playerSearch">Teilnehmer</label><div class="player-autocomplete"><input id="playerSearch" type="search" placeholder="Namen teilweise eingeben, z. B. Sophi …" autocomplete="off" oninput="fillPlayerOptions()" onfocus="fillPlayerOptions()" aria-autocomplete="list" aria-controls="playerSuggestions"><div id="playerSuggestions" class="player-suggestions hidden" role="listbox"></div></div><select id="resultPlayer" class="hidden" aria-hidden="true" tabindex="-1"></select></div><div><label>Nächste Bingo-Nummer</label><div class="input-like" id="nextBingoNumber">Bingo Nr. 1</div><small class="muted">Die Nummer wird automatisch fortlaufend vergeben.</small></div></div><div class="grid">
+ <div><label for="nextRoundMode">Modus der nächsten Runde</label><select id="nextRoundMode"><option value="Normal">Normales Bingo</option><option value="Power-up">Bingo Power Up</option><option value="Blackout">Blackout</option></select></div>
+ <div class="row" style="align-items:end"><button type="button" onclick="addRoundFromResults()">+ Runde hinzufügen</button></div>
+</div>
+<div class="actions"><button class="primary" onclick="saveResult()">Ergebnis speichern</button><button onclick="completeRound()">Runde abschließen &amp; nächste Runde</button></div><p class="muted" id="roundAdvanceHint">Nach Abschluss springt die Auswahl automatisch zur nächsten Runde. Bereits gespeicherte Ergebnisse bleiben erhalten.</p><div class="card" id="roomCard"><h3>Gesamt im Voice-Raum</h3><p class="muted">Optional: Raumgröße für diese Runde erfassen. Der Wert fließt in die Statistiken ein.</p><div class="grid"><div><label>Alle Personen im Raum</label><input id="roomCount" type="number" min="0" step="1" placeholder="Alle Personen im Raum (optional)"></div><div class="row" style="align-items:end"><button class="primary" onclick="setRoomCount()">Personenzahl speichern</button></div></div><p class="muted">Trage für die ausgewählte Runde einfach ein, wie viele Personen aktuell im Raum sind.</p><div id="roomStatsView"></div></div><div id="resultList"></div></div>
 </section>
 <section id="internal" class="pane hidden">
 <div class="admin-subnav no-print"><button class="primary" data-adminview="day" onclick="setAdminView('day')">Tageswertung</button><button data-adminview="stats" onclick="setAdminView('stats')">📊 Statistiken</button></div><div id="adminRoomView"><div class="notice">VERTRAULICH – interne Tageswertung. Dies ist in Version 0.1 nur eine ausgeblendete Oberfläche, kein sicherer Zugriffsschutz. Nicht auf einem gemeinsam genutzten Gerät mit Teilnehmern öffnen.</div>
@@ -222,23 +226,41 @@
 <section id="settings" class="pane hidden">
 <div class="card">
  <h2>Turnier einrichten</h2>
- <p class="muted">Nur das Nötigste festlegen. Der Spielmodus und die Punktevergabe gelten automatisch für alle Runden. Einzelne Abweichungen kannst du später optional einstellen.</p>
- <div class="grid">
-  <div><label for="setupRoundCount">Anzahl der Runden</label><input id="setupRoundCount" type="number" min="1" max="250" step="1" value="25"></div>
-  <div><label for="setupDefaultMode">Spielmodus für alle Runden</label><select id="setupDefaultMode"><option value="Normal">Normales Bingo</option><option value="Power-up">Power-up</option><option value="Blackout">Blackout</option></select></div>
+ <p class="muted">Der Assistent führt dich in drei kurzen Schritten durch die Grundeinstellungen. Neue Runden kannst du jederzeit während des Spieltags hinzufügen.</p>
+ <div class="setup-steps" role="tablist" aria-label="Einrichtungsschritte">
+  <button type="button" class="setup-step-button active" data-setup-step="1" onclick="showSetupStep(1)">1 · Vorlage</button>
+  <button type="button" class="setup-step-button" data-setup-step="2" onclick="showSetupStep(2)">2 · Punkte</button>
+  <button type="button" class="setup-step-button" data-setup-step="3" onclick="showSetupStep(3)">3 · Übersicht</button>
  </div>
- <div class="card">
-  <h3>Punktevergabe für das ganze Turnier</h3>
-  <p class="muted">Diese Einstellung gilt für jede Runde. Du musst keine Runde einzeln öffnen.</p>
-  <label for="scoringMode">Wie sollen Punkte vergeben werden?</label>
-  <select id="scoringMode" onchange="setScoringMode(this.value)"><option value="mode">Feste Punkte je Spielmodus</option><option value="place">Punkte nach Bingo-Reihenfolge</option></select>
-  <p id="fixedScoringHint" class="muted">Jedes Bingo erhält je nach Spielmodus dieselbe Punktzahl.</p>
-  <div id="modePoints"><div class="grid"><div><label for="normalPoints">Normales Bingo · Punkte</label><input id="normalPoints" type="number" min="0" step="1" value="2" onchange="saveModePoints()"></div><div><label for="powerPoints">Power-up · Punkte</label><input id="powerPoints" type="number" min="0" step="1" value="1" onchange="saveModePoints()"></div><div><label for="blackoutPoints">Blackout · Punkte</label><input id="blackoutPoints" type="number" min="0" step="1" value="3" onchange="saveModePoints()"></div></div></div>
-  <div id="placePoints" class="hidden"><label for="placementPoints">Punkte je Bingo-Reihenfolge</label><input id="placementPoints" inputmode="numeric" value="10,8,7,6,5,4,3,2,1,1" onchange="savePlacementPoints()"><p id="placementCount" class="muted">10 Plätze erhalten Punkte.</p><p class="muted">Die erste erfasste Bingo-Meldung erhält die ersten Punkte, die zweite die nächsten usw.</p></div>
+ <div id="setupStep1" class="setup-step">
+  <h3>Wie möchtest du spielen?</h3>
+  <label for="setupPreset">Vorlage</label>
+  <select id="setupPreset" onchange="applySetupPreset(this.value)">
+   <option value="advent">Adventsbingo · empfohlene Startwerte</option>
+   <option value="custom">Eigene Einstellungen</option>
+  </select>
+  <label for="setupDefaultMode">Standardmodus für neu angelegte Runden</label>
+  <select id="setupDefaultMode"><option value="Normal">Normales Bingo</option><option value="Power-up">Bingo Power Up</option><option value="Blackout">Blackout</option></select>
+  <p class="muted">Die Vorlage legt nur Startwerte fest. Du kannst alle Punkte danach selbst anpassen. Es wird keine feste Rundenzahl vorgegeben.</p>
+  <div class="actions"><button class="primary" type="button" onclick="showSetupStep(2)">Weiter zu den Punkten</button></div>
  </div>
- <input id="roundCount" type="hidden" value="25">
- <div class="actions"><button class="primary" type="button" onclick="applyTournamentSetup()">Turnier übernehmen</button></div>
- <p class="muted" id="tournamentSetupSummary" role="status">25 Runden · Normales Bingo</p>
+ <div id="setupStep2" class="setup-step hidden">
+  <h3>Punkte je Bingo-Modus</h3>
+  <p class="muted">Ein Bingo erhält Punkte entsprechend dem Modus der Runde. Es gibt keine Zusatzpunkte für Supersterne, Power-ups oder andere Aktionen.</p>
+  <div class="grid">
+   <div><label for="normalPoints">Normales Bingo · Punkte je Bingo</label><input id="normalPoints" type="number" min="0" step="1" value="2" onchange="saveModePoints()"></div>
+   <div><label for="powerPoints">Bingo Power Up · Punkte je Bingo</label><input id="powerPoints" type="number" min="0" step="1" value="1" onchange="saveModePoints()"></div>
+   <div><label for="blackoutPoints">Blackout · Punkte je Bingo</label><input id="blackoutPoints" type="number" min="0" step="1" value="3" onchange="saveModePoints()"></div>
+  </div>
+  <p class="muted">Die Werte gelten automatisch für alle Runden des jeweiligen Modus. Du musst keine Runde einzeln öffnen.</p>
+  <div class="actions"><button type="button" onclick="showSetupStep(1)">Zurück</button><button class="primary" type="button" onclick="showSetupStep(3)">Weiter zur Übersicht</button></div>
+ </div>
+ <div id="setupStep3" class="setup-step hidden">
+  <h3>Deine Grundeinstellungen</h3>
+  <div id="tournamentSetupSummary" class="notice" role="status">Adventsbingo · Normales Bingo als Standard · Punkte je Modus</div>
+  <p class="muted">Du kannst jederzeit zurückgehen und die Werte ändern. Bestehende Runden, Ergebnisse und Spieltagsdaten werden durch das Übernehmen nicht verändert.</p>
+  <div class="actions"><button type="button" onclick="showSetupStep(2)">Zurück</button><button class="primary" type="button" onclick="applyTournamentSetup()">Einstellungen übernehmen</button></div>
+ </div>
 </div>
 <details class="card">
  <summary><strong>Optionale Feineinstellungen</strong> <span class="muted">Nur öffnen, wenn einzelne Runden abweichen sollen</span></summary>
@@ -263,7 +285,7 @@ window.addEventListener("unhandledrejection",event=>{const box=$("authMessage");
 if(!window.supabase){$("authMessage").textContent="Die Anmeldekomponente konnte nicht geladen werden. Bitte Internetverbindung prüfen und die Testseite neu laden.";$("loginButton").disabled=true;throw new Error("Supabase client library unavailable from primary and fallback CDN");}
 const defaultRounds=Array.from({length:25},(_,i)=>({n:i+1,mode:"Normal",note:""}));
 const MAX_PLAYERS_PER_ROUND=100;
-const emptyDB=()=>({players:[],rounds:defaultRounds.map(r=>({...r})),results:[],presence:{},attendance:{},roomStats:{},scoring:{mode:"mode",normal:2,power:1,blackout:3,placements:[10,8,7,6,5,4,3,2,1,1]}});
+const emptyDB=()=>({players:[],rounds:defaultRounds.map(r=>({...r})),results:[],presence:{},attendance:{},roomStats:{},scoring:{mode:"mode",defaultMode:"Normal",normal:2,power:1,blackout:3}});
 function loadDB(){
   try{
     const raw=localStorage.getItem("wf-adventbingo-v01");
@@ -274,7 +296,7 @@ function loadDB(){
       players:Array.isArray(saved.players)?saved.players.filter(p=>p&&typeof p.name==="string"&&p.id):[],
       rounds:Array.isArray(saved.rounds)&&saved.rounds.length?saved.rounds.map(r=>{const {pointsPerBingo,...clean}=r;return clean}):defaultRounds.map(r=>({...r})),
       results:Array.isArray(saved.results)?saved.results.filter(x=>x&&x.id):[],
-      presence:saved.presence&&typeof saved.presence==="object"?saved.presence:{},attendance:saved.attendance&&typeof saved.attendance==="object"?saved.attendance:{},roomStats:saved.roomStats&&typeof saved.roomStats==="object"?saved.roomStats:{},scoring:saved.scoring&&typeof saved.scoring==="object"?saved.scoring:{mode:"mode",normal:2,power:1,blackout:3,placements:[10,8,7,6,5,4,3,2,1,1]}
+      presence:saved.presence&&typeof saved.presence==="object"?saved.presence:{},attendance:saved.attendance&&typeof saved.attendance==="object"?saved.attendance:{},roomStats:saved.roomStats&&typeof saved.roomStats==="object"?saved.roomStats:{},scoring:saved.scoring&&typeof saved.scoring==="object"?{...saved.scoring,mode:"mode"}:{mode:"mode",defaultMode:"Normal",normal:2,power:1,blackout:3}
     };
   }catch(error){
     console.error("Adventsbingo-Daten konnten nicht geladen werden:",error);
@@ -975,40 +997,61 @@ function renderMembers(){
 
 function renderPlayers(){renderPlayerMemberOptions();$("playerList").innerHTML=db.players.map(p=>{const member=p.memberId?centralMembers.find(m=>m.id===p.memberId):null;const name=member?.display_name||p.name;const family=member?.family??p.family;return '<div class="item row between"><strong>'+esc(name)+(family?' ('+esc(family)+')':'')+'</strong><button class="small danger" onclick="delPlayer(\''+p.id+'\')">Entfernen</button></div>'}).join("")||'<p class="muted">Noch keine Teilnehmer angelegt.</p>'}
 function renderRounds(){
- $("scoringMode").value=db.scoring?.mode||"mode";
  $("normalPoints").value=db.scoring?.normal??2;
  $("powerPoints").value=db.scoring?.power??1;
  $("blackoutPoints").value=db.scoring?.blackout??3;
- $("placementPoints").value=(db.scoring?.placements||[10,8,7,6,5,4,3,2,1,1]).join(",");
- $("modePoints").classList.toggle("hidden",db.scoring?.mode==="place");
- $("placePoints").classList.toggle("hidden",db.scoring?.mode!=="place");
- $("fixedScoringHint").classList.toggle("hidden",db.scoring?.mode==="place");
- $("placementCount").textContent=(db.scoring?.placements||[]).length+" Plätze erhalten Punkte.";
- $("roundList").innerHTML=db.rounds.map(r=>'<div class="item"><div class="row between"><strong>Runde '+r.n+'</strong><span class="pill">'+esc(r.mode||"Normal")+'</span></div><div class="grid"><div><label>Spielmodus</label><select onchange="setRound('+r.n+',\'mode\',this.value)"><option '+((r.mode||"Normal")==="Normal"?"selected":"")+' value="Normal">Normales Bingo</option><option '+(r.mode==="Power-up"?"selected":"")+' value="Power-up">Power-up</option><option '+(r.mode==="Blackout"?"selected":"")+' value="Blackout">Blackout</option></select></div><div><label>Interne Notiz / Preiszuordnung</label><input value="'+esc(r.note||"")+'" onchange="setRound('+r.n+',\'note\',this.value)" placeholder="Optional"></div></div></div>').join("");
- $("roundCount").value=db.rounds.length;const setupCount=$("setupRoundCount");if(setupCount)setupCount.value=db.rounds.length;const setupMode=$("setupDefaultMode");if(setupMode)setupMode.value=db.rounds[0]?.mode||"Normal";const setupSummary=$("tournamentSetupSummary");if(setupSummary)setupSummary.textContent=db.rounds.length+" Runden · "+({Normal:"Normales Bingo","Power-up":"Power-up",Blackout:"Blackout"}[db.rounds[0]?.mode||"Normal"]||"Normales Bingo")
+ const defaultMode=db.scoring?.defaultMode||"Normal";
+ const setupMode=$("setupDefaultMode");if(setupMode)setupMode.value=defaultMode;
+ const nextMode=$("nextRoundMode");if(nextMode)nextMode.value=defaultMode;
+ const preset=$("setupPreset");if(preset&&!preset.value)preset.value="advent";
+ $("roundList").innerHTML=db.rounds.map(r=>'<div class="item"><div class="row between"><strong>Runde '+r.n+'</strong><span class="pill">'+esc(r.mode||"Normal")+'</span></div><div class="grid"><div><label>Spielmodus</label><select onchange="setRound('+r.n+',\\'mode\\',this.value)"><option '+((r.mode||"Normal")==="Normal"?"selected":"")+' value="Normal">Normales Bingo</option><option '+(r.mode==="Power-up"?"selected":"")+' value="Power-up">Bingo Power Up</option><option '+(r.mode==="Blackout"?"selected":"")+' value="Blackout">Blackout</option></select></div><div><label>Interne Notiz / Preiszuordnung</label><input value="'+esc(r.note||"")+'" onchange="setRound('+r.n+',\\'note\\',this.value)" placeholder="Optional"></div></div></div>').join("");
 }
-function setScoringMode(v){db.scoring.mode=v;persist();updateNextBingoNumber()}
 function saveModePoints(){db.scoring.normal=Math.max(0,Math.floor(Number($("normalPoints").value)||0));db.scoring.power=Math.max(0,Math.floor(Number($("powerPoints").value)||0));db.scoring.blackout=Math.max(0,Math.floor(Number($("blackoutPoints").value)||0));persist();updateNextBingoNumber()}
-function savePlacementPoints(){const raw=$("placementPoints").value.trim(),parts=raw?raw.split(",").map(x=>x.trim()):[];if(!parts.length||parts.some(x=>!/^[0-9]+$/.test(x)))return alert("Bitte mindestens einen ganzzahligen, nichtnegativen Punktwert eingeben. Werte mit Komma trennen.");const a=parts.map(Number);db.scoring.placements=a;persist();updateNextBingoNumber()}
+function applySetupPreset(preset){
+ if(preset==="advent"){db.scoring.normal=2;db.scoring.power=1;db.scoring.blackout=3;$("normalPoints").value=2;$("powerPoints").value=1;$("blackoutPoints").value=3;}
+}
+function showSetupStep(step){
+ const current=Math.max(1,Math.min(3,Number(step)||1));
+ document.querySelectorAll(".setup-step").forEach((el,i)=>el.classList.toggle("hidden",i+1!==current));
+ document.querySelectorAll("[data-setup-step]").forEach(el=>{const active=Number(el.dataset.setupStep)===current;el.classList.toggle("active",active);el.setAttribute("aria-current",active?"step":"false")});
+ if(current===3)updateTournamentSetupSummary();
+}
+function updateTournamentSetupSummary(){
+ const mode=$("setupDefaultMode")?.value||db.scoring.defaultMode||"Normal";
+ const name=$("setupPreset")?.selectedOptions?.[0]?.textContent||"Eigene Einstellungen";
+ const label={Normal:"Normales Bingo","Power-up":"Bingo Power Up",Blackout:"Blackout"}[mode]||mode;
+ const summary=$("tournamentSetupSummary");
+ if(summary)summary.textContent=name+" · Standard für neue Runden: "+label+" · Punkte: Normal "+(db.scoring.normal??2)+", Power Up "+(db.scoring.power??1)+", Blackout "+(db.scoring.blackout??3);
+}
 function setRound(n,k,v){let r=db.rounds.find(x=>x.n===n);if(!r||!["mode","note"].includes(k))return;r[k]=v;persist();if(k==="mode")updateNextBingoNumber()}
 function applyTournamentSetup(){
- const count=Number($("setupRoundCount").value),mode=$("setupDefaultMode").value;
- if(!Number.isInteger(count)||count<1||count>250){alert("Bitte eine ganze Rundenzahl zwischen 1 und 250 eingeben.");return}
- const maxUsed=Math.max(0,...db.results.map(x=>Number(x.round)||0),...Object.values(db.roomStats||{}).map(x=>Number(x.round)||0));
- if(count<maxUsed){alert("Die Rundenzahl kann nicht reduziert werden, weil bereits Daten bis Runde "+maxUsed+" gespeichert sind.");return}
- const old=db.rounds.slice();
- db.rounds=Array.from({length:count},(_,i)=>({...((old[i])||{}),n:i+1,mode,note:old[i]?.note||""}));
- persist();
- const summary=$("tournamentSetupSummary");if(summary)summary.textContent=count+" Runden · "+({Normal:"Normales Bingo","Power-up":"Power-up","Blackout":"Blackout"}[mode]||mode);
+ db.scoring.mode="mode";
+ db.scoring.defaultMode=$("setupDefaultMode").value;
+ saveModePoints();
+ updateTournamentSetupSummary();
+ const status=$("cloudLoadStatus");if(status)status.textContent="Turniereinstellungen übernommen. Bestehende Runden und Ergebnisse wurden nicht verändert.";
 }
-function applyRoundCount(){let n=Number($("roundCount").value);if(!Number.isInteger(n)||n<1||n>250)return alert("Bitte eine ganze Rundenzahl zwischen 1 und 250 eingeben.");let maxUsed=Math.max(0,...db.results.map(x=>Number(x.round)||0),...Object.values(db.roomStats||{}).map(x=>Number(x.round)||0));if(n<maxUsed)return alert("Die Rundenzahl kann nicht reduziert werden, weil bereits Daten bis Runde "+maxUsed+" gespeichert sind.");let old=db.rounds.slice();db.rounds=Array.from({length:n},(_,i)=>old[i]?{...old[i],n:i+1}:{n:i+1,mode:"Normal",note:""});persist();alert(n+" Runden sind eingerichtet.")}
+function addRoundFromResults(){
+ const maxRound=Math.max(0,...db.rounds.map(r=>Number(r.n)||0));
+ const mode=$("nextRoundMode")?.value||db.scoring.defaultMode||"Normal";
+ const next={n:maxRound+1,mode,note:""};
+ db.rounds.push(next);
+ persist();
+ fillSelects();
+ $("resultRound").value=String(next.n);
+ updateNextBingoNumber();
+ renderRoomStats();
+ const status=$("roundAdvanceHint");if(status)status.textContent="Runde "+next.n+" wurde hinzugefügt ("+({Normal:"Normales Bingo","Power-up":"Bingo Power Up",Blackout:"Blackout"}[mode]||mode)+").";
+}
+function applyRoundCount(){return}
+
 function fillPlayerOptions(){const select=$("resultPlayer"),input=$("playerSearch"),list=$("playerSuggestions");if(!select||!input||!list)return;const q=input.value.trim().toLocaleLowerCase("de");const matches=db.players.filter(p=>(p.name+" "+(p.family||"")).toLocaleLowerCase("de").includes(q)).slice(0,30);select.innerHTML=matches.map(p=>'<option value="'+p.id+'">'+esc(p.name)+(p.family?" ("+esc(p.family)+")":"")+'</option>').join("")||'<option value="">Keine Treffer</option>';if(!matches.some(p=>p.id===select.value)&&matches.length)select.value=matches[0].id;list.innerHTML=matches.length?matches.map(p=>'<button type="button" class="player-suggestion" role="option" onclick="chooseResultPlayer(\''+p.id+'\')">'+esc(p.name)+(p.family?" ("+esc(p.family)+")":"")+'</button>').join(""):'<div class="player-no-match">Keine passenden Teilnehmer gefunden.</div>';list.classList.remove("hidden")}function chooseResultPlayer(id){const p=db.players.find(x=>x.id===id);if(!p)return;$("resultPlayer").value=id;$("playerSearch").value=p.name;$("playerSuggestions").classList.add("hidden")}function fillSelects(){let oldRound=$("resultRound").value,oldPlayer=$("resultPlayer").value,oldSession=$("sessionName").value;const fixed=["1. Advent","2. Advent","3. Advent","4. Advent"];const extras=[...new Set([...db.results.map(r=>String(r.session||"").trim()),...Object.keys(db.roomStats||{}).map(k=>k.split("|")[0].trim())])].filter(s=>s&&!fixed.includes(s));$("sessionName").innerHTML=[...fixed,...extras].map(s=>'<option value="'+esc(s)+'">'+esc(s)+'</option>').join("");$("sessionName").value=[...fixed,...extras].includes(oldSession)?oldSession:"1. Advent";$("resultRound").innerHTML=db.rounds.map(r=>'<option value="'+r.n+'">Runde '+r.n+' – '+esc(r.mode||"Normal")+'</option>').join("");if(oldRound&&db.rounds.some(r=>String(r.n)===oldRound))$("resultRound").value=oldRound;fillPlayerOptions();if(oldPlayer&&db.players.some(p=>p.id===oldPlayer)&&[...$("resultPlayer").options].some(o=>o.value===oldPlayer))$("resultPlayer").value=oldPlayer}
 function nextBingoNumber(){const session=($("sessionName").value.trim()||"Spieltag").trim(),round=Number($("resultRound").value);return db.results.filter(r=>String(r.session||"Spieltag").trim()===session&&Number(r.round)===round).reduce((sum,r)=>sum+Math.max(0,Number(r.count)||0),0)+1}
 function updateNextBingoNumber(){const el=$("nextBingoNumber");if(!el)return;const number=nextBingoNumber(),round=db.rounds.find(r=>Number(r.n)===Number($("resultRound")?.value)),points=resolveBingoPoints(round,number,db.scoring);el.textContent="Bingo Nr. "+number+" · "+points+" Punkte"}
-function resolveBingoPoints(round,bingoNo,scoring){const sc=scoring||{};if(sc.mode==="place"){const placements=Array.isArray(sc.placements)?sc.placements:[];return Math.max(0,Math.floor(Number(placements[bingoNo-1])||0))}const mode=round?.mode==="Blackout"?"blackout":round?.mode==="Power-up"?"power":"normal";return Math.max(0,Math.floor(Number(sc[mode])||0))}
+function resolveBingoPoints(round,bingoNo,scoring){const sc=scoring||{};const mode=round?.mode==="Blackout"?"blackout":round?.mode==="Power-up"?"power":"normal";return Math.max(0,Math.floor(Number(sc[mode])||0))}
 function pointsForResult(result){if(result.bingoNo){const round=db.rounds.find(r=>Number(r.n)===Number(result.round));return resolveBingoPoints(round,Number(result.bingoNo),db.scoring)}return Number(result.points)||0}
 function saveResult(){if(!db.players.length)return alert("Lege zuerst Teilnehmer an.");let pid=$("resultPlayer").value;if(!pid)return alert("Bitte Teilnehmer auswählen.");let session=$("sessionName").value.trim()||"Spieltag",roundNo=Number($("resultRound").value);const roundPlayers=new Set(db.results.filter(r=>String(r.session||"Spieltag").trim()===session&&Number(r.round)===roundNo).map(r=>r.playerId));if(!roundPlayers.has(pid)&&roundPlayers.size>=MAX_PLAYERS_PER_ROUND)return alert("Pro Spieltag und Runde sind höchstens 100 verschiedene Teilnehmer zulässig.");let bingoNo=nextBingoNumber(),round=db.rounds.find(r=>r.n===roundNo),points=resolveBingoPoints(round,bingoNo,db.scoring);db.results.push({id:crypto.randomUUID(),session,round:roundNo,playerId:pid,count:1,bingoNo,points});persist();updateNextBingoNumber()}
-function completeRound(){let current=Number($("resultRound").value);let next=db.rounds.find(r=>r.n>current);if(!next){alert("Das war die letzte angelegte Runde.");return}if(!confirm("Runde "+current+" abschließen und mit Runde "+next.n+" fortfahren? Bereits gespeicherte Ergebnisse bleiben erhalten."))return;$("resultRound").value=String(next.n);updateNextBingoNumber();$("resultPlayer").selectedIndex=0;alert("Weiter geht’s mit Runde "+next.n+".");}
+function completeRound(){let current=Number($("resultRound").value);let next=db.rounds.find(r=>r.n>current);if(!confirm("Runde "+current+" abschließen und mit der nächsten Runde fortfahren? Bereits gespeicherte Ergebnisse bleiben erhalten."))return;if(!next){const maxRound=Math.max(0,...db.rounds.map(r=>Number(r.n)||0));const mode=$("nextRoundMode")?.value||db.scoring.defaultMode||"Normal";next={n:maxRound+1,mode,note:""};db.rounds.push(next);persist();}fillSelects();$("resultRound").value=String(next.n);updateNextBingoNumber();$("resultPlayer").selectedIndex=0;renderRoomStats();const hint=$("roundAdvanceHint");if(hint)hint.textContent="Du bist jetzt bei Runde "+next.n+". Neue Runden werden bei Bedarf automatisch ergänzt.";}
 function renderResults(){const ordered=db.results.slice().sort((a,b)=>String(a.session).localeCompare(String(b.session))||Number(a.round)-Number(b.round)||Number(a.bingoNo||0)-Number(b.bingoNo||0));$("resultList").innerHTML=ordered.map(x=>{let p=db.players.find(p=>p.id===x.playerId),label=x.bingoNo?"Bingo Nr. "+x.bingoNo:(Number(x.count)>1?x.count+" Bingos (Altbestand)":"Bingo");return '<div class="item row between"><span><strong>'+esc(p?.name||"Gelöschter Teilnehmer")+(p?.family?" ("+esc(p.family)+")":"")+'</strong><br><small class="muted">'+esc(x.session)+' · Runde '+x.round+' · '+label+'</small></span><button class="small danger" onclick="delResult(\''+x.id+'\')">×</button></div>'}).join("")||'<p class="muted">Noch keine Ergebnisse erfasst.</p>'}
 function delResult(id){db.results=db.results.filter(x=>x.id!==id);persist()}
 function tally(session,round=null){
