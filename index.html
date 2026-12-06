@@ -1076,7 +1076,7 @@ function applyTournamentSetup(){
  saveModePoints();
  updateTournamentSetupSummary();
  const schedule=$("tournamentScheduleSummary");if(schedule)schedule.textContent="Vorschau der nächsten 12 Runden: "+Array.from({length:12},(_,i)=>"R"+(i+1)+" "+({Normal:"Normal","Power-up":"Power Up",Blackout:"Blackout"}[roundRuleMode(i+1,db.scoring)])).join(" · ");
- const status=$("cloudLoadStatus");if(status)status.textContent="Turniereinstellungen übernommen. Bestehende Runden und Ergebnisse wurden nicht verändert.";
+ const status=$("cloudLoadStatus");if(status)status.textContent="Turniereinstellungen übernommen. Bereits gespielte Runden und gespeicherte Ergebnisse blieben unverändert.";
 }
 function addRoundFromResults(){
  const maxRound=Math.max(0,...db.rounds.map(r=>Number(r.n)||0));
