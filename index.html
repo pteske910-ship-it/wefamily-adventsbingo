@@ -644,6 +644,7 @@ async function loadManagerEvents(){
 async function openManagedEvent(eventId){
  if(!eventId)return;
  const selected=managerEventsById[eventId];if(!selected)return;
+ if(activeEventRealtimeChannel){supabaseClient.removeChannel(activeEventRealtimeChannel);activeEventRealtimeChannel=null;}
  ACTIVE_EVENT_ID=eventId;ACTIVE_EVENT_TITLE=selected.title||"Bingo";
  const status=$("cloudLoadStatus");if(status)status.textContent=ACTIVE_EVENT_TITLE+": gemeinsamer Spielstand wird geladen …";
  await loadCloudEvent();
