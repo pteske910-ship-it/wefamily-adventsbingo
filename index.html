@@ -354,7 +354,7 @@ async function loadCloudEvent(){
   $("cloudCompareButton").disabled=false;$("cloudWriteTestButton").disabled=true;$("enableCloudEditButton").disabled=true;
   renderAll();status.textContent="Spielstand geladen. Sicherheitsprüfung läuft automatisch …";await compareCloudContent();if(cloudEditable)subscribeToActiveEvent();
   const notice=document.querySelector("#appMain .notice");if(notice)notice.textContent="Gemeinsamer Cloud-Spielstand geladen · Abgeglichen · gemeinsame Bearbeitung und automatische Speicherung sind aktiv.";
- }catch(e){status.textContent="Cloud-Laden fehlgeschlagen: "+(e.message||String(e));}
+ }catch(e){cloudEditable=false;cloudReadOnly=true;setSignedInDataStatus("error");status.textContent="Cloud-Laden fehlgeschlagen: "+(e.message||String(e));}
  finally{btn.disabled=false}
 }
 async function compareCloudContent(){
@@ -413,7 +413,7 @@ function enableCloudEditing(automatic=false){
  if(!automatic&&!confirm("Cloud-Bearbeitung aktivieren? Änderungen werden danach zentral gespeichert und sind für alle berechtigten Konten sichtbar."))return;
  cloudReadOnly=false;cloudEditable=true;
  setSignedInDataStatus("cloud");
- const notice=document.querySelector("#appMain .notice");if(notice)notice.textContent="Cloud-Bearbeitung aktiv · Änderungen werden zentral in Supabase gespeichert. Bei Änderungen auf einem anderen Gerät wird ein Versionskonflikt gemeldet.";
+ const notice=document.querySelector("#appMain .notice");if(notice)notice.textContent="Cloud-Bearbeitung aktiv · Änderungen werden zentral gespeichert und auf anderen angemeldeten Geräten automatisch übernommen.";
  $("cloudLoadStatus").textContent="Cloud-Bearbeitung aktiviert. Gemeinsamer Spielstand ist synchronisiert.";
 }
 async function saveCloudSnapshot(snapshot){
