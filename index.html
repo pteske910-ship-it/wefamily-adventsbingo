@@ -608,7 +608,7 @@ async function loadManagerEvents(){
  const events=(data||[]).filter(e=>["advent-bingo","bingo"].includes(String(e.event_type||"").toLowerCase())&&!/^test\s*\d*$/i.test(String(e.title||"")));
  managerEventsById=Object.fromEntries(events.map(e=>[e.id,e]));
  if(!events.length){target.innerHTML='<p class="muted">Noch keine Bingo-Events vorhanden.</p>';return;}
- target.innerHTML=events.map(e=>'<div class="item"><div class="manager-event-label">'+esc(String(e.status||"Entwurf").toUpperCase())+'</div><div class="manager-event-title">'+esc(e.title||"Unbenanntes Event")+'</div><p class="muted">'+(e.status==="active"?"Laufende Veranstaltung":e.status==="archived"?"Archiviertes Event":"Noch nicht gestartetes Event")+'</p><div class="actions"><button class="primary" type="button" onclick="openManagedEvent(\\''+e.id+'\\')">Event öffnen</button></div></div>').join("");
+ target.innerHTML=events.map(e=>'<div class="item"><div class="manager-event-label">'+esc(String(e.status||"Entwurf").toUpperCase())+'</div><div class="manager-event-title">'+esc(e.title||"Unbenanntes Event")+'</div><p class="muted">'+(e.status==="active"?"Laufende Veranstaltung":e.status==="archived"?"Archiviertes Event":"Noch nicht gestartetes Event")+'</p><div class="actions"><button class="primary" type="button" onclick="openManagedEvent(\''+e.id+'\')">Event öffnen</button></div></div>').join("");
 }
 async function openManagedEvent(eventId){
  if(!eventId)return;
