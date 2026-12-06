@@ -33,23 +33,24 @@ test('Ergebniserfassung berechnet Punkte ausschließlich anhand des Rundenmodus'
   assert.match(html, /function saveModePoints\(\)[\s\S]*?updateNextBingoNumber\(\)/);
 });
 
+
 test('Turnierassistent zeigt Wiederholungsregeln und eine Runden-Vorschau', () => {
   assert.match(html, /id="roundRulesList"/);
   assert.match(html, /id="roundSchedulePreview"/);
-  assert.match(html, /Jede 6\\. Runde Blackout/);
-  assert.match(html, /function addRoundRule\\(\\)/);
-  assert.match(html, /function renderRoundSchedulePreview\\(\\)/);
+  assert.match(html, /Jede 6\. Runde Blackout/);
+  assert.match(html, /function addRoundRule\(\)/);
+  assert.match(html, /function renderRoundSchedulePreview\(\)/);
 });
 
 test('Automatische Rundenregeln bestimmen den Modus nach der Rundennummer', () => {
   const start = html.indexOf('function roundRuleMode(');
-  const end = html.indexOf('\\nfunction renderRoundRules()', start);
+  const end = html.indexOf('\nfunction renderRoundRules()', start);
   assert.ok(start >= 0 && end > start, 'roundRuleMode muss vorhanden sein');
   const sandbox = { db: { scoring: {
     defaultMode: 'Normal',
     roundRules: [{ every: 6, mode: 'Blackout' }, { every: 4, mode: 'Power-up' }]
   } } };
-  require('node:vm').runInNewContext(html.slice(start, end) + '\\nthis.getMode=roundRuleMode;', sandbox);
+  require('node:vm').runInNewContext(html.slice(start, end) + '\nthis.getMode=roundRuleMode;', sandbox);
   assert.equal(sandbox.getMode(1), 'Normal');
   assert.equal(sandbox.getMode(4), 'Power-up');
   assert.equal(sandbox.getMode(6), 'Blackout');
@@ -58,15 +59,15 @@ test('Automatische Rundenregeln bestimmen den Modus nach der Rundennummer', () =
 });
 
 test('Neue lokale Turniere starten ohne künstliche 25-Runden-Vorgabe', () => {
-  assert.match(html, /const defaultRounds=\\[\\{n:1,mode:"Normal",note:""\\}\\]/);
-  assert.doesNotMatch(html, /Array\\.from\\(\\{length:25\\}/);
+  assert.match(html, /const defaultRounds=\[\{n:1,mode:"Normal",note:""\}\]/);
+  assert.doesNotMatch(html, /Array\.from\(\{length:25\}/);
 });
 
 test('Bereits gespielte Runden bleiben beim Übernehmen der Rundenregeln unverändert', () => {
   const start = html.indexOf('function applyTournamentSetup()');
-  const end = html.indexOf('\\nfunction addRoundFromResults()', start);
+  const end = html.indexOf('\nfunction addRoundFromResults()', start);
   const source = html.slice(start, end);
-  assert.match(source, /new Set\\(db\\.results\\.map\\(result=>Number\\(result\\.round\\)\\)\\)/);
-  assert.match(source, /if\\(!playedRounds\\.has\\(Number\\(round\\.n\\)\\)\\)/);
-  assert.match(source, /round\\.mode=roundRuleMode/);
+  assert.match(source, /new Set\(db\.results\.map\(result=>Number\(result\.round\)\)\)/);
+  assert.match(source, /if\(!playedRounds\.has\(Number\(round\.n\)\)\)/);
+  assert.match(source, /round\.mode=roundRuleMode/);
 });
