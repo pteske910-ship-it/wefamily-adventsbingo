@@ -221,11 +221,11 @@
 <div class="card"><h2>Teilnehmer verwalten</h2><p class="muted">Füge Familienmitglieder mit wenigen Klicks zu diesem Turnier hinzu. Bereits eingetragene Personen werden automatisch ausgeblendet.</p><div class="actions"><button class="primary" type="button" onclick="toggleFamilyTournamentPicker()">＋ Familienmitglieder hinzufügen</button><button type="button" onclick="toggleManualPlayerEntry()">＋ Anderen Teilnehmer hinzufügen</button></div><div id="familyTournamentPicker" class="card hidden"><div class="row between"><h3>Familienmitglieder auswählen</h3><span class="muted" id="familyTournamentCount"></span></div><input id="familyTournamentSearch" type="search" placeholder="Familienmitglied suchen …" oninput="renderFamilyTournamentPicker()"><div id="familyTournamentList"></div><div class="actions"><button class="primary" type="button" onclick="addSelectedFamilyPlayers()">Ausgewählte hinzufügen</button><button type="button" onclick="toggleFamilyTournamentPicker(false)">Schließen</button></div></div><div id="manualPlayerEntry" class="hidden"><div class="row"><div class="field"><label for="playerMemberSelect">Person aus Mitgliederverwaltung</label><select id="playerMemberSelect"><option value="">Mitglied auswählen …</option></select></div><button class="primary" onclick="addPlayer()">Hinzufügen</button></div><p class="muted">Gäste und andere Personen müssen zuerst in der zentralen Mitgliederverwaltung angelegt werden.</p></div><div id="playerList"></div></div>
 </section>
 <section id="results" class="pane hidden">
-<div class="card"><h2>Bingos erfassen</h2><div class="grid"><div><label for="sessionName">Spieltag / Sitzung</label><select id="sessionName" onchange="updateNextBingoNumber();renderRoomStats()"><option value="1. Advent">1. Advent</option><option value="2. Advent">2. Advent</option><option value="3. Advent">3. Advent</option><option value="4. Advent">4. Advent</option></select></div><div><label>Runde</label><select id="resultRound" onchange="updateNextBingoNumber();renderRoomStats()"></select></div><div><label for="playerSearch">Teilnehmer</label><div class="player-autocomplete"><input id="playerSearch" type="search" placeholder="Namen teilweise eingeben, z. B. Sophi …" autocomplete="off" oninput="fillPlayerOptions()" onfocus="fillPlayerOptions()" aria-autocomplete="list" aria-controls="playerSuggestions"><div id="playerSuggestions" class="player-suggestions hidden" role="listbox"></div></div><select id="resultPlayer" class="hidden" aria-hidden="true" tabindex="-1"></select></div><div><label>Nächste Bingo-Nummer</label><div class="input-like" id="nextBingoNumber">Bingo Nr. 1</div><small class="muted">Die Nummer wird automatisch fortlaufend vergeben.</small></div></div><div class="grid">
+<div class="card"><h2>Bingos erfassen</h2><div class="grid"><div><label for="sessionName">Spieltag / Sitzung</label><select id="sessionName" onchange="updateNextBingoNumber();renderRoomStats()"><option value="1. Advent">1. Advent</option><option value="2. Advent">2. Advent</option><option value="3. Advent">3. Advent</option><option value="4. Advent">4. Advent</option></select></div><div><label>Runde</label><select id="resultRound" onchange="updateNextBingoNumber();renderRoomStats()"></select></div><div><label for="playerSearch">Teilnehmer</label><div class="player-autocomplete"><input id="playerSearch" type="search" placeholder="Namen teilweise eingeben, z. B. Sophi …" autocomplete="off" oninput="fillPlayerOptions()" onfocus="fillPlayerOptions()" aria-autocomplete="list" aria-controls="playerSuggestions"><div id="playerSuggestions" class="player-suggestions hidden" role="listbox"></div></div><select id="resultPlayer" class="hidden" aria-hidden="true" tabindex="-1"></select></div><div><label>Nächste Bingo-Nummer</label><div class="input-like" id="nextBingoNumber">Bingo Nr. 1</div><small class="muted">Die Nummern werden je Spieltag und Runde fortlaufend vergeben.</small></div><div><label for="resultBingoCount">Anzahl Bingos dieser Person</label><input id="resultBingoCount" type="number" min="1" max="100" step="1" value="1"></div></div><div class="grid">
  <div><label for="nextRoundMode">Modus der nächsten Runde</label><select id="nextRoundMode" onchange="this.dataset.userChanged='true'"><option value="Normal">Normales Bingo</option><option value="Power-up">Bingo Power Up</option><option value="Blackout">Blackout</option></select></div>
  <div class="row" style="align-items:end"><button type="button" onclick="addRoundFromResults()">+ Runde hinzufügen</button></div>
 </div>
-<div class="actions"><button class="primary" onclick="saveResult()">Ergebnis speichern</button><button onclick="completeRound()">Runde abschließen &amp; nächste Runde</button></div><p class="muted" id="roundAdvanceHint">Nach Abschluss springt die Auswahl automatisch zur nächsten Runde. Bereits gespeicherte Ergebnisse bleiben erhalten.</p><div class="card" id="roomCard"><h3>Gesamt im Voice-Raum</h3><p class="muted">Optional: Raumgröße für diese Runde erfassen. Der Wert fließt in die Statistiken ein.</p><div class="grid"><div><label>Alle Personen im Raum</label><input id="roomCount" type="number" min="0" step="1" placeholder="Alle Personen im Raum (optional)"></div><div class="row" style="align-items:end"><button class="primary" onclick="setRoomCount()">Personenzahl speichern</button></div></div><p class="muted">Trage für die ausgewählte Runde einfach ein, wie viele Personen aktuell im Raum sind.</p><div id="roomStatsView"></div></div><div id="resultList"></div></div>
+<div class="actions"><button class="primary" onclick="saveResult()">Ergebnis speichern</button><button onclick="completeRound()">Runde abschließen &amp; nächste Runde</button></div><p class="muted" id="resultSaveStatus" role="status" aria-live="polite"></p><p class="muted" id="roundAdvanceHint">Nach Abschluss springt die Auswahl automatisch zur nächsten Runde. Bereits gespeicherte Ergebnisse bleiben erhalten.</p><div class="card" id="roomCard"><h3>Gesamt im Voice-Raum</h3><p class="muted">Optional: Raumgröße für diese Runde erfassen. Der Wert fließt in die Statistiken ein.</p><div class="grid"><div><label>Alle Personen im Raum</label><input id="roomCount" type="number" min="0" step="1" placeholder="Alle Personen im Raum (optional)"></div><div class="row" style="align-items:end"><button class="primary" onclick="setRoomCount()">Personenzahl speichern</button></div></div><p class="muted">Trage für die ausgewählte Runde einfach ein, wie viele Personen aktuell im Raum sind.</p><div id="roomStatsView"></div></div><div id="resultList"></div></div>
 </section>
 <section id="internal" class="pane hidden">
 <div class="admin-subnav no-print"><button class="primary" data-adminview="day" onclick="setAdminView('day')">Tageswertung</button><button data-adminview="stats" onclick="setAdminView('stats')">📊 Statistiken</button></div><div id="adminRoomView"><div class="notice">VERTRAULICH – interne Tageswertung. Dies ist in Version 0.1 nur eine ausgeblendete Oberfläche, kein sicherer Zugriffsschutz. Nicht auf einem gemeinsam genutzten Gerät mit Teilnehmern öffnen.</div>
@@ -393,6 +393,49 @@ function cloudComparable(d){
   presence:d.presence||{},attendance:d.attendance||{},scoring:d.scoring||{}
  };
 }
+function mergeCloudRows(baseRows,localRows,remoteRows,keyOf,label){
+ const base=new Map((baseRows||[]).map(x=>[String(keyOf(x)),x]));
+ const local=new Map((localRows||[]).map(x=>[String(keyOf(x)),x]));
+ const remote=new Map((remoteRows||[]).map(x=>[String(keyOf(x)),x]));
+ const merged=new Map(remote);
+ for(const key of new Set([...base.keys(),...local.keys()])){
+  const before=base.get(key),mine=local.get(key),theirs=remote.get(key);
+  if(sameCloudJSON(before,mine))continue;
+  if(!sameCloudJSON(before,theirs)&&!sameCloudJSON(mine,theirs))
+   throw new Error("Cloud-Konflikt bei "+label+" ("+key+"). Bitte neu laden; die lokale Sicherung bleibt erhalten.");
+  if(mine===undefined)merged.delete(key);else merged.set(key,mine);
+ }
+ return [...merged.values()];
+}
+function mergeCloudObject(baseValue,localValue,remoteValue,label){
+ const base=baseValue||{},local=localValue||{},remote=remoteValue||{},merged={...remote};
+ for(const key of new Set([...Object.keys(base),...Object.keys(local)])){
+  const before=base[key],mine=local[key],theirs=remote[key];
+  if(sameCloudJSON(before,mine))continue;
+  if(!sameCloudJSON(before,theirs)&&!sameCloudJSON(mine,theirs))
+   throw new Error("Cloud-Konflikt bei "+label+" ("+key+"). Bitte neu laden; die lokale Sicherung bleibt erhalten.");
+  if(mine===undefined)delete merged[key];else merged[key]=mine;
+ }
+ return merged;
+}
+function mergeCloudValue(baseValue,localValue,remoteValue,label){
+ const localChanged=!sameCloudJSON(baseValue,localValue),remoteChanged=!sameCloudJSON(baseValue,remoteValue);
+ if(localChanged&&remoteChanged&&!sameCloudJSON(localValue,remoteValue))
+  throw new Error("Cloud-Konflikt bei "+label+". Bitte neu laden; die lokale Sicherung bleibt erhalten.");
+ return localChanged?localValue:remoteValue;
+}
+function mergeCloudSnapshots(base,local,remote){
+ return {
+  ...remote,
+  players:mergeCloudRows(base.players,local.players,remote.players,x=>x.id,"Teilnehmer"),
+  rounds:mergeCloudRows(base.rounds,local.rounds,remote.rounds,x=>Number(x.n),"Runden"),
+  results:mergeCloudRows(base.results,local.results,remote.results,x=>x.id,"Bingo-Ergebnisse"),
+  roomStats:mergeCloudObject(base.roomStats,local.roomStats,remote.roomStats,"Raumstatistik"),
+  presence:mergeCloudValue(base.presence,local.presence,remote.presence,"Anwesenheit"),
+  attendance:mergeCloudValue(base.attendance,local.attendance,remote.attendance,"Teilnahme"),
+  scoring:mergeCloudValue(base.scoring,local.scoring,remote.scoring,"Punkteinstellungen")
+ };
+}
 function subscribeToActiveEvent(){
  if(activeEventRealtimeChannel)supabaseClient.removeChannel(activeEventRealtimeChannel);
  activeEventRealtimeChannel=supabaseClient.channel("wefamily-manager-"+ACTIVE_EVENT_ID)
@@ -538,31 +581,57 @@ function enableCloudEditing(automatic=false){
  const notice=document.querySelector("#appMain .notice");if(notice)notice.textContent="Cloud-Bearbeitung aktiv · Änderungen werden zentral gespeichert und auf anderen angemeldeten Geräten automatisch übernommen.";
  $("cloudLoadStatus").textContent="Cloud-Bearbeitung aktiviert. Gemeinsamer Spielstand ist synchronisiert.";
 }
-async function saveCloudSnapshot(snapshot){
+async async function saveCloudSnapshot(snapshot){
  if(!cloudEditable||!cloudBaseline||!cloudVersion)throw new Error("Cloud-Bearbeitung ist nicht freigegeben.");
- const operations=buildCloudOperations(cloudBaseline,snapshot);
- if(!operations.length)return;
- const changes=operations.map(([entity,operation,payload])=>({entity,operation,payload}));
  cloudSaveInFlight=true;
- let response;
- try{response=await supabaseClient.rpc("apply_bingo_changes",{p_event_id:ACTIVE_EVENT_ID,p_expected_updated_at:cloudVersion,p_changes:changes});}finally{cloudSaveInFlight=false;}
- const {data,error}=response;
- if(error)throw error;
- cloudVersion=data;cloudBaseline=JSON.parse(JSON.stringify(snapshot));
- const status=$("cloudLoadStatus");if(status)status.textContent=operations.length+" Änderung(en) zentral gespeichert · "+new Date().toLocaleTimeString("de-DE");
+ try{
+  let target=JSON.parse(JSON.stringify(snapshot)),operations=[];
+  const applyTarget=async()=>{
+   operations=buildCloudOperations(cloudBaseline,target);
+   if(!operations.length)return;
+   const changes=operations.map(([entity,operation,payload])=>({entity,operation,payload}));
+   const response=await supabaseClient.rpc("apply_bingo_changes",{p_event_id:ACTIVE_EVENT_ID,p_expected_updated_at:cloudVersion,p_changes:changes});
+   if(response.error)throw response.error;
+   cloudVersion=response.data;
+   cloudBaseline=JSON.parse(JSON.stringify(target));
+  };
+  try{await applyTarget();}
+  catch(firstError){
+   if(!/VERSION_CONFLICT/i.test(String(firstError.message||firstError)))throw firstError;
+   const latest=await fetchCloudSnapshot();
+   const verify=await supabaseClient.from("events").select("updated_at").eq("id",ACTIVE_EVENT_ID).single();
+   if(verify.error)throw verify.error;
+   if(verify.data.updated_at!==latest.event.updated_at)throw new Error("Der Cloud-Spielstand wird gerade weiter geändert. Bitte noch einmal speichern.");
+   const localNow=JSON.parse(JSON.stringify(db));
+   target=mergeCloudSnapshots(cloudBaseline,localNow,latest.snapshot);
+   cloudVersion=latest.event.updated_at;
+   cloudBaseline=JSON.parse(JSON.stringify(latest.snapshot));
+   db=JSON.parse(JSON.stringify(target));
+   localStorage.setItem("wf-adventbingo-v01",JSON.stringify(db));
+   renderAll();
+   await applyTarget();
+  }
+  const status=$("cloudLoadStatus");
+  if(status)status.textContent=operations.length+" Änderung(en) zentral gespeichert · "+new Date().toLocaleTimeString("de-DE");
+ }finally{cloudSaveInFlight=false;}
 }
 function persist(){
- if(cloudReadOnly&&!cloudEditable){if(cloudBaseline)db=JSON.parse(JSON.stringify(cloudBaseline));localStorage.setItem("wf-adventbingo-v01",JSON.stringify(db));renderAll();const status=$("cloudLoadStatus");if(status)status.textContent="Cloud-Spielstand ist noch nicht verbunden. Bitte zuerst „Gemeinsamen Spielstand verbinden“.";return}
+ if(cloudReadOnly&&!cloudEditable){if(cloudBaseline)db=JSON.parse(JSON.stringify(cloudBaseline));localStorage.setItem("wf-adventbingo-v01",JSON.stringify(db));renderAll();const status=$("cloudLoadStatus");if(status)status.textContent="Cloud-Spielstand ist noch nicht verbunden. Bitte zuerst „Gemeinsamen Spielstand verbinden“.";return Promise.resolve(false)}
  const snapshot=JSON.parse(JSON.stringify(db));
  localStorage.setItem("wf-adventbingo-v01",JSON.stringify(snapshot));renderAll();
- if(!cloudEditable)return;
- cloudSaveQueue=cloudSaveQueue.then(()=>saveCloudSnapshot(snapshot)).catch(async e=>{
-  localStorage.setItem("wf-cloud-conflict-backup-"+ACTIVE_EVENT_ID,JSON.stringify(snapshot));
+ if(!cloudEditable)return Promise.resolve(false);
+ const status=$("cloudLoadStatus");if(status)status.textContent="Änderungen werden zentral gespeichert …";
+ cloudSaveQueue=cloudSaveQueue.then(()=>saveCloudSnapshot(JSON.parse(JSON.stringify(db)))).catch(async e=>{
+  localStorage.setItem("wf-cloud-conflict-backup-"+ACTIVE_EVENT_ID,JSON.stringify(db));
   cloudEditable=false;cloudReadOnly=true;
   setSignedInDataStatus("error");
-  const status=$("cloudLoadStatus");if(status)status.textContent="Cloud-Speicherung gestoppt: "+(e.message||String(e))+". Bitte Cloud neu laden; lokale Änderungen bleiben als Sicherung im Browser erhalten.";
+  const message="Cloud-Speicherung fehlgeschlagen: "+(e.message||String(e))+". Lokale Änderungen bleiben als Sicherung im Browser erhalten.";
+  if(status)status.textContent=message;
+  const resultStatus=$("resultSaveStatus");if(resultStatus)resultStatus.textContent=message;
   try{const {snapshot:serverSnapshot,event}=await fetchCloudSnapshot();db=serverSnapshot;cloudVersion=event.updated_at;cloudBaseline=JSON.parse(JSON.stringify(serverSnapshot));localStorage.setItem("wf-adventbingo-v01",JSON.stringify(db));renderAll();}catch(reloadError){if(status)status.textContent+=" Serverstand konnte nicht automatisch neu geladen werden: "+reloadError.message;}
+  return false;
  });
+ return cloudSaveQueue;
 }
 $("loadCloudEventButton").addEventListener("click",loadCloudEvent);
 $("cloudCompareButton").addEventListener("click",compareCloudContent);
@@ -1257,8 +1326,25 @@ async function quickAddResultPlayer(){
 function nextBingoNumber(){const session=($("sessionName").value.trim()||"Spieltag").trim(),round=Number($("resultRound").value);return db.results.filter(r=>String(r.session||"Spieltag").trim()===session&&Number(r.round)===round).reduce((sum,r)=>sum+Math.max(0,Number(r.count)||0),0)+1}
 function updateNextBingoNumber(){const el=$("nextBingoNumber");if(!el)return;const number=nextBingoNumber(),round=db.rounds.find(r=>Number(r.n)===Number($("resultRound")?.value)),points=resolveBingoPoints(round,number,db.scoring);el.textContent="Bingo Nr. "+number+" · "+points+" Punkte"}
 function resolveBingoPoints(round,bingoNo,scoring){const sc=scoring||{};const mode=round?.mode==="Blackout"?"blackout":round?.mode==="Power-up"?"power":"normal";return Math.max(0,Math.floor(Number(sc[mode])||0))}
-function pointsForResult(result){if(result.bingoNo){const round=db.rounds.find(r=>Number(r.n)===Number(result.round));return resolveBingoPoints(round,Number(result.bingoNo),db.scoring)}return Number(result.points)||0}
-function saveResult(){if(!db.players.length)return alert("Lege zuerst Teilnehmer an.");let pid=$("resultPlayer").value;if(!pid)return alert("Bitte Teilnehmer auswählen.");let session=$("sessionName").value.trim()||"Spieltag",roundNo=Number($("resultRound").value);const roundPlayers=new Set(db.results.filter(r=>String(r.session||"Spieltag").trim()===session&&Number(r.round)===roundNo).map(r=>r.playerId));if(!roundPlayers.has(pid)&&roundPlayers.size>=MAX_PLAYERS_PER_ROUND)return alert("Pro Spieltag und Runde sind höchstens 100 verschiedene Teilnehmer zulässig.");let bingoNo=nextBingoNumber(),round=db.rounds.find(r=>r.n===roundNo),points=resolveBingoPoints(round,bingoNo,db.scoring);db.results.push({id:crypto.randomUUID(),session,round:roundNo,playerId:pid,count:1,bingoNo,points});persist();updateNextBingoNumber()}
+function pointsForResult(result){if(result.bingoNo){const round=db.rounds.find(r=>Number(r.n)===Number(result.round));return resolveBingoPoints(round,Number(result.bingoNo),db.scoring)*Math.max(1,Number(result.count)||1)}return Number(result.points)||0}
+function saveResult(){
+ if(!db.players.length)return alert("Lege zuerst Teilnehmer an.");
+ const pid=$("resultPlayer").value;if(!pid)return alert("Bitte Teilnehmer auswählen.");
+ const count=Math.floor(Number($("resultBingoCount")?.value)||1);
+ if(count<1||count>100)return alert("Bitte eine Anzahl zwischen 1 und 100 Bingos eingeben.");
+ const session=$("sessionName").value.trim()||"Spieltag",roundNo=Number($("resultRound").value);
+ const roundPlayers=new Set(db.results.filter(r=>String(r.session||"Spieltag").trim()===session&&Number(r.round)===roundNo).map(r=>r.playerId));
+ if(!roundPlayers.has(pid)&&roundPlayers.size>=MAX_PLAYERS_PER_ROUND)return alert("Pro Spieltag und Runde sind höchstens 100 verschiedene Teilnehmer zulässig.");
+ const bingoNo=nextBingoNumber(),round=db.rounds.find(r=>Number(r.n)===roundNo),points=resolveBingoPoints(round,bingoNo,db.scoring);
+ db.results.push({id:crypto.randomUUID(),session,round:roundNo,playerId:pid,count,bingoNo,points});
+ const countInput=$("resultBingoCount");if(countInput)countInput.value="1";
+ updateNextBingoNumber();
+ const status=$("resultSaveStatus");if(status)status.textContent="Bingo wird gespeichert …";
+ persist().then(()=>{
+  if(status&&cloudEditable)status.textContent=count===1?"Bingo gespeichert.":" "+count+" Bingos gespeichert.";
+  else if(status&&!cloudEditable)status.textContent="Nicht zentral gespeichert. Bitte Cloud-Status prüfen; lokale Sicherung wurde erstellt.";
+ });
+}
 function completeRound(){let current=Number($("resultRound").value);let next=db.rounds.find(r=>r.n>current);if(!confirm("Runde "+current+" abschließen und mit der nächsten Runde fortfahren? Bereits gespeicherte Ergebnisse bleiben erhalten."))return;if(!next){const maxRound=Math.max(0,...db.rounds.map(r=>Number(r.n)||0));const mode=roundRuleMode(maxRound+1,db.scoring);next={n:maxRound+1,mode,note:""};db.rounds.push(next);persist();}fillSelects();$("resultRound").value=String(next.n);updateNextBingoNumber();$("resultPlayer").selectedIndex=0;renderRoomStats();const hint=$("roundAdvanceHint");if(hint)hint.textContent="Du bist jetzt bei Runde "+next.n+". Neue Runden werden bei Bedarf automatisch ergänzt.";}
 function renderResults(){const ordered=db.results.slice().sort((a,b)=>String(a.session).localeCompare(String(b.session))||Number(a.round)-Number(b.round)||Number(a.bingoNo||0)-Number(b.bingoNo||0));$("resultList").innerHTML=ordered.map(x=>{let p=db.players.find(p=>p.id===x.playerId),label=x.bingoNo?"Bingo Nr. "+x.bingoNo:(Number(x.count)>1?x.count+" Bingos (Altbestand)":"Bingo");return '<div class="item row between"><span><strong>'+esc(p?.name||"Gelöschter Teilnehmer")+(p?.family?" ("+esc(p.family)+")":"")+'</strong><br><small class="muted">'+esc(x.session)+' · Runde '+x.round+' · '+label+'</small></span><button class="small danger" onclick="delResult(\''+x.id+'\')">×</button></div>'}).join("")||'<p class="muted">Noch keine Ergebnisse erfasst.</p>'}
 function delResult(id){db.results=db.results.filter(x=>x.id!==id);persist()}
