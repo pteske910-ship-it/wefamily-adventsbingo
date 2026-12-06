@@ -581,7 +581,7 @@ function enableCloudEditing(automatic=false){
  const notice=document.querySelector("#appMain .notice");if(notice)notice.textContent="Cloud-Bearbeitung aktiv · Änderungen werden zentral gespeichert und auf anderen angemeldeten Geräten automatisch übernommen.";
  $("cloudLoadStatus").textContent="Cloud-Bearbeitung aktiviert. Gemeinsamer Spielstand ist synchronisiert.";
 }
-async async function saveCloudSnapshot(snapshot){
+async function saveCloudSnapshot(snapshot){
  if(!cloudEditable||!cloudBaseline||!cloudVersion)throw new Error("Cloud-Bearbeitung ist nicht freigegeben.");
  cloudSaveInFlight=true;
  try{
@@ -1340,8 +1340,9 @@ function saveResult(){
  const countInput=$("resultBingoCount");if(countInput)countInput.value="1";
  updateNextBingoNumber();
  const status=$("resultSaveStatus");if(status)status.textContent="Bingo wird gespeichert …";
- persist().then(()=>{
-  if(status&&cloudEditable)status.textContent=count===1?"Bingo gespeichert.":" "+count+" Bingos gespeichert.";
+ const savePromise=persist();
+ if(savePromise&&typeof savePromise.then==="function")savePromise.then(()=>{
+  if(status&&cloudEditable)status.textContent=count===1?"Bingo gespeichert.":count+" Bingos gespeichert.";
   else if(status&&!cloudEditable)status.textContent="Nicht zentral gespeichert. Bitte Cloud-Status prüfen; lokale Sicherung wurde erstellt.";
  });
 }
