@@ -12,14 +12,23 @@ function source(name) {
   return html.slice(start, next < 0 ? html.indexOf('</script>', start) : next);
 }
 
-test('Erfassung erlaubt mehrere Bingos derselben Person in derselben Runde', () => {
-  assert.match(html, /id="resultBingoCount"[^>]*type="number"[^>]*min="1"[^>]*max="100"/);
-  const save = source('saveResult');
-  assert.match(save, /const count=Math\.floor\(Number\(\$\("resultBingoCount"\)\?\.value\)\|\|1\)/);
-  assert.match(save, /count,bingoNo,points:points\*count/);
-  assert.match(save, /Bingos gespeichert/);
+test('Mobile Sammelerfassung erlaubt mehrere Bingos pro Person und speichert alle zusammen', () => {
+  assert.match(html, /id="bulkResultEntry"/);
+  assert.match(html, /id="bulkPlayerSearch"/);
+  assert.match(html, /id="maxBingosPerPlayer"[^>]*>[\\s\\S]*?value="4"/);
+  assert.match(source('saveBulkResults'), /querySelectorAll\("\\[data-bulk-count\\]"\)/);
+  assert.match(source('saveBulkResults'), /db\.results\.push/);
+  assert.match(source('saveBulkResults'), /persist\(\)/);
+  assert.match(source('renderBulkResultEntry'), /db\.players\.filter/);
+  assert.match(source('maxBingosPerPlayer'), /maxBingosPerPlayerPerRound/);
+  assert.match(html, /Alle Ergebnisse speichern/);
 });
 
+test('Die Standardgrenze beträgt zwei Bingos, einstellbar bis vier pro Runde', () => {
+  assert.match(html, /maxBingosPerPlayerPerRound:2/);
+  assert.match(source('setMaxBingosPerPlayer'), /Math\.min\(4,Math\.max\(2/);
+  assert.match(source('saveBulkResults'), /entry\.existing\+entry\.count>max/);
+});
 test('Mehrfach-Bingos werden vollständig in der Punktewertung berücksichtigt', () => {
   const points = source('pointsForResult');
   assert.match(points, /resolveBingoPoints\(round,Number\(result\.bingoNo\),db\.scoring\)\*Math\.max\(1,Number\(result\.count\)\|\|1\)/);
