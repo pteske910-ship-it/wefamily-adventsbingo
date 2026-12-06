@@ -36,6 +36,7 @@ test('Cloud-Konflikte werden durch einen sicheren Drei-Wege-Abgleich behandelt',
 
 test('Speicherfehler werden direkt an der Ergebniserfassung angezeigt', () => {
   assert.match(html, /id="resultSaveStatus"/);
-  assert.match(source('saveResult'), /const savePromise=persist\(\)/);\n  assert.match(source('saveResult'), /savePromise&&typeof savePromise\.then===\"function\"/);
+  assert.match(source('saveResult'), /const savePromise=persist\(\)/);
+  assert.match(source('saveResult'), /savePromise&&typeof savePromise\.then==="function"/);
   assert.match(html, /Lokale Änderungen bleiben als Sicherung im Browser erhalten/);
 });
