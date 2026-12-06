@@ -12,10 +12,11 @@ test('Turnier-Grundeinrichtung ist auf wenige zentrale Angaben reduziert', () =>
   assert.match(html, /function applyTournamentSetup\(\)/);
 });
 
-test('Punktevergabe und Einzelrunden sind standardmäßig in erweiterten Details verborgen', () => {
-  assert.match(html, /<details class="card">[\s\S]*?Erweiterte Einstellungen[\s\S]*?Punktevergabe/);
-  assert.match(html, /<summary><strong>Einzelne Runden anpassen<\/strong>/);
-  assert.match(html, /id="roundList"/);
+test('Punktevergabe ist zentral sichtbar und nur einzelne Runden sind optional', () => {
+  const settings = html.slice(html.indexOf('<section id="settings"'), html.indexOf('<div class="card hidden" id="registrationAdminCard"'));
+  assert.ok(settings.indexOf('id="scoringMode"') < settings.indexOf('<details class="card">'));
+  assert.match(settings, /<summary><strong>Optionale Feineinstellungen/);
+  assert.match(settings, /id="roundList"/);
 });
 
 test('Die einfache Einrichtung erhält vorhandene Ergebnisse und verhindert unzulässiges Kürzen', () => {
