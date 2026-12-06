@@ -346,12 +346,12 @@ async function runCloudWriteTest(){
  const btn=$("cloudWriteTestButton"),status=$("cloudLoadStatus");btn.disabled=true;status.textContent="Sicherer Schreibtest läuft: vorhandene Teilnehmerdaten werden unverändert bestätigt und eine temporäre Runde wird atomar angelegt und entfernt …";
  try{
   if(!cloudComparePassed||!cloudVersion)throw new Error("Zuerst einen erfolgreichen Inhaltsvergleich durchführen.");
-  const testPlayer=db.players.find(p=>p.memberId&&p.id);
-  if(!testPlayer)throw new Error("Kein zentral verknüpfter Teilnehmer für den Schreibtest vorhanden.");
   const used=new Set(db.rounds.map(r=>Number(r.n)));let testRound=250;while(used.has(testRound)&&testRound>0)testRound--;
   if(testRound<1)throw new Error("Keine freie Testrundennummer verfügbar.");
+  // Nur eine isolierte, temporäre Runde testen. Teilnehmer-Upserts würden bei
+  // Bestandsmitgliedern den Unique-Index (event_id, member_id) berühren und
+  // könnten einen zweiten Datensatz für dieselbe Person anlegen wollen.
   const changes=[
-   {entity:"participant",operation:"upsert",payload:{id:testPlayer.id,memberId:testPlayer.memberId,name:testPlayer.name,family:testPlayer.family||""}},
    {entity:"round",operation:"upsert",payload:{n:testRound,mode:"Normal",note:"__WEFAMILY_CLOUD_WRITE_TEST__"}},
    {entity:"round",operation:"delete",payload:{n:testRound}}
   ];
