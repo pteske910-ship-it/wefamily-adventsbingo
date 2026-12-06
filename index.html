@@ -1014,6 +1014,7 @@ function renderRounds(){
  renderRoundRules();
 }
 function saveModePoints(){db.scoring.normal=Math.max(0,Math.floor(Number($("normalPoints").value)||0));db.scoring.power=Math.max(0,Math.floor(Number($("powerPoints").value)||0));db.scoring.blackout=Math.max(0,Math.floor(Number($("blackoutPoints").value)||0));persist();updateNextBingoNumber()}
+// ROUND-SCHEDULE-RULES-V1: Automatische Modi für zukünftige Runden.
 function roundRuleMode(number,scoring=db.scoring){
  const rules=Array.isArray(scoring?.roundRules)?scoring.roundRules:[];
  let mode=scoring?.defaultMode||"Normal";
