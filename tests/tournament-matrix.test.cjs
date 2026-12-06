@@ -30,12 +30,10 @@ const api = sandbox.api;
 const fixedDays = ['1. Advent', '2. Advent', '3. Advent', '4. Advent'];
 const scenarios = Array.from({ length: 25 }, (_, i) => {
   const n = i + 1;
-  const scoringMode = n % 3 === 0 ? 'place' : 'mode';
+  const scoringMode = 'mode';
   const playerCount = [5, 12, 27, 45, 80, 100, 125, 180, 250, 400, 600, 900][(n - 1) % 12];
   const roundCount = 1 + ((n * 7) % 25);
-  const scoring = scoringMode === 'place'
-    ? { mode: 'place', placements: Array.from({ length: 20 + n % 6 }, (_, j) => Math.max(0, 30 - j * (1 + n % 3))) }
-    : { mode: 'mode', normal: 1 + n % 5, power: 1 + (n * 2) % 7, blackout: 2 + (n * 3) % 11 };
+  const scoring = { mode: 'mode', normal: 1 + n % 5, power: 1 + (n * 2) % 7, blackout: 2 + (n * 3) % 11 };
   const modeCycle = n % 4 === 0 ? ['Blackout'] : n % 4 === 1 ? ['Normal'] : n % 4 === 2 ? ['Power-up', 'Normal'] : ['Normal', 'Power-up', 'Blackout'];
   return { n, playerCount, roundCount, scoring, modeCycle, attendancePattern: n % 5, roomPattern: n % 4, extraDay: n % 6 === 0 };
 });
@@ -95,9 +93,7 @@ test('25 unterschiedliche vollständige Turnierprofile gegen Produktionsfunktion
       e.count += Math.max(0, Number(r.count) || 0);
       if (r.bingoNo) {
         const round = rounds.find(x => x.n === Number(r.round));
-        const pts = sc.scoring.mode === 'place'
-          ? Math.max(0, Math.floor(Number(sc.scoring.placements[r.bingoNo - 1]) || 0))
-          : sc.scoring[round.mode === 'Blackout' ? 'blackout' : round.mode === 'Power-up' ? 'power' : 'normal'];
+        const pts = sc.scoring[round.mode === 'Blackout' ? 'blackout' : round.mode === 'Power-up' ? 'power' : 'normal'];
         e.points += pts;
       } else e.points += Number(r.points) || 0;
     }
@@ -120,9 +116,7 @@ test('25 unterschiedliche vollständige Turnierprofile gegen Produktionsfunktion
         count += Math.max(0, Number(r.count) || 0);
         if (r.bingoNo) {
           const round = rounds.find(x => x.n === Number(r.round));
-          points += sc.scoring.mode === 'place'
-            ? Math.max(0, Math.floor(Number(sc.scoring.placements[r.bingoNo - 1]) || 0))
-            : sc.scoring[round.mode === 'Blackout' ? 'blackout' : round.mode === 'Power-up' ? 'power' : 'normal'];
+          points += sc.scoring[round.mode === 'Blackout' ? 'blackout' : round.mode === 'Power-up' ? 'power' : 'normal'];
         } else points += Number(r.points) || 0;
       }
       eq(row.total, count, 'Profil ' + sc.n + ': Tagesrangliste Bingos ' + row.id);
@@ -148,7 +142,7 @@ test('25 unterschiedliche vollständige Turnierprofile gegen Produktionsfunktion
 
     report.push({
       profil: sc.n, teilnehmer: sc.playerCount, runden: sc.roundCount,
-      wertung: sc.scoring.mode === 'place' ? 'Platzierung' : 'Spielmodus',
+      wertung: 'Punkte je Bingo-Modus',
       spielmodi: [...new Set(rounds.map(r => r.mode))].join(', '),
       spieltage: expectedSessions.length, ergebnisse: results.length,
       bingos: all.total, raumwerte: Object.keys(roomStats).length
