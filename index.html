@@ -481,8 +481,11 @@ async function loadManagerStats(){
    fetchAllStatsRows(()=>supabaseClient.from("bingo_results").select("id,event_id,round_id,participant_id,session_key,count,bingo_no,place,points,created_at").order("id",{ascending:true})),
    fetchAllStatsRows(()=>supabaseClient.from("members").select("id,display_name,family,is_family_member,is_active").order("id",{ascending:true}))
   ]);
-  managerStatsEvents=events;
-  managerStatsCache={participants,rounds,results,members};
+  // Explizite Test-Events bleiben als Datenbank-Sicherungen erhalten,
+  // fließen aber nicht in produktive Gesamt- und Einzelstatistiken ein.
+  managerStatsEvents=events.filter(e=>!/^test\s*\d*$/i.test(String(e.title||"")));
+  const visibleEventIds=new Set(managerStatsEvents.map(e=>e.id));
+  managerStatsCache={participants:participants.filter(p=>visibleEventIds.has(p.event_id)),rounds:rounds.filter(r=>visibleEventIds.has(r.event_id)),results:results.filter(r=>visibleEventIds.has(r.event_id)),members};
   const select=$("managerStatsEvent"),old=select.value||"__all";
   select.innerHTML='<option value="__all">Gesamtstatistik – alle Turniere</option>'+managerStatsEvents.map(e=>'<option value="'+esc(e.id)+'">'+esc(e.title||"Unbenanntes Turnier")+' · '+esc(e.event_type||"Turnier")+'</option>').join("");
   select.value=[...managerStatsEvents.map(e=>e.id),"__all"].includes(old)?old:"__all";
