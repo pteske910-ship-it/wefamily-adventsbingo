@@ -29,3 +29,9 @@ test('Turnier-Grundeinstellung übernimmt den Modus auf alle Runden', () => {
   assert.match(source, /db\.results/);
   assert.match(source, /db\.roomStats/);
 });
+
+test('Ergebniserfassung zeigt Bingo-Nummer und automatisch berechnete Punkte', () => {
+  assert.match(html, /function updateNextBingoNumber\(\)[\s\S]*?resolveBingoPoints\(round,number,db\.scoring\)/);
+  assert.match(html, /Bingo Nr\. "\+number\+" · "\+points\+" Punkte/);
+  assert.match(html, /function saveModePoints\(\)[\s\S]*?updateNextBingoNumber\(\)/);
+});
