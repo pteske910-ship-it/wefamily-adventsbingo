@@ -1352,7 +1352,7 @@ function renderResults(){
  $("resultList").innerHTML=ordered.map(x=>{
   const p=db.players.find(p=>p.id===x.playerId),count=Math.max(1,Number(x.count)||1);
   const label=x.bingoNo?(count>1?"Bingo Nr. "+x.bingoNo+"–"+(Number(x.bingoNo)+count-1)+" ("+count+")":"Bingo Nr. "+x.bingoNo):(count>1?count+" Bingos (Altbestand)":"Bingo");
-  return '<div class="item row between"><span><strong>'+esc(p?.name||"Gelöschter Teilnehmer")+(p?.family?" ("+esc(p.family)+")":"")+'</strong><br><small class="muted">'+esc(x.session)+' · Runde '+x.round+' · '+label+'</small></span><button class="small danger" onclick="delResult(\\''+x.id+'\\')">×</button></div>';
+  return '<div class="item row between"><span><strong>'+esc(p?.name||"Gelöschter Teilnehmer")+(p?.family?" ("+esc(p.family)+")":"")+'</strong><br><small class="muted">'+esc(x.session)+' · Runde '+x.round+' · '+label+'</small></span><button class="small danger" onclick="delResult(\''+x.id+'\')">×</button></div>';
  }).join("")||'<p class="muted">Noch keine Ergebnisse erfasst.</p>';
 }
 function delResult(id){db.results=db.results.filter(x=>x.id!==id);persist()}
