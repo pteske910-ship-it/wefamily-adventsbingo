@@ -264,6 +264,12 @@ let centralMembers=[];let canManageMembers=false;let isOwnerSession=false;let ca
 let cloudReadOnly=false,cloudEditable=false,cloudComparePassed=false,cloudWriteTestPassed=false;
 let cloudSaveQueue=Promise.resolve(),cloudVersion=null,cloudBaseline=null,cloudSyncFunctionReady=false;
 const IMPORTED_EVENT_ID="9f575448-a1b6-4e07-990d-d73f3696b844";
+function setSignedInDataStatus(mode){
+ const label=$("signedInLabel");if(!label)return;
+ const base=label.textContent.replace(/ · (Daten aktuell lokal auf diesem Gerät|Gemeinsamer Cloud-Spielstand aktiv|Cloud-Spielstand noch nicht verbunden|Cloud-Verbindung unterbrochen)$/,"");
+ const suffix=mode==="cloud"?"Gemeinsamer Cloud-Spielstand aktiv":mode==="error"?"Cloud-Verbindung unterbrochen":"Cloud-Spielstand noch nicht verbunden";
+ label.textContent=base+" · "+suffix;
+}
 function sameCloudJSON(a,b){return JSON.stringify(a??null)===JSON.stringify(b??null)}
 function cloudMapBy(items,key){return new Map((items||[]).map(x=>[String(key(x)),x]))}
 function buildCloudOperations(before,after){
@@ -383,8 +389,7 @@ function enableCloudEditing(automatic=false){
  if(!cloudComparePassed||!cloudSyncFunctionReady||!cloudWriteTestPassed||!cloudVersion){alert("Cloud-Bearbeitung bleibt gesperrt, bis Vergleich und Schreibtest erfolgreich sind.");return}
  if(!automatic&&!confirm("Cloud-Bearbeitung aktivieren? Änderungen werden danach zentral gespeichert und sind für alle berechtigten Konten sichtbar."))return;
  cloudReadOnly=false;cloudEditable=true;
- const label=$("signedInLabel");
- if(label){const base=label.textContent.replace(/ · (Daten aktuell lokal auf diesem Gerät|Gemeinsamer Cloud-Spielstand aktiv|Cloud-Verbindung unterbrochen)$/,"");label.textContent=base+" · Gemeinsamer Cloud-Spielstand aktiv";}
+ setSignedInDataStatus("cloud");
  const notice=document.querySelector("#appMain .notice");if(notice)notice.textContent="Cloud-Bearbeitung aktiv · Änderungen werden zentral in Supabase gespeichert. Bei Änderungen auf einem anderen Gerät wird ein Versionskonflikt gemeldet.";
  $("cloudLoadStatus").textContent="Cloud-Bearbeitung aktiviert. Gemeinsamer Spielstand ist synchronisiert.";
 }
@@ -405,7 +410,7 @@ function persist(){
  if(!cloudEditable)return;
  cloudSaveQueue=cloudSaveQueue.then(()=>saveCloudSnapshot(snapshot)).catch(async e=>{
   cloudEditable=false;cloudReadOnly=true;
-  const label=$("signedInLabel");if(label){const base=label.textContent.replace(/ · (Daten aktuell lokal auf diesem Gerät|Gemeinsamer Cloud-Spielstand aktiv|Cloud-Verbindung unterbrochen)$/,"");label.textContent=base+" · Cloud-Verbindung unterbrochen";}
+  setSignedInDataStatus("error");
   const status=$("cloudLoadStatus");if(status)status.textContent="Cloud-Speicherung gestoppt: "+(e.message||String(e))+". Bitte Cloud neu laden; lokale Änderungen bleiben als Sicherung im Browser erhalten.";
   try{const {snapshot:serverSnapshot,event}=await fetchCloudSnapshot();db=serverSnapshot;cloudVersion=event.updated_at;cloudBaseline=JSON.parse(JSON.stringify(serverSnapshot));localStorage.setItem("wf-adventbingo-v01",JSON.stringify(db));renderAll();}catch(reloadError){if(status)status.textContent+=" Serverstand konnte nicht automatisch neu geladen werden: "+reloadError.message;}
  });
@@ -1071,7 +1076,7 @@ async function verifyAndShowSession(user){
  $("authGate").classList.add("hidden");
  ["appHeader","appFooter"].forEach(id=>$(id).classList.remove("hidden"));
  $("memberAccessCard").classList.toggle("hidden",!isOwnerSession);
- $("signedInLabel").textContent="Angemeldet als "+(profile.display_name||user.email||"WeFamily-Konto")+" · "+(isOwnerSession?"Eigentümer":"Administrator")+" · Daten aktuell lokal auf diesem Gerät";
+ $("signedInLabel").textContent="Angemeldet als "+(profile.display_name||user.email||"WeFamily-Konto")+" · "+(isOwnerSession?"Eigentümer":"Administrator");setSignedInDataStatus("local");
  // Die Anmeldung ist ab hier abgeschlossen. Zusatzdaten laden wir getrennt,
  // damit ein Problem in einem Nebenbereich den erfolgreichen Login nicht blockiert.
  if(canManageMembers)loadCentralMembers().catch(err=>{const status=$("memberStatus");if(status)status.textContent="Mitglieder konnten nicht geladen werden: "+err.message;});
