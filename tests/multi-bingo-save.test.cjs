@@ -16,7 +16,7 @@ test('Erfassung erlaubt mehrere Bingos derselben Person in derselben Runde', () 
   assert.match(html, /id="resultBingoCount"[^>]*type="number"[^>]*min="1"[^>]*max="100"/);
   const save = source('saveResult');
   assert.match(save, /const count=Math\.floor\(Number\(\$\("resultBingoCount"\)\?\.value\)\|\|1\)/);
-  assert.match(save, /count,bingoNo,points/);
+  assert.match(save, /count,bingoNo,points:points\*count/);
   assert.match(save, /Bingos gespeichert/);
 });
 
@@ -36,6 +36,6 @@ test('Cloud-Konflikte werden durch einen sicheren Drei-Wege-Abgleich behandelt',
 
 test('Speicherfehler werden direkt an der Ergebniserfassung angezeigt', () => {
   assert.match(html, /id="resultSaveStatus"/);
-  assert.match(source('saveResult'), /persist\(\)\.then/);
+  assert.match(source('saveResult'), /const savePromise=persist\(\)/);\n  assert.match(source('saveResult'), /savePromise&&typeof savePromise\.then===\"function\"/);
   assert.match(html, /Lokale Änderungen bleiben als Sicherung im Browser erhalten/);
 });
