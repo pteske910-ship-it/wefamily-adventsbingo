@@ -60,6 +60,7 @@ test('900 Mitglieder werden seitenweise angezeigt und sind durchsuchbar', () => 
     centralMembers,
     memberPage: 0,
     MEMBER_PAGE_SIZE: 50,
+    normalizeSearchText: value => String(value ?? '').normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '').replace(/ß/g, 'ss').toLocaleLowerCase('de').replace(/[^\\p{L}\\p{N}]+/gu, ' ').trim(),
     $: id => elements[id] || null,
     esc: value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
   };
