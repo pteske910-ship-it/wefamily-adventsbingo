@@ -1081,6 +1081,11 @@ async function verifyAndShowSession(user){
  // damit ein Problem in einem Nebenbereich den erfolgreichen Login nicht blockiert.
  if(canManageMembers)loadCentralMembers().catch(err=>{const status=$("memberStatus");if(status)status.textContent="Mitglieder konnten nicht geladen werden: "+err.message;});
  const adminCard=$("registrationAdminCard");if(adminCard){const isOwner=profile.app_role==="owner";adminCard.classList.toggle("hidden",!isOwner);if(isOwner)loadPendingRegistrations().catch(err=>{$("registrationAdminStatus").textContent="Registrierungen konnten nicht geladen werden: "+err.message;});}
+ // Der gemeinsame Turnierstand wird direkt nach erfolgreicher Anmeldung geladen.
+ // Niemand muss dafür erst die Einstellungen öffnen oder einen zweiten Knopf suchen.
+ const cloudStatus=$("cloudLoadStatus");if(cloudStatus)cloudStatus.textContent="Gemeinsamer Spielstand wird beim Anmelden automatisch geladen …";
+ await loadCloudEvent();
+ if(!cloudEditable)setSignedInDataStatus("error");
 }
 $("showRegisterButton").addEventListener("click",()=>showAuthView("register"));
 $("showLoginButton").addEventListener("click",()=>showAuthView("login"));
