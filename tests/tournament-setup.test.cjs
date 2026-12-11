@@ -71,3 +71,20 @@ test('Bereits gespielte Runden bleiben beim Übernehmen der Rundenregeln unverä
   assert.match(source, /if\(!playedRounds\.has\(Number\(round\.n\)\)\)/);
   assert.match(source, /round\.mode=roundRuleMode/);
 });
+
+
+test('Advent preset and new events include the recurring Blackout rule', () => {
+  assert.match(html, /roundRules:\[\{every:6,mode:"Blackout"\}\]/);
+  assert.match(html, /if\(!Array\.isArray\(db\.scoring\.roundRules\)\|\|!db\.scoring\.roundRules\.length\)db\.scoring\.roundRules=\[\{every:6,mode:"Blackout"\}\]/);
+  assert.match(html, /settings=\{scoring:\{\.\.\.scoring\}/);
+});
+
+test('Schedule preview clearly separates upcoming rounds from editable saved rounds', () => {
+  const start = html.indexOf('function renderRoundSchedulePreview()');
+  const end = html.indexOf('\nfunction applySetupPreset', start);
+  const source = html.slice(start, end);
+  assert.match(source, /validRules/);
+  assert.match(source, /Automatische Vorschau · nächste 12 Rundennummern/);
+  assert.match(source, /Vorhandene Runden direkt bearbeiten/);
+  assert.match(source, /setRound\(/);
+});
