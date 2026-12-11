@@ -363,7 +363,7 @@ async function fetchCloudRows(makeQuery,label){
  return all;
 }
 async function fetchCloudSnapshot(){
- const eventQ=await supabaseClient.from("events").select("id,title,legacy_data,updated_at").eq("id",ACTIVE_EVENT_ID).single();
+ const eventQ=await supabaseClient.from("events").select("id,title,settings,legacy_data,updated_at").eq("id",ACTIVE_EVENT_ID).single();
  if(eventQ.error)throw new Error("Event-Datensatz: "+eventQ.error.message);
  const [pRes,rRes,bRes,roomRes]=await Promise.all([
   fetchCloudRows(()=>supabaseClient.from("event_participants").select("id,display_name,family,source_participant_id,member_id").eq("event_id",ACTIVE_EVENT_ID).order("id"),"Teilnehmer"),
@@ -380,7 +380,7 @@ async function fetchCloudSnapshot(){
   presence:original.presence&&typeof original.presence==="object"?original.presence:{},
   attendance:original.attendance&&typeof original.attendance==="object"?original.attendance:{},
   roomStats:Object.fromEntries(roomRes.map(x=>{const r=roundByDbId.get(x.round_id),key=x.session_key+"|"+(r?.round_number||"");return [key,{round:r?.round_number||0,start:x.start_count??0,current:x.current_count??0,peak:x.peak_count??0,low:x.low_count??0,changes:Array.isArray(x.changes)?x.changes:[]}]})),
-  scoring:original.scoring&&typeof original.scoring==="object"?original.scoring:{mode:"mode",normal:2,power:1,blackout:3,placements:[10,8,7,6,5,4,3,2,1,1]}
+  scoring:(eventQ.data.settings?.scoring&&typeof eventQ.data.settings.scoring==="object")?eventQ.data.settings.scoring:(original.scoring&&typeof original.scoring==="object"?original.scoring:{mode:"mode",normal:2,power:1,blackout:3,placements:[10,8,7,6,5,4,3,2,1,1]})
  };
  return {snapshot,event:eventQ.data};
 }
@@ -1268,7 +1268,7 @@ function renderRoundSchedulePreview(){
  const target=$("roundSchedulePreview");if(!target)return;
  const scoring={...db.scoring,defaultMode:$("setupDefaultMode")?.value||db.scoring.defaultMode||"Normal"};
  const rules=Array.isArray(scoring.roundRules)?scoring.roundRules:[];
- target.innerHTML=Array.from({length:12},(_,i)=>{const n=i+1,matches=rules.filter(r=>Number(r.every)>0&&n%Number(r.every)===0),mode=roundRuleMode(n,scoring),label={Normal:"Normales Bingo","Power-up":"Bingo Power Up",Blackout:"Blackout"}[mode]||mode;return '<div class="round-preview-item"><strong>Runde '+n+'</strong>'+label+(matches.length>1?'<br><span class="muted">Mehrere Regeln · letzte Regel gilt</span>':"")+'</div>';}).join("");
+ const preview=Array.from({length:12},(_,i)=>{const n=i+1,matches=rules.filter(r=>Number(r.every)>0&&n%Number(r.every)===0),mode=roundRuleMode(n,scoring),label={Normal:"Normales Bingo","Power-up":"Bingo Power Up",Blackout:"Blackout"}[mode]||mode;return '<div class="round-preview-item"><strong>Runde '+n+'</strong>'+label+(matches.length>1?'<br><span class="muted">Mehrere Regeln · letzte Regel gilt</span>':"")+'</div>';}).join("");const editor=db.rounds.map(round=>'<div class="round-preview-item"><strong>Runde '+Number(round.n)+' · gespeichert</strong><select aria-label="Spielmodus Runde '+Number(round.n)+'" onchange="setRound('+Number(round.n)+',\'mode\',this.value)"><option value="Normal" '+((round.mode||"Normal")==="Normal"?"selected":"")+' >Normales Bingo</option><option value="Power-up" '+(round.mode==="Power-up"?"selected":"")+' >Bingo Power Up</option><option value="Blackout" '+(round.mode==="Blackout"?"selected":"")+' >Blackout</option></select></div>').join("");target.innerHTML=preview+'<div style="grid-column:1/-1;margin-top:8px"><strong>Vorhandene Runden direkt bearbeiten</strong><p class="muted">Änderungen werden sofort gespeichert. Gespielte Runden bleiben bei der Übernahme automatischer Regeln unverändert.</p></div>'+editor;
 }
 
 function applySetupPreset(preset){
