@@ -118,7 +118,7 @@ test('100 zufällige vollständige Spielverläufe: Bingo-, Punkte- und Tagesverg
 });
 
 
-test('Wertung ist turnierweit global: Spielmodus oder Platzierung', () => {
+test('Wertung ist turnierweit global und ausschließlich vom Bingo-Modus abhängig', () => {
   const scoring = { mode: 'mode', normal: 2, power: 1, blackout: 3 };
   assert.equal(resolveBingoPoints({ n: 1, mode: 'Normal', pointsPerBingo: 99 }, 1, scoring), 2,
     'Ein alter Runden-Sonderwert wird ignoriert; Normal nutzt den globalen Wert');
@@ -127,36 +127,22 @@ test('Wertung ist turnierweit global: Spielmodus oder Platzierung', () => {
   assert.equal(resolveBingoPoints({ n: 3, mode: 'Blackout' }, 1, scoring), 3,
     'Alle Blackout-Runden nutzen denselben globalen Wert');
 
-  const placements = [8, 7, 5, 3];
-  const placementScoring = { mode: 'place', placements };
-  assert.equal(resolveBingoPoints({ n: 1, mode: 'Normal' }, 1, placementScoring), 8,
-    'Bingo Nr. 1 erhält den Wert für Platz 1');
-  assert.equal(resolveBingoPoints({ n: 1, mode: 'Blackout' }, 2, placementScoring), 7,
-    'Die Platzierungstabelle gilt unabhängig vom Spielmodus');
-  assert.equal(resolveBingoPoints({ n: 1, mode: 'Power-up' }, 3, placementScoring), 5,
-    'Die Punktwerte können frei gestaffelt werden');
-  assert.equal(resolveBingoPoints({ n: 1, mode: 'Normal' }, 5, placementScoring), 0,
-    'Nicht konfigurierte Platzierungen erhalten 0 Punkte');
-
   sandbox.db = {
     rounds: [{ n: 1, mode: 'Blackout' }],
     scoring: { mode: 'mode', normal: 2, power: 1, blackout: 3 }
   };
   assert.equal(pointsForResult({ round: 1, bingoNo: 1, points: 99 }), 3,
-    'Gespeicherte alte Punkte werden anhand der aktuellen globalen Turnierwertung neu berechnet');
-  sandbox.db.scoring = { mode: 'place', placements: [10, 8, 7] };
-  assert.equal(pointsForResult({ round: 1, bingoNo: 2, points: 99 }), 8,
-    'Auch historische Ergebnisse folgen der zentralen Platzierungstabelle');
+    'Gespeicherte alte Punkte werden anhand des Bingo-Modus neu berechnet');
   assert.equal(pointsForResult({ round: 1, count: 2, points: 12 }), 12,
     'Ältere zusammengefasste Datensätze ohne Bingo-Nummer behalten ihren gespeicherten Punktewert');
 
   sandbox.db = {
     players: [{ id: 'p1', name: 'Spieler 1' }, { id: 'p2', name: 'Spieler 2' }],
-    rounds: [{ n: 1, mode: 'Normal' }],
-    scoring: { mode: 'place', placements: [10, 8, 7] },
+    rounds: [{ n: 1, mode: 'Normal' }, { n: 2, mode: 'Blackout' }],
+    scoring: { mode: 'mode', normal: 2, power: 1, blackout: 3 },
     results: [
-      { session: 'Tag 1', round: 1, playerId: 'p1', count: 1, bingoNo: 2, points: 8 },
-      { session: 'Tag 1', round: 1, playerId: 'p2', count: 1, bingoNo: 1, points: 10 }
+      { session: 'Tag 1', round: 1, playerId: 'p1', count: 1, bingoNo: 1, points: 2 },
+      { session: 'Tag 1', round: 2, playerId: 'p2', count: 1, bingoNo: 1, points: 3 }
     ],
     roomStats: {}
   };

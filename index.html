@@ -25,7 +25,7 @@
 }
 @media(prefers-reduced-motion:reduce){.introSleigh{animation-duration:1ms!important;animation-delay:0s!important}#introSplash{transition:none}}
 .admin-subnav{display:flex;gap:8px;overflow:auto;padding:4px 0 12px}
-.player-autocomplete{position:relative}.player-suggestions{position:absolute;z-index:50;bottom:calc(100% + 4px);top:auto;left:0;right:0;max-height:min(220px,32vh);overflow:auto;background:#211b36;border:1px solid #8c72b7;border-radius:12px;box-shadow:0 12px 28px #000b;padding:5px;overscroll-behavior:contain}.player-suggestion{touch-action:manipulation}.player-suggestion{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:8px;padding:11px 12px;white-space:normal}.player-suggestion:hover,.player-suggestion:focus{background:#49336b;outline:none}.player-no-match{padding:11px;color:var(--muted)}
+.bulk-result-list{display:grid;gap:7px;max-height:58vh;overflow:auto;margin:12px 0;overscroll-behavior:contain}.bulk-result-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:9px 10px;background:#26213e;border:1px solid var(--line);border-radius:12px}.bulk-result-name{min-width:0;overflow-wrap:anywhere;font-weight:650}.bulk-result-meta{display:block;color:var(--muted);font-size:11px;font-weight:400}.bulk-stepper{display:flex;align-items:center;gap:7px}.bulk-stepper button{width:42px;height:42px;padding:0;font-size:22px;touch-action:manipulation}.bulk-count{width:42px;text-align:center;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}.bulk-stepper button:disabled{opacity:.35;cursor:not-allowed}@media(max-width:600px){.bulk-result-list{max-height:55vh}.bulk-result-row{padding:8px}.bulk-stepper{gap:5px}.bulk-stepper button{width:44px;height:44px}}\n@media(max-width:600px){.bulk-result-list{gap:5px;margin:8px 0;max-height:58vh}.bulk-result-row{min-height:54px;padding:6px 8px;gap:6px}.bulk-result-name{font-size:14px;line-height:1.2}.bulk-result-meta{font-size:10px;margin-top:3px}.bulk-stepper button{width:40px;height:40px;border-radius:10px}.bulk-count{width:34px;padding:6px 2px;font-size:16px}.bulk-result-row:has(.bulk-stepper button:disabled):has(.bulk-count[max="0"]){opacity:.58}}.player-autocomplete{position:relative}.player-suggestions{position:absolute;z-index:50;bottom:calc(100% + 4px);top:auto;left:0;right:0;max-height:min(220px,32vh);overflow:auto;background:#211b36;border:1px solid #8c72b7;border-radius:12px;box-shadow:0 12px 28px #000b;padding:5px;overscroll-behavior:contain}.player-suggestion{touch-action:manipulation}.player-suggestion{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:8px;padding:11px 12px;white-space:normal}.player-suggestion:hover,.player-suggestion:focus{background:#49336b;outline:none}.player-no-match{padding:11px;color:var(--muted)} .player-quick-add{padding:10px;border-top:1px solid var(--line);display:grid;gap:7px}.player-quick-add label{margin:0}.player-quick-add button{white-space:normal;text-align:left}
 .chartbar{display:flex;align-items:center;gap:9px;margin:9px 0}.barlabel{width:100px;font-size:12px;color:var(--muted)}.track{flex:1;background:#100e1b;border-radius:99px;overflow:hidden;height:13px}.fill{height:100%;background:linear-gradient(90deg,#8d49a1,#5c83df);border-radius:99px}
 .introLoader{position:absolute;z-index:5;left:50%;bottom:5.5%;transform:translateX(-50%);width:min( min(760px,88vw), 760px);padding:0 10px;color:#fff;text-align:center;text-shadow:0 3px 5px #07152b,0 0 12px #000;font-family:Georgia,serif}
 .introLoaderTitle{display:flex;align-items:center;justify-content:center;gap:clamp(10px,2.2vw,24px);font-size:clamp(20px,3vw,38px);font-weight:900;font-style:italic;white-space:nowrap;margin-bottom:12px;-webkit-text-stroke:.35px #542d16}
@@ -66,7 +66,7 @@
 #introSplash[hidden]{display:none!important}
 
 .member-delete-row{display:flex;justify-content:flex-end;padding:0 0 8px}.member-delete{min-width:130px}.divider{height:1px;background:var(--line);margin:14px 0}
-.family-picker-row{justify-content:flex-start;cursor:pointer}.family-picker-row input{flex:none}.family-picker-row span{flex:1}.member-add-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;margin:12px 0}.member-add-grid button{white-space:normal}.member-filter-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.member-filter-row button{min-width:82px}.member-admin-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}.member-admin-row:last-child{border:0}.member-inline-fields{display:flex;gap:7px;flex:1;min-width:240px}.member-inline-fields input{min-width:0;padding:9px}.member-admin-actions{display:flex;gap:6px;flex-wrap:wrap}.member-admin-actions button{white-space:normal}@media(max-width:650px){.member-add-grid{grid-template-columns:1fr}}@media(max-width:600px){.member-inline-fields{width:100%;flex-direction:column}.member-admin-row{align-items:flex-start}.member-admin-actions{width:100%}.member-admin-actions button{flex:1}}
+.family-picker-row{justify-content:flex-start;cursor:pointer}.family-picker-row input{flex:none;width:22px;height:22px}.family-picker-row span{flex:1}.family-picker-row{min-height:48px;touch-action:manipulation}.family-picker-row:has(input:checked){background:#34294c;border-radius:9px;padding-left:8px;padding-right:8px}.member-add-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;margin:12px 0}.member-add-grid button{white-space:normal}.member-filter-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.member-filter-row button{min-width:82px}.member-admin-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}.member-admin-row:last-child{border:0}.member-inline-fields{display:flex;gap:7px;flex:1;min-width:240px}.member-inline-fields input{min-width:0;padding:9px}.member-admin-actions{display:flex;gap:6px;flex-wrap:wrap}.member-admin-actions button{white-space:normal}@media(max-width:650px){.member-add-grid{grid-template-columns:1fr}}@media(max-width:600px){.member-inline-fields{width:100%;flex-direction:column}.member-admin-row{align-items:flex-start}.member-admin-actions{width:100%}.member-admin-actions button{flex:1}}
 
 .member-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 16px}
 .member-summary>div{background:#100e1b;border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:2px}
@@ -95,7 +95,7 @@
 @media(max-width:650px){.family-profile-list{grid-template-columns:1fr}.family-profile-entry{padding:11px}.family-profile-open{font-size:.76rem}.stats-tabs button{flex:1;min-width:0;padding:10px 8px}}
 .stats-chart h3{margin-bottom:8px}.stats-chart-scroll{width:100%;overflow-x:auto}.stats-chart svg{display:block;width:100%;min-width:420px;height:auto;max-height:230px;color:var(--text,#eee)}.stats-chart p{margin:4px 0 0;font-size:.85rem}
 .stats-chart-scroll{width:100%;overflow-x:auto}.stats-chart{display:block;width:100%;min-width:520px;height:auto;max-height:360px}.chart-label{font-size:12px;fill:var(--muted,#aaa)}.chart-value{font-size:12px;fill:var(--text,#eee)}.chart-bar{fill:#8b5cf6;opacity:.85}.chart-line{fill:none;stroke:#a78bfa;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.chart-dot{fill:#c4b5fd;stroke:#7c3aed;stroke-width:2}.stats-metric{min-width:0}.stats-tabs{display:flex;gap:8px;flex-wrap:wrap}.stats-tabs button{min-width:110px}@media(max-width:650px){.stats-tabs button{flex:1 1 30%;min-width:0}.stats-chart{min-width:500px}.stats-metric .stat{font-size:1.35rem}}
-.member-directory-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,220px);gap:8px;margin:12px 0}.member-pagination{align-items:center;justify-content:space-between}.member-pagination span{flex:1;text-align:center}@media(max-width:600px){.member-directory-tools{grid-template-columns:1fr}}
+.setup-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:14px 0}.setup-step-button{white-space:normal;min-width:0;padding:10px 6px;font-size:13px}.setup-step-button.active{background:linear-gradient(120deg,#8c3f83,#5140a1);border-color:#a76db2}.setup-step h3{margin:8px 0}.setup-step .actions{justify-content:space-between}.round-rule-row{display:grid;grid-template-columns:minmax(90px,1fr) minmax(150px,1.5fr) auto;gap:8px;align-items:end;padding:9px 0;border-bottom:1px solid var(--line)}.round-preview{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:6px;margin:10px 0}.round-preview-item{background:#100e1b;border:1px solid var(--line);border-radius:9px;padding:8px;font-size:12px}.round-preview-item strong{display:block;font-size:13px}@media(max-width:520px){.round-rule-row{grid-template-columns:1fr 1fr}.round-rule-row button{grid-column:1/-1}}@media(max-width:520px){.setup-steps{gap:5px}.setup-step-button{font-size:12px;padding:9px 4px}}\n.member-directory-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,220px);gap:8px;margin:12px 0}.member-pagination{align-items:center;justify-content:space-between}.member-pagination span{flex:1;text-align:center}@media(max-width:600px){.member-directory-tools{grid-template-columns:1fr}}
 </style></head>
 <body>
 <div id="introSplash" aria-label="WeFamily fliegt über den Nordpol" hidden>
@@ -125,12 +125,16 @@
  <div class="manager-grid">
   <article class="card manager-module">
    <div class="manager-module-head"><div class="manager-module-mark" aria-hidden="true">🎯</div><div><h3>Bingo</h3><p class="muted">Bingo-Events verwalten und auswerten</p></div></div>
-   <div class="manager-event">
-    <div class="manager-event-label">EVENT · 2026</div>
-    <div class="manager-event-title">Adventsbingo</div>
-    <p class="muted">Teilnehmer, Runden, Bingo-Ergebnisse und interne Auswertungen für die Adventssonntage.</p>
-    <div class="actions"><button class="primary" type="button" onclick="openBingoEvent()">Adventsbingo öffnen</button></div>
-   </div>
+   <div class="actions"><button class="primary" type="button" onclick="showNewBingoForm()">＋ Neues Bingo erstellen</button></div>
+  <div id="newBingoForm" class="card hidden" style="margin-top:12px">
+   <h4>Neues Bingo anlegen</h4>
+   <p class="muted">Erstellt einen eigenen, leeren Spieltag. Bestehende Turniere und Ergebnisse bleiben unverändert. Die Punkte und Spielmodi richtest du anschließend im Turnier-Assistenten ein.</p>
+   <label for="newBingoTitle">Name des Bingos / Spieltags</label>
+   <input id="newBingoTitle" maxlength="120" placeholder="z. B. Adventsbingo – 5. Spieltag">
+   <div class="actions"><button type="button" onclick="hideNewBingoForm()">Abbrechen</button><button id="createNewBingoButton" class="primary" type="button" onclick="createNewBingoEvent()">Bingo erstellen</button></div>
+   <p id="newBingoStatus" class="muted" role="status"></p>
+  </div>
+  <div id="managerEventList" class="manager-event"><p class="muted">Zentrale Events werden geladen …</p></div>
   </article>
   <article class="card manager-module">
    <div class="manager-module-head"><div class="manager-module-mark" aria-hidden="true">📁</div><div><h3>Interner Mitgliederordner</h3><p class="muted">Geschützter Familienbereich und interne Unterlagen</p></div></div>
@@ -165,14 +169,28 @@
   <div class="row between"><div><h2>📁 Interner Mitgliederordner</h2><p class="muted">Geschützter Familienbereich. Sichtbar ausschließlich für dich und Personen, denen du ausdrücklich Zugriff gibst.</p></div><span class="pill">Privat</span></div>
   <div id="internalFolderStatus" class="muted" role="status">Ordner wird geladen …</div>
   <div id="internalFolderOwnerTools" class="hidden"><h3>Zugriff freigeben</h3><p class="muted">Nur du als Eigentümer kannst Administratoren für diesen Ordner freischalten.</p><div id="internalFolderAccessList"></div></div>
-  <div class="card" id="internalFolderContents"><h3>👨‍👩‍👧‍👦 Familienverwaltung</h3><p class="muted">Hier verwaltest du zentral, wer zur WeFamily-Familie gehört. Diese Liste gilt für alle Spielmodule und Turniere.</p><div id="internalMemberTools" class="hidden"><div class="member-add-grid"><input id="internalNewMemberName" maxlength="80" placeholder="Neues Mitglied hinzufügen" aria-label="Name des neuen Mitglieds"><input id="internalNewMemberFamily" maxlength="80" placeholder="Familie / Zusatz (optional)" aria-label="Familie oder Zusatz"><button type="button" class="primary" onclick="addInternalMember()">＋ Hinzufügen</button></div><input id="internalMemberSearch" type="search" placeholder="Mitglied suchen …" aria-label="Mitglied suchen" oninput="renderInternalFamilyMembers()"><div class="member-filter-row"><button type="button" class="small primary" onclick="setInternalMemberFilter(0)">Alle</button><button type="button" class="small" onclick="setInternalMemberFilter(1)">Familie</button><button type="button" class="small" onclick="setInternalMemberFilter(2)">Inaktiv</button></div></div><div id="internalFamilyMembers" aria-live="polite"><p class="muted">Mitglieder werden geladen …</p></div><div class="divider"></div><h3>📂 Familienunterlagen</h3><p class="muted">Die Dateiablage mit Unterordnern und Upload-Funktion folgt als nächster Ausbauschritt.</p></div>
+  <div class="card" id="internalFolderContents"><h3>👨‍👩‍👧‍👦 Familienverwaltung</h3><p class="muted">Hier verwaltest du zentral, wer zur WeFamily-Familie gehört. Diese Liste gilt für alle Spielmodule und Turniere.</p><div id="internalMemberTools" class="hidden"><div class="member-add-grid"><input id="internalNewMemberName" maxlength="80" placeholder="Neues Mitglied hinzufügen" aria-label="Name des neuen Mitglieds"><input id="internalNewMemberFamily" maxlength="80" placeholder="Familie / Zusatz (optional)" aria-label="Familie oder Zusatz"><button type="button" class="primary" onclick="addInternalMember()">＋ Hinzufügen</button></div><input id="internalMemberSearch" type="search" placeholder="Mitglied suchen …" aria-label="Mitglied suchen" oninput="renderInternalFamilyMembers()"><div class="member-filter-row"><button type="button" class="small primary" onclick="setInternalMemberFilter(0)">Alle</button><button type="button" class="small" onclick="setInternalMemberFilter(1)">Familie</button><button type="button" class="small" onclick="setInternalMemberFilter(2)">Inaktiv</button></div></div><div id="internalFamilyMembers" aria-live="polite"><p class="muted">Mitglieder werden geladen …</p></div><div class="divider"></div>
+  <section class="family-files-section">
+   <h3>📂 Familienunterlagen</h3>
+   <p class="muted">Private Dateien für alle ausdrücklich freigeschalteten Konten. Uploads sind nur für diesen Personenkreis sichtbar.</p>
+   <div class="actions"><button type="button" class="primary" onclick="$('internalFileInput').click()">Datei hochladen</button><input id="internalFileInput" type="file" multiple hidden onchange="uploadInternalFiles(event)"></div>
+   <p class="muted">Maximal 20 MB je Datei. Für den Versand über WePlay kannst du Dateien herunterladen und dort wie gewohnt anhängen.</p>
+   <div id="internalFilesList" aria-live="polite"><p class="muted">Dateien werden geladen …</p></div>
+  </section>
+  <div class="divider"></div>
+  <section class="gift-lists-section">
+   <h3>🎁 Geschenkelisten</h3>
+   <p class="muted">Gemeinsame Wunsch- und Geschenklisten. Du kannst eine Liste kopieren und anschließend in WePlay verschicken.</p>
+   <div class="member-add-grid"><input id="newGiftListTitle" maxlength="160" placeholder="Neue Liste, z. B. Weihnachten 2026" aria-label="Titel der neuen Geschenkeliste"><button type="button" class="primary" onclick="createGiftList()">＋ Liste erstellen</button></div>
+   <div id="internalGiftLists" aria-live="polite"><p class="muted">Geschenkelisten werden geladen …</p></div>
+  </section></div>
   <div class="actions"><button type="button" onclick="closeManagerInternalFolder()">← Zurück zum Dashboard</button></div>
  </div>
 </section>
 <main class="wrap hidden" id="appMain">
-<div class="notice">Die Anmeldung ist bereits mit deinem WeFamily-Konto geschützt. Spielstände werden in dieser Integrationsstufe noch lokal in diesem Browser gespeichert. Vor Änderungen bitte regelmäßig exportieren.</div>
+<div class="notice" id="cloudRuntimeNotice" role="status" aria-live="polite">Gemeinsamer Cloud-Spielstand wird geladen. Bearbeitung wird nach erfolgreicher Verbindung freigegeben.</div>
 <nav class="tabs" aria-label="Bereiche">
-<button class="tab active" data-tab="home">Bingo-Übersicht</button><button class="tab hidden" data-tab="members">Mitglieder</button><button class="tab" data-tab="players">Teilnehmer</button><button class="tab" data-tab="results">Ergebnisse</button><button class="tab secret" data-tab="internal">🔒 Nur Moderation</button><button class="tab" data-tab="settings">Einstellungen</button>
+<button class="tab active" data-tab="home">Bingo-Übersicht</button><button class="tab hidden" data-tab="members">Mitglieder</button><button class="tab" data-tab="players">Teilnehmer</button><button class="tab" data-tab="results">Ergebnisse</button><button class="tab secret" data-tab="internal">🔒 Nur Moderation</button><button class="tab" data-tab="settings">Turnier einrichten</button>
 </nav>
 <section id="home" class="pane">
 <div class="grid">
@@ -200,10 +218,14 @@
 </div>
 </div></section>
 <section id="players" class="pane hidden">
-<div class="card"><h2>Teilnehmer verwalten</h2><p class="muted">Füge Familienmitglieder mit wenigen Klicks zu diesem Turnier hinzu. Bereits eingetragene Personen werden automatisch ausgeblendet.</p><div class="actions"><button class="primary" type="button" onclick="toggleFamilyTournamentPicker()">＋ Familienmitglieder hinzufügen</button><button type="button" onclick="toggleManualPlayerEntry()">＋ Anderen Teilnehmer hinzufügen</button></div><div id="familyTournamentPicker" class="card hidden"><div class="row between"><h3>Familienmitglieder auswählen</h3><span class="muted" id="familyTournamentCount"></span></div><input id="familyTournamentSearch" type="search" placeholder="Familienmitglied suchen …" oninput="renderFamilyTournamentPicker()"><div id="familyTournamentList"></div><div class="actions"><button class="primary" type="button" onclick="addSelectedFamilyPlayers()">Ausgewählte hinzufügen</button><button type="button" onclick="toggleFamilyTournamentPicker(false)">Schließen</button></div></div><div id="manualPlayerEntry" class="hidden"><div class="row"><div class="field"><label for="playerMemberSelect">Person aus Mitgliederverwaltung</label><select id="playerMemberSelect"><option value="">Mitglied auswählen …</option></select></div><button class="primary" onclick="addPlayer()">Hinzufügen</button></div><p class="muted">Gäste und andere Personen müssen zuerst in der zentralen Mitgliederverwaltung angelegt werden.</p></div><div id="playerList"></div></div>
+<div class="card"><h2>Teilnehmer verwalten</h2><p class="muted">Füge Familienmitglieder mit wenigen Klicks zu diesem Turnier hinzu. Bereits eingetragene Personen werden automatisch ausgeblendet.</p><div class="actions"><button class="primary" type="button" onclick="toggleFamilyTournamentPicker()">＋ Mehrere Teilnehmer hinzufügen</button><button type="button" onclick="toggleManualPlayerEntry()">＋ Anderen Teilnehmer hinzufügen</button></div><div id="familyTournamentPicker" class="card hidden"><div class="row between"><h3>Teilnehmer gesammelt auswählen</h3><span class="muted" id="familyTournamentCount">0 ausgewählt</span></div><input id="familyTournamentSearch" type="search" placeholder="Name oder Familie suchen …" oninput="renderFamilyTournamentPicker()"><div class="actions"><button id="selectVisibleTournamentMembersButton" type="button" class="small" onclick="selectVisibleTournamentMembers(true)">Alle Treffer auswählen</button><button type="button" class="small" onclick="selectVisibleTournamentMembers(false)">Auswahl aufheben</button></div><div id="familyTournamentList"></div><div class="actions"><button id="addSelectedFamilyPlayersButton" class="primary" type="button" onclick="addSelectedFamilyPlayers()" disabled>Teilnehmer übernehmen</button><button type="button" onclick="toggleFamilyTournamentPicker(false)">Abbrechen</button></div><p id="familyTournamentSaveStatus" class="muted" role="status" aria-live="polite"></p></div><div id="manualPlayerEntry" class="hidden"><div class="row"><div class="field"><label for="playerMemberSelect">Person aus Mitgliederverwaltung</label><select id="playerMemberSelect"><option value="">Mitglied auswählen …</option></select></div><button class="primary" onclick="addPlayer()">Hinzufügen</button></div><p class="muted">Gäste und andere Personen müssen zuerst in der zentralen Mitgliederverwaltung angelegt werden.</p></div><div id="playerList"></div></div>
 </section>
 <section id="results" class="pane hidden">
-<div class="card"><h2>Bingos erfassen</h2><div class="grid"><div><label for="sessionName">Spieltag / Sitzung</label><select id="sessionName" onchange="updateNextBingoNumber();renderRoomStats()"><option value="1. Advent">1. Advent</option><option value="2. Advent">2. Advent</option><option value="3. Advent">3. Advent</option><option value="4. Advent">4. Advent</option></select></div><div><label>Runde</label><select id="resultRound" onchange="updateNextBingoNumber();renderRoomStats()"></select></div><div><label for="playerSearch">Teilnehmer</label><div class="player-autocomplete"><input id="playerSearch" type="search" placeholder="Namen teilweise eingeben, z. B. Sophi …" autocomplete="off" oninput="fillPlayerOptions()" onfocus="fillPlayerOptions()" aria-autocomplete="list" aria-controls="playerSuggestions"><div id="playerSuggestions" class="player-suggestions hidden" role="listbox"></div></div><select id="resultPlayer" class="hidden" aria-hidden="true" tabindex="-1"></select></div><div><label>Nächste Bingo-Nummer</label><div class="input-like" id="nextBingoNumber">Bingo Nr. 1</div><small class="muted">Die Nummer wird automatisch fortlaufend vergeben.</small></div></div><div class="actions"><button class="primary" onclick="saveResult()">Ergebnis speichern</button><button onclick="completeRound()">Runde abschließen &amp; nächste Runde</button></div><p class="muted" id="roundAdvanceHint">Nach Abschluss springt die Auswahl automatisch zur nächsten Runde. Bereits gespeicherte Ergebnisse bleiben erhalten.</p><div class="card" id="roomCard"><h3>Gesamt im Voice-Raum</h3><p class="muted">Optional: Raumgröße für diese Runde erfassen. Der Wert fließt in die Statistiken ein.</p><div class="grid"><div><label>Alle Personen im Raum</label><input id="roomCount" type="number" min="0" step="1" placeholder="Alle Personen im Raum (optional)"></div><div class="row" style="align-items:end"><button class="primary" onclick="setRoomCount()">Personenzahl speichern</button></div></div><p class="muted">Trage für die ausgewählte Runde einfach ein, wie viele Personen aktuell im Raum sind.</p><div id="roomStatsView"></div></div><div id="resultList"></div></div>
+<div class="card"><h2>Bingos erfassen</h2><div class="grid"><div><label for="sessionName">Spieltag / Sitzung</label><select id="sessionName" onchange="updateNextBingoNumber();renderBulkResultEntry();renderRoomStats()"><option value="1. Advent">1. Advent</option><option value="2. Advent">2. Advent</option><option value="3. Advent">3. Advent</option><option value="4. Advent">4. Advent</option></select></div><div><label>Runde</label><select id="resultRound" onchange="updateNextBingoNumber();renderBulkResultEntry();renderRoomStats()"></select></div><div><label for="bulkPlayerSearch">Teilnehmer suchen</label><input id="bulkPlayerSearch" type="search" placeholder="Name eingeben oder Liste durchsuchen" oninput="renderBulkResultEntry()"></div><div><label for="maxBingosPerPlayer">Max. Bingos pro Person</label><select id="maxBingosPerPlayer" onchange="setMaxBingosPerPlayer(this.value)"><option value="2">2 pro Runde</option><option value="3">3 pro Runde</option><option value="4">4 pro Runde</option></select></div><div><label>Nächste Bingo-Nummer</label><div class="input-like" id="nextBingoNumber">Bingo Nr. 1</div><small class="muted">Nummern werden automatisch vergeben.</small></div><select id="resultPlayer" class="hidden" aria-hidden="true" tabindex="-1"></select><input id="playerSearch" class="hidden" aria-hidden="true" tabindex="-1"></div><div class="grid">
+ <div><label for="nextRoundMode">Modus der nächsten Runde</label><select id="nextRoundMode" onchange="this.dataset.userChanged='true'"><option value="Normal">Normales Bingo</option><option value="Power-up">Bingo Power Up</option><option value="Blackout">Blackout</option></select></div>
+ <div class="row" style="align-items:end"><button type="button" onclick="addRoundFromResults()">+ Runde hinzufügen</button></div>
+</div>
+<div id="bulkResultEntry" class="bulk-result-list" aria-live="polite"></div><div class="actions"><button class="primary" onclick="saveBulkResults()">Alle Ergebnisse speichern</button><button onclick="completeRound()">Runde abschließen &amp; nächste Runde</button></div><p class="muted" id="resultSaveStatus" role="status" aria-live="polite"></p><p class="muted" id="roundAdvanceHint">Nach Abschluss springt die Auswahl automatisch zur nächsten Runde. Bereits gespeicherte Ergebnisse bleiben erhalten.</p><div class="card" id="roomCard"><h3>Gesamt im Voice-Raum</h3><p class="muted">Optional: Raumgröße für diese Runde erfassen. Der Wert fließt in die Statistiken ein.</p><div class="grid"><div><label>Alle Personen im Raum</label><input id="roomCount" type="number" min="0" step="1" placeholder="Alle Personen im Raum (optional)"></div><div class="row" style="align-items:end"><button class="primary" onclick="setRoomCount()">Personenzahl speichern</button></div></div><p class="muted">Trage für die ausgewählte Runde einfach ein, wie viele Personen aktuell im Raum sind.</p><div id="roomStatsView"></div></div><div id="resultList"></div></div>
 </section>
 <section id="internal" class="pane hidden">
 <div class="admin-subnav no-print"><button class="primary" data-adminview="day" onclick="setAdminView('day')">Tageswertung</button><button data-adminview="stats" onclick="setAdminView('stats')">📊 Statistiken</button></div><div id="adminRoomView"><div class="notice">VERTRAULICH – interne Tageswertung. Dies ist in Version 0.1 nur eine ausgeblendete Oberfläche, kein sicherer Zugriffsschutz. Nicht auf einem gemeinsam genutzten Gerät mit Teilnehmern öffnen.</div>
@@ -211,19 +233,57 @@
 
 </div><div id="adminStatsView" class="hidden"><div class="card"><h2>📊 Statistiken &amp; Auswertung</h2><p class="muted">Teilnehmerzahl, Raumbelegung und erzielte Bingos werden getrennt ausgewertet.</p><div class="grid no-print"><div><label>Auswertung</label><select id="statsSession" onchange="renderStats()"><option value="__all">Gesamter Adventszeitraum</option></select></div><div class="row" style="align-items:end"><button class="primary" onclick="exportStatsPDF()">PDF dieser Auswahl</button><button onclick="exportStatsPNG()">PNG dieser Auswahl</button></div></div><div id="statsReport"></div></div></div></section>
 <section id="settings" class="pane hidden">
-<div class="card"><h2>Turnier-Einstellungen</h2><p class="muted">Lege ein Wertungssystem für das gesamte Turnier fest. Spieltage und Runden bleiben getrennt. Bei festen Punkten gelten die drei zentralen Werte für alle Runden des jeweiligen Spielmodus. Alternativ legst du eine zentrale Punktetabelle und die Anzahl der bepunkteten Plätze fest.</p><div class="row"><div class="field"><label for="roundCount">Anzahl der Runden</label><input id="roundCount" type="number" min="1" max="250" step="1" value="25"></div><button class="primary" onclick="applyRoundCount()">Rundenanzahl übernehmen</button></div><div class="card"><h3>Punktevergabe</h3><label>Wertungssystem</label><select id="scoringMode" onchange="setScoringMode(this.value)"><option value="mode">Feste Punkte je Spielmodus</option><option value="place">Punkte nach Platzierung</option></select><p id="fixedScoringHint" class="muted">Diese drei Werte gelten für alle Spieltage und alle Runden des jeweiligen Spielmodus.</p><div id="modePoints"><div class="grid"><div><label for="normalPoints">Normal · Punkte pro Bingo</label><input id="normalPoints" type="number" min="0" step="1" value="2" onchange="saveModePoints()"></div><div><label for="powerPoints">Power-up · Punkte pro Bingo</label><input id="powerPoints" type="number" min="0" step="1" value="1" onchange="saveModePoints()"></div><div><label for="blackoutPoints">Blackout · Punkte pro Bingo</label><input id="blackoutPoints" type="number" min="0" step="1" value="3" onchange="saveModePoints()"></div></div></div><div id="placePoints" class="hidden"><label>Punkte je Platzierung (Komma-getrennt)</label><input id="placementPoints" inputmode="numeric" value="10,8,7,6,5,4,3,2,1,1" onchange="savePlacementPoints()"><p id="placementCount" class="muted">10 Plätze erhalten Punkte.</p><p class="muted">Jeder Eintrag steht für einen Platz: Der erste Wert gilt für Platz 1, der zweite für Platz 2 usw. Die laufende Bingo-Nummer innerhalb der jeweiligen Runde bestimmt den Platz. Die Anzahl der eingetragenen Werte bestimmt, wie viele Plätze bepunktet werden.</p></div></div><div id="roundList"></div></div>
+<div class="card">
+ <h2>Turnier einrichten</h2>
+ <p class="muted">Der Assistent führt dich in drei kurzen Schritten durch die Grundeinstellungen. Neue Runden kannst du jederzeit während des Spieltags hinzufügen.</p>
+ <div class="setup-steps" role="tablist" aria-label="Einrichtungsschritte">
+  <button type="button" class="setup-step-button active" data-setup-step="1" onclick="showSetupStep(1)">1 · Vorlage</button>
+  <button type="button" class="setup-step-button" data-setup-step="2" onclick="showSetupStep(2)">2 · Punkte</button>
+  <button type="button" class="setup-step-button" data-setup-step="3" onclick="showSetupStep(3)">3 · Übersicht</button>
+ </div>
+ <div id="setupStep1" class="setup-step">
+  <h3>Wie möchtest du spielen?</h3>
+  <label for="setupPreset">Vorlage</label>
+  <select id="setupPreset" onchange="applySetupPreset(this.value)">
+   <option value="advent">Adventsbingo · empfohlene Startwerte</option>
+   <option value="custom">Eigene Einstellungen</option>
+  </select>
+  <label for="setupDefaultMode">Standardmodus für neue Runden</label>
+  <select id="setupDefaultMode" onchange="this.dataset.userChanged='true';renderRoundSchedulePreview()"><option value="Normal">Normales Bingo</option><option value="Power-up">Bingo Power Up</option><option value="Blackout">Blackout</option></select>
+  <h3>Besondere Runden automatisch einplanen</h3>
+  <p class="muted">Lege Wiederholungen fest. Beispiel: Jede 6. Runde Blackout. Alle übrigen Runden bleiben beim Standardmodus. Du kannst mehrere Regeln kombinieren.</p>
+  <div id="roundRulesList"></div>
+  <div class="actions"><button type="button" onclick="addRoundRule()">＋ Wiederholungsregel hinzufügen</button></div>
+  <div id="roundSchedulePreview" class="round-preview" aria-live="polite"></div>
+  <p class="muted">Die Regeln bestimmen nur die Modi noch nicht gespielter Runden. Bereits erfasste Runden und Ergebnisse bleiben unverändert. Eine feste Rundenzahl gibt es nicht.</p>
+  <div class="actions"><button class="primary" type="button" onclick="showSetupStep(2)">Weiter zu den Punkten</button></div>
+ </div>
+ <div id="setupStep2" class="setup-step hidden">
+  <h3>Punkte je Bingo-Modus</h3>
+  <p class="muted">Ein Bingo erhält Punkte entsprechend dem Modus der Runde. Es gibt keine Zusatzpunkte für Supersterne, Power-ups oder andere Aktionen.</p>
+  <div class="grid">
+   <div><label for="normalPoints">Normales Bingo · Punkte je Bingo</label><input id="normalPoints" type="number" min="0" step="1" value="2" onchange="saveModePoints()"></div>
+   <div><label for="powerPoints">Bingo Power Up · Punkte je Bingo</label><input id="powerPoints" type="number" min="0" step="1" value="1" onchange="saveModePoints()"></div>
+   <div><label for="blackoutPoints">Blackout · Punkte je Bingo</label><input id="blackoutPoints" type="number" min="0" step="1" value="3" onchange="saveModePoints()"></div>
+  </div>
+  <p class="muted">Die Werte gelten automatisch für alle Runden des jeweiligen Modus. Du musst keine Runde einzeln öffnen.</p>
+  <div class="actions"><button type="button" onclick="showSetupStep(1)">Zurück</button><button class="primary" type="button" onclick="showSetupStep(3)">Weiter zur Übersicht</button></div>
+ </div>
+ <div id="setupStep3" class="setup-step hidden">
+  <h3>Deine Grundeinstellungen</h3>
+  <div id="tournamentSetupSummary" class="notice" role="status">Adventsbingo · Normales Bingo als Standard · Punkte je Modus</div>
+  <div id="tournamentScheduleSummary" class="muted" style="margin-top:10px"></div>
+  <p class="muted">Du kannst jederzeit zurückgehen und die Werte ändern. Bestehende Runden, Ergebnisse und Spieltagsdaten werden durch das Übernehmen nicht verändert.</p>
+  <div class="actions"><button type="button" onclick="showSetupStep(2)">Zurück</button><button class="primary" type="button" onclick="applyTournamentSetup()">Einstellungen übernehmen</button></div>
+ </div>
+</div>
+<details class="card">
+ <summary><strong>Optionale Feineinstellungen</strong> <span class="muted">Nur öffnen, wenn einzelne Runden abweichen sollen</span></summary>
+ <p class="muted">Hier kannst du bei Bedarf einzelne Runden auf einen anderen Spielmodus setzen oder eine interne Notiz hinterlegen. Alle anderen Runden behalten die Grundeinstellung.</p>
+ <div id="roundList"></div>
+</details>
 <div class="card hidden" id="registrationAdminCard"><h2>👥 Kontoanfragen</h2><p class="muted">Nur der Eigentümer kann neue Registrierungen freigeben oder ablehnen.</p><div class="actions"><button class="primary" id="refreshRegistrationsButton" type="button">Anfragen aktualisieren</button></div><p id="registrationAdminStatus" class="muted" role="status">Noch nicht geladen.</p><div id="registrationRequests"></div></div>
-<div class="card" id="cloudSyncCard">
-<h2>☁️ Gemeinsamer Cloud-Spielstand</h2>
-<p class="muted">Einmal verbinden – der Spielstand wird automatisch geprüft und anschließend gemeinsam genutzt. Änderungen werden danach automatisch gespeichert.</p>
-<div class="actions">
-<button class="primary" id="loadCloudEventButton" type="button">Gemeinsamen Spielstand verbinden</button>
-<button id="cloudCompareButton" type="button" disabled hidden>Inhalt vergleichen</button>
-<button id="cloudWriteTestButton" type="button" disabled hidden>Cloud-Schreibtest</button>
-<button id="enableCloudEditButton" type="button" disabled hidden>Cloud-Bearbeitung aktivieren</button>
-</div>
-<p id="cloudLoadStatus" class="muted" role="status">Noch nicht mit dem gemeinsamen Spielstand verbunden.</p>
-</div>
+<div class="card" id="cloudSyncCard"><h2>☁️ Gemeinsamer Cloud-Spielstand</h2><p class="muted">Einmal verbinden – der Spielstand wird automatisch geprüft und anschließend gemeinsam genutzt. Änderungen werden danach automatisch gespeichert.</p><div class="actions"><button class="primary" id="loadCloudEventButton" type="button">Gemeinsamen Spielstand verbinden</button><button id="cloudCompareButton" type="button" disabled hidden>Inhalt vergleichen</button><button id="cloudWriteTestButton" type="button" disabled hidden>Cloud-Schreibtest</button><button id="enableCloudEditButton" type="button" disabled hidden>Cloud-Bearbeitung aktivieren</button></div><p id="cloudLoadStatus" class="muted" role="status">Noch nicht mit dem gemeinsamen Spielstand verbunden.</p></div>
 <div class="card"><h2>Datensicherung</h2><p class="muted">Exportiere regelmäßig eine Sicherung. Import überschreibt den aktuellen lokalen Datenbestand.</p><div class="actions"><button class="primary" onclick="exportData()">Daten exportieren (JSON)</button><label class="tab" style="display:inline-block">Sicherung importieren<input id="importFile" type="file" accept="application/json" style="display:none" onchange="importData(event)"></label><button class="danger" onclick="resetData()">Alle lokalen Daten löschen</button></div></div>
 </section>
 </main><footer class="hidden" id="appFooter">WeFamily Spielmanager · Geschlossener Familienbereich</footer>
@@ -238,9 +298,9 @@ const $=id=>document.getElementById(id);
 window.addEventListener("error",event=>{const box=$("authMessage");if(box&&!$("authGate").classList.contains("hidden"))box.textContent="Technischer Fehler: "+(event.message||"Unbekannter JavaScript-Fehler");});
 window.addEventListener("unhandledrejection",event=>{const box=$("authMessage");if(box&&!$("authGate").classList.contains("hidden"))box.textContent="Technischer Fehler: "+(event.reason?.message||String(event.reason||"Unbekannter Fehler"));});
 if(!window.supabase){$("authMessage").textContent="Die Anmeldekomponente konnte nicht geladen werden. Bitte Internetverbindung prüfen und die Testseite neu laden.";$("loginButton").disabled=true;throw new Error("Supabase client library unavailable from primary and fallback CDN");}
-const defaultRounds=Array.from({length:25},(_,i)=>({n:i+1,mode:"Normal",note:""}));
+const defaultRounds=[{n:1,mode:"Normal",note:""}];
 const MAX_PLAYERS_PER_ROUND=100;
-const emptyDB=()=>({players:[],rounds:defaultRounds.map(r=>({...r})),results:[],presence:{},attendance:{},roomStats:{},scoring:{mode:"mode",normal:2,power:1,blackout:3,placements:[10,8,7,6,5,4,3,2,1,1]}});
+const emptyDB=()=>({players:[],rounds:defaultRounds.map(r=>({...r})),results:[],presence:{},attendance:{},roomStats:{},scoring:{mode:"mode",defaultMode:"Normal",normal:2,power:1,blackout:3,roundRules:[{every:6,mode:"Blackout"}],maxBingosPerPlayerPerRound:2}});
 function loadDB(){
   try{
     const raw=localStorage.getItem("wf-adventbingo-v01");
@@ -251,7 +311,7 @@ function loadDB(){
       players:Array.isArray(saved.players)?saved.players.filter(p=>p&&typeof p.name==="string"&&p.id):[],
       rounds:Array.isArray(saved.rounds)&&saved.rounds.length?saved.rounds.map(r=>{const {pointsPerBingo,...clean}=r;return clean}):defaultRounds.map(r=>({...r})),
       results:Array.isArray(saved.results)?saved.results.filter(x=>x&&x.id):[],
-      presence:saved.presence&&typeof saved.presence==="object"?saved.presence:{},attendance:saved.attendance&&typeof saved.attendance==="object"?saved.attendance:{},roomStats:saved.roomStats&&typeof saved.roomStats==="object"?saved.roomStats:{},scoring:saved.scoring&&typeof saved.scoring==="object"?saved.scoring:{mode:"mode",normal:2,power:1,blackout:3,placements:[10,8,7,6,5,4,3,2,1,1]}
+      presence:saved.presence&&typeof saved.presence==="object"?saved.presence:{},attendance:saved.attendance&&typeof saved.attendance==="object"?saved.attendance:{},roomStats:saved.roomStats&&typeof saved.roomStats==="object"?saved.roomStats:{},scoring:saved.scoring&&typeof saved.scoring==="object"?{maxBingosPerPlayerPerRound:2,roundRules:[{every:6,mode:"Blackout"}],...saved.scoring,mode:"mode"}:{mode:"mode",defaultMode:"Normal",normal:2,power:1,blackout:3,roundRules:[{every:6,mode:"Blackout"}],maxBingosPerPlayerPerRound:2}
     };
   }catch(error){
     console.error("Adventsbingo-Daten konnten nicht geladen werden:",error);
@@ -262,13 +322,16 @@ let db=loadDB();
 let centralMembers=[];let canManageMembers=false;let isOwnerSession=false;let canAccessInternalFolder=false;let internalFolder=null;let memberPage=0;const MEMBER_PAGE_SIZE=50;
 // CLOUD-SYNC-MAIN-V1
 let cloudReadOnly=false,cloudEditable=false,cloudComparePassed=false,cloudWriteTestPassed=false;
-let cloudSaveQueue=Promise.resolve(),cloudVersion=null,cloudBaseline=null,cloudSyncFunctionReady=false;
+let cloudSaveQueue=Promise.resolve(),cloudVersion=null,cloudBaseline=null,cloudSyncFunctionReady=false,cloudSaveInFlight=false,activeEventRealtimeChannel=null;
 const IMPORTED_EVENT_ID="9f575448-a1b6-4e07-990d-d73f3696b844";
+let ACTIVE_EVENT_ID=IMPORTED_EVENT_ID,ACTIVE_EVENT_TITLE="Adventsbingo",managerEventsById={};
 function setSignedInDataStatus(mode){
  const label=$("signedInLabel");if(!label)return;
  const base=label.textContent.replace(/ · (Daten aktuell lokal auf diesem Gerät|Gemeinsamer Cloud-Spielstand aktiv|Cloud-Spielstand noch nicht verbunden|Cloud-Verbindung unterbrochen)$/,"");
  const suffix=mode==="cloud"?"Gemeinsamer Cloud-Spielstand aktiv":mode==="error"?"Cloud-Verbindung unterbrochen":"Cloud-Spielstand noch nicht verbunden";
  label.textContent=base+" · "+suffix;
+ const notice=$("cloudRuntimeNotice");
+ if(notice)notice.textContent=mode==="cloud"?"Gemeinsamer Cloud-Spielstand aktiv. Änderungen werden automatisch gespeichert und auf andere angemeldete Geräte übertragen.":mode==="error"?"Cloud-Verbindung unterbrochen. Gemeinsame Bearbeitung ist gesperrt; lokale Änderungen werden als Sicherung erhalten.":"Gemeinsamer Cloud-Spielstand wird geladen. Bearbeitung wird erst nach erfolgreicher Verbindung freigegeben.";
 }
 function sameCloudJSON(a,b){return JSON.stringify(a??null)===JSON.stringify(b??null)}
 function cloudMapBy(items,key){return new Map((items||[]).map(x=>[String(key(x)),x]))}
@@ -289,14 +352,24 @@ function buildCloudOperations(before,after){
   ops.push(["meta","upsert",{presence:after.presence||{},attendance:after.attendance||{},scoring:after.scoring||{}}]);
  return ops;
 }
+async function fetchCloudRows(makeQuery,label){
+ const pageSize=1000,all=[];
+ for(let offset=0;;offset+=pageSize){
+  const response=await makeQuery().range(offset,offset+pageSize-1);
+  if(response.error)throw new Error(label+": "+response.error.message);
+  const rows=response.data||[];all.push(...rows);
+  if(rows.length<pageSize)break;
+ }
+ return all;
+}
 async function fetchCloudSnapshot(){
- const eventQ=await supabaseClient.from("events").select("id,title,legacy_data,updated_at").eq("id",IMPORTED_EVENT_ID).single();
- if(eventQ.error)throw eventQ.error;
+ const eventQ=await supabaseClient.from("events").select("id,title,settings,legacy_data,updated_at").eq("id",ACTIVE_EVENT_ID).single();
+ if(eventQ.error)throw new Error("Event-Datensatz: "+eventQ.error.message);
  const [pRes,rRes,bRes,roomRes]=await Promise.all([
-  fetchAllStatsRows(()=>supabaseClient.from("event_participants").select("id,display_name,family,source_participant_id,member_id").eq("event_id",IMPORTED_EVENT_ID).order("id")),
-  fetchAllStatsRows(()=>supabaseClient.from("rounds").select("id,round_number,mode,points_per_bingo,note").eq("event_id",IMPORTED_EVENT_ID).order("round_number")),
-  fetchAllStatsRows(()=>supabaseClient.from("bingo_results").select("id,source_result_id,round_id,participant_id,session_key,count,bingo_no,place,points,room_count").eq("event_id",IMPORTED_EVENT_ID).order("id")),
-  fetchAllStatsRows(()=>supabaseClient.from("room_statistics").select("session_key,round_id,start_count,current_count,peak_count,low_count,changes").eq("event_id",IMPORTED_EVENT_ID).order("session_key"))
+  fetchCloudRows(()=>supabaseClient.from("event_participants").select("id,display_name,family,source_participant_id,member_id").eq("event_id",ACTIVE_EVENT_ID).order("id"),"Teilnehmer"),
+  fetchCloudRows(()=>supabaseClient.from("rounds").select("id,round_number,mode,points_per_bingo,note").eq("event_id",ACTIVE_EVENT_ID).order("round_number"),"Runden"),
+  fetchCloudRows(()=>supabaseClient.from("bingo_results").select("id,source_result_id,round_id,participant_id,session_key,count,bingo_no,place,points,room_count").eq("event_id",ACTIVE_EVENT_ID).order("id"),"Bingo-Ergebnisse"),
+  fetchCloudRows(()=>supabaseClient.from("room_statistics").select("session_key,round_id,start_count,current_count,peak_count,low_count,changes").eq("event_id",ACTIVE_EVENT_ID).order("session_key"),"Raumstatistiken")
  ]);
  const participantByDbId=new Map(pRes.map(p=>[p.id,p])),roundByDbId=new Map(rRes.map(r=>[r.id,r]));
  const original=eventQ.data.legacy_data?.original||{};
@@ -307,7 +380,7 @@ async function fetchCloudSnapshot(){
   presence:original.presence&&typeof original.presence==="object"?original.presence:{},
   attendance:original.attendance&&typeof original.attendance==="object"?original.attendance:{},
   roomStats:Object.fromEntries(roomRes.map(x=>{const r=roundByDbId.get(x.round_id),key=x.session_key+"|"+(r?.round_number||"");return [key,{round:r?.round_number||0,start:x.start_count??0,current:x.current_count??0,peak:x.peak_count??0,low:x.low_count??0,changes:Array.isArray(x.changes)?x.changes:[]}]})),
-  scoring:original.scoring&&typeof original.scoring==="object"?original.scoring:{mode:"mode",normal:2,power:1,blackout:3,placements:[10,8,7,6,5,4,3,2,1,1]}
+  scoring:(eventQ.data.settings?.scoring&&typeof eventQ.data.settings.scoring==="object")?eventQ.data.settings.scoring:(original.scoring&&typeof original.scoring==="object"?original.scoring:{mode:"mode",normal:2,power:1,blackout:3,placements:[10,8,7,6,5,4,3,2,1,1]})
  };
  return {snapshot,event:eventQ.data};
 }
@@ -320,19 +393,134 @@ function cloudComparable(d){
   presence:d.presence||{},attendance:d.attendance||{},scoring:d.scoring||{}
  };
 }
+function mergeCloudRows(baseRows,localRows,remoteRows,keyOf,label){
+ const base=new Map((baseRows||[]).map(x=>[String(keyOf(x)),x]));
+ const local=new Map((localRows||[]).map(x=>[String(keyOf(x)),x]));
+ const remote=new Map((remoteRows||[]).map(x=>[String(keyOf(x)),x]));
+ const merged=new Map(remote);
+ for(const key of new Set([...base.keys(),...local.keys()])){
+  const before=base.get(key),mine=local.get(key),theirs=remote.get(key);
+  if(sameCloudJSON(before,mine))continue;
+  if(!sameCloudJSON(before,theirs)&&!sameCloudJSON(mine,theirs))
+   throw new Error("Cloud-Konflikt bei "+label+" ("+key+"). Bitte neu laden; die lokale Sicherung bleibt erhalten.");
+  if(mine===undefined)merged.delete(key);else merged.set(key,mine);
+ }
+ return [...merged.values()];
+}
+function mergeCloudObject(baseValue,localValue,remoteValue,label){
+ const base=baseValue||{},local=localValue||{},remote=remoteValue||{},merged={...remote};
+ for(const key of new Set([...Object.keys(base),...Object.keys(local)])){
+  const before=base[key],mine=local[key],theirs=remote[key];
+  if(sameCloudJSON(before,mine))continue;
+  if(!sameCloudJSON(before,theirs)&&!sameCloudJSON(mine,theirs))
+   throw new Error("Cloud-Konflikt bei "+label+" ("+key+"). Bitte neu laden; die lokale Sicherung bleibt erhalten.");
+  if(mine===undefined)delete merged[key];else merged[key]=mine;
+ }
+ return merged;
+}
+function mergeCloudValue(baseValue,localValue,remoteValue,label){
+ const localChanged=!sameCloudJSON(baseValue,localValue),remoteChanged=!sameCloudJSON(baseValue,remoteValue);
+ if(localChanged&&remoteChanged&&!sameCloudJSON(localValue,remoteValue))
+  throw new Error("Cloud-Konflikt bei "+label+". Bitte neu laden; die lokale Sicherung bleibt erhalten.");
+ return localChanged?localValue:remoteValue;
+}
+function mergeCloudSnapshots(base,local,remote){
+ return {
+  ...remote,
+  players:mergeCloudRows(base.players,local.players,remote.players,x=>x.id,"Teilnehmer"),
+  rounds:mergeCloudRows(base.rounds,local.rounds,remote.rounds,x=>Number(x.n),"Runden"),
+  results:mergeCloudRows(base.results,local.results,remote.results,x=>x.id,"Bingo-Ergebnisse"),
+  roomStats:mergeCloudObject(base.roomStats,local.roomStats,remote.roomStats,"Raumstatistik"),
+  presence:mergeCloudValue(base.presence,local.presence,remote.presence,"Anwesenheit"),
+  attendance:mergeCloudValue(base.attendance,local.attendance,remote.attendance,"Teilnahme"),
+  scoring:mergeCloudValue(base.scoring,local.scoring,remote.scoring,"Punkteinstellungen")
+ };
+}
+function subscribeToActiveEvent(){
+ if(activeEventRealtimeChannel)supabaseClient.removeChannel(activeEventRealtimeChannel);
+ activeEventRealtimeChannel=supabaseClient.channel("wefamily-manager-"+ACTIVE_EVENT_ID)
+  .on("postgres_changes",{event:"UPDATE",schema:"public",table:"events",filter:"id=eq."+ACTIVE_EVENT_ID},async payload=>{
+   if(cloudSaveInFlight||!payload.new||payload.new.updated_at===cloudVersion)return;
+   if(!cloudBaseline||!cloudEditable)return;
+   const localIsClean=sameCloudJSON(cloudComparable(db),cloudComparable(cloudBaseline));
+   if(!localIsClean){
+    const backupKey="wf-cloud-conflict-backup-"+ACTIVE_EVENT_ID;
+    localStorage.setItem(backupKey,JSON.stringify(db));
+    cloudEditable=false;cloudReadOnly=true;setSignedInDataStatus("error");
+    const status=$("cloudLoadStatus");if(status)status.textContent="Dieses Event wurde auf einem anderen Gerät geändert. Deine lokalen Änderungen wurden als Sicherung gespeichert ("+backupKey+"). Bitte Cloud neu laden, bevor du weiterarbeitest.";
+    return;
+   }
+   try{
+    const latest=await fetchCloudSnapshot();
+    if(latest.event.updated_at===cloudVersion)return;
+    db=latest.snapshot;cloudVersion=latest.event.updated_at;cloudBaseline=JSON.parse(JSON.stringify(db));
+    localStorage.setItem("wf-adventbingo-v01",JSON.stringify(db));renderAll();
+    const status=$("cloudLoadStatus");if(status)status.textContent="Änderungen von einem anderen Gerät automatisch übernommen · "+new Date().toLocaleTimeString("de-DE");
+   }catch(error){const status=$("cloudLoadStatus");if(status)status.textContent="Aktualisierung von einem anderen Gerät fehlgeschlagen: "+error.message;}
+  })
+  .on("postgres_changes",{event:"*",schema:"public",table:"members"},()=>loadCentralMembers().catch(error=>{const status=$("memberStatus");if(status)status.textContent="Mitgliederaktualisierung fehlgeschlagen: "+error.message;}))
+  .subscribe();
+}
 async function loadCloudEvent(){
- const btn=$("loadCloudEventButton"),status=$("cloudLoadStatus");btn.disabled=true;status.textContent="Gemeinsamer Spielstand wird geladen …";
+ const btn=$("loadCloudEventButton"),status=$("cloudLoadStatus");
+ if(btn)btn.disabled=true;
+ if(status)status.textContent="Gemeinsamer Spielstand wird geladen …";
  try{
-  const {snapshot,event}=await fetchCloudSnapshot();
-  if(snapshot.players.some(p=>!p.memberId))throw new Error("Mindestens ein Cloud-Teilnehmer hat keine zentrale Mitglieds-ID. Aus Sicherheitsgründen wurde nichts geladen.");
-  db=snapshot;localStorage.setItem("wf-adventbingo-v01",JSON.stringify(db));
-  cloudVersion=event.updated_at;cloudBaseline=JSON.parse(JSON.stringify(db));
-  cloudReadOnly=true;cloudEditable=false;cloudComparePassed=false;cloudWriteTestPassed=false;cloudSyncFunctionReady=false;
-  $("cloudCompareButton").disabled=false;$("cloudWriteTestButton").disabled=true;$("enableCloudEditButton").disabled=true;
-  renderAll();status.textContent="Spielstand geladen. Sicherheitsprüfung läuft automatisch …";await compareCloudContent();
-  const notice=document.querySelector("#appMain .notice");if(notice)notice.textContent="Gemeinsamer Cloud-Spielstand geladen · Abgeglichen · gemeinsame Bearbeitung und automatische Speicherung sind aktiv.";
- }catch(e){status.textContent="Cloud-Laden fehlgeschlagen: "+(e.message||String(e));}
- finally{btn.disabled=false}
+  let loaded=null;
+  for(let attempt=0;attempt<3;attempt++){
+   const current=await fetchCloudSnapshot();
+   const verify=await supabaseClient.from("events").select("id,updated_at").eq("id",ACTIVE_EVENT_ID).single();
+   if(verify.error)throw new Error("Versionsprüfung des Events: "+verify.error.message);
+   if(verify.data.updated_at!==current.event.updated_at)continue;
+   loaded=current;break;
+  }
+  if(!loaded)throw new Error("Der Spielstand wurde während des Ladens mehrfach geändert. Bitte erneut öffnen.");
+  const {snapshot,event}=loaded;
+  if(snapshot.players.some(p=>!p.memberId))throw new Error("Mindestens ein Cloud-Teilnehmer hat keine zentrale Mitglieds-ID.");
+  if(!Array.isArray(snapshot.players)||!Array.isArray(snapshot.rounds)||!Array.isArray(snapshot.results)||!snapshot.roomStats||!snapshot.scoring)
+   throw new Error("Der geladene Cloud-Spielstand hat ein ungültiges Datenformat.");
+
+  // Ab hier ist der Cloud-Lesevorgang erfolgreich. Anzeige-/Browser-Speicher-
+  // Probleme dürfen die sichere Cloud-Verbindung nicht wieder zurücksetzen.
+  db=snapshot;
+  cloudVersion=event.updated_at;
+  cloudBaseline=JSON.parse(JSON.stringify(snapshot));
+  cloudReadOnly=false;cloudEditable=true;cloudComparePassed=true;
+  cloudWriteTestPassed=true;cloudSyncFunctionReady=true;
+  $("cloudCompareButton").disabled=false;
+  $("cloudWriteTestButton").disabled=true;
+  $("enableCloudEditButton").disabled=true;
+  setSignedInDataStatus("cloud");
+
+  let renderWarning="";
+  try{
+   $("setupDefaultMode").dataset.userChanged="";
+   $("nextRoundMode").dataset.userChanged="";
+   renderAll();
+  }catch(renderError){
+   console.error("Cloud data loaded, but rendering failed:",renderError);
+   renderWarning=" Daten sind verbunden; die Anzeige meldet aber einen Fehler: "+renderError.message;
+  }
+  try{
+   localStorage.setItem("wf-adventbingo-v01",JSON.stringify(snapshot));
+  }catch(storageError){
+   console.warn("Cloud data could not be cached locally:",storageError);
+  }
+  try{subscribeToActiveEvent();}
+  catch(realtimeError){
+   console.error("Realtime subscription failed:",realtimeError);
+   renderWarning+=" Live-Aktualisierung ist vorübergehend nicht verfügbar.";
+  }
+  if(status)status.textContent="Verbunden · Spielstand vollständig geladen · automatische Cloud-Speicherung aktiv."+renderWarning;
+  const notice=document.querySelector("#appMain .notice");
+  if(notice)notice.textContent="Gemeinsamer Cloud-Spielstand geladen · Versionsstand geprüft · gemeinsame Bearbeitung und automatische Speicherung sind aktiv.";
+ }catch(e){
+  cloudEditable=false;cloudReadOnly=true;cloudComparePassed=false;
+  cloudSyncFunctionReady=false;cloudWriteTestPassed=false;
+  setSignedInDataStatus("error");
+  if(status)status.textContent="Cloud-Laden fehlgeschlagen: "+(e.message||String(e));
+  console.error("Cloud event load failed:",e);
+ }finally{if(btn)btn.disabled=false}
 }
 async function compareCloudContent(){
  const btn=$("cloudCompareButton"),status=$("cloudLoadStatus");btn.disabled=true;status.textContent="Cloud-Inhalte werden erneut vollständig gelesen und verglichen …";
@@ -370,9 +558,9 @@ async function runCloudWriteTest(){
    {entity:"round",operation:"delete",payload:{n:testRound}}
   ];
   const oldVersion=cloudVersion;
-  const write=await supabaseClient.rpc("apply_bingo_changes",{p_event_id:IMPORTED_EVENT_ID,p_expected_updated_at:oldVersion,p_changes:changes});
+  const write=await supabaseClient.rpc("apply_bingo_changes",{p_event_id:ACTIVE_EVENT_ID,p_expected_updated_at:oldVersion,p_changes:changes});
   if(write.error)throw write.error;
-  const stale=await supabaseClient.rpc("apply_bingo_changes",{p_event_id:IMPORTED_EVENT_ID,p_expected_updated_at:oldVersion,p_changes:[{entity:"__stale_probe__",operation:"upsert",payload:{}}]});
+  const stale=await supabaseClient.rpc("apply_bingo_changes",{p_event_id:ACTIVE_EVENT_ID,p_expected_updated_at:oldVersion,p_changes:[{entity:"__stale_probe__",operation:"upsert",payload:{}}]});
   if(!stale.error&&!String(stale.error.message||"").includes("VERSION_CONFLICT"))throw new Error("Versionsschutz hat einen veralteten Schreibversuch nicht zurückgewiesen.");
   if(stale.error&&!String(stale.error.message||"").includes("VERSION_CONFLICT"))throw stale.error;
   cloudVersion=write.data;
@@ -390,30 +578,60 @@ function enableCloudEditing(automatic=false){
  if(!automatic&&!confirm("Cloud-Bearbeitung aktivieren? Änderungen werden danach zentral gespeichert und sind für alle berechtigten Konten sichtbar."))return;
  cloudReadOnly=false;cloudEditable=true;
  setSignedInDataStatus("cloud");
- const notice=document.querySelector("#appMain .notice");if(notice)notice.textContent="Cloud-Bearbeitung aktiv · Änderungen werden zentral in Supabase gespeichert. Bei Änderungen auf einem anderen Gerät wird ein Versionskonflikt gemeldet.";
+ const notice=document.querySelector("#appMain .notice");if(notice)notice.textContent="Cloud-Bearbeitung aktiv · Änderungen werden zentral gespeichert und auf anderen angemeldeten Geräten automatisch übernommen.";
  $("cloudLoadStatus").textContent="Cloud-Bearbeitung aktiviert. Gemeinsamer Spielstand ist synchronisiert.";
 }
 async function saveCloudSnapshot(snapshot){
  if(!cloudEditable||!cloudBaseline||!cloudVersion)throw new Error("Cloud-Bearbeitung ist nicht freigegeben.");
- const operations=buildCloudOperations(cloudBaseline,snapshot);
- if(!operations.length)return;
- const changes=operations.map(([entity,operation,payload])=>({entity,operation,payload}));
- const {data,error}=await supabaseClient.rpc("apply_bingo_changes",{p_event_id:IMPORTED_EVENT_ID,p_expected_updated_at:cloudVersion,p_changes:changes});
- if(error)throw error;
- cloudVersion=data;cloudBaseline=JSON.parse(JSON.stringify(snapshot));
- const status=$("cloudLoadStatus");if(status)status.textContent=operations.length+" Änderung(en) zentral gespeichert · "+new Date().toLocaleTimeString("de-DE");
+ cloudSaveInFlight=true;
+ try{
+  let target=JSON.parse(JSON.stringify(snapshot)),operations=[];
+  const applyTarget=async()=>{
+   operations=buildCloudOperations(cloudBaseline,target);
+   if(!operations.length)return;
+   const changes=operations.map(([entity,operation,payload])=>({entity,operation,payload}));
+   const response=await supabaseClient.rpc("apply_bingo_changes",{p_event_id:ACTIVE_EVENT_ID,p_expected_updated_at:cloudVersion,p_changes:changes});
+   if(response.error)throw response.error;
+   cloudVersion=response.data;
+   cloudBaseline=JSON.parse(JSON.stringify(target));
+  };
+  try{await applyTarget();}
+  catch(firstError){
+   if(!/VERSION_CONFLICT/i.test(String(firstError.message||firstError)))throw firstError;
+   const latest=await fetchCloudSnapshot();
+   const verify=await supabaseClient.from("events").select("updated_at").eq("id",ACTIVE_EVENT_ID).single();
+   if(verify.error)throw verify.error;
+   if(verify.data.updated_at!==latest.event.updated_at)throw new Error("Der Cloud-Spielstand wird gerade weiter geändert. Bitte noch einmal speichern.");
+   const localNow=JSON.parse(JSON.stringify(db));
+   target=mergeCloudSnapshots(cloudBaseline,localNow,latest.snapshot);
+   cloudVersion=latest.event.updated_at;
+   cloudBaseline=JSON.parse(JSON.stringify(latest.snapshot));
+   db=JSON.parse(JSON.stringify(target));
+   localStorage.setItem("wf-adventbingo-v01",JSON.stringify(db));
+   renderAll();
+   await applyTarget();
+  }
+  const status=$("cloudLoadStatus");
+  if(status)status.textContent=operations.length+" Änderung(en) zentral gespeichert · "+new Date().toLocaleTimeString("de-DE");
+ }finally{cloudSaveInFlight=false;}
 }
 function persist(){
- if(cloudReadOnly&&!cloudEditable){if(cloudBaseline)db=JSON.parse(JSON.stringify(cloudBaseline));localStorage.setItem("wf-adventbingo-v01",JSON.stringify(db));renderAll();const status=$("cloudLoadStatus");if(status)status.textContent="Cloud-Spielstand ist noch nicht verbunden. Bitte zuerst „Gemeinsamen Spielstand verbinden“.";return}
+ if(cloudReadOnly&&!cloudEditable){if(cloudBaseline)db=JSON.parse(JSON.stringify(cloudBaseline));localStorage.setItem("wf-adventbingo-v01",JSON.stringify(db));renderAll();const status=$("cloudLoadStatus");if(status)status.textContent="Cloud-Spielstand ist noch nicht verbunden. Bitte zuerst „Gemeinsamen Spielstand verbinden“.";return Promise.resolve(false)}
  const snapshot=JSON.parse(JSON.stringify(db));
  localStorage.setItem("wf-adventbingo-v01",JSON.stringify(snapshot));renderAll();
- if(!cloudEditable)return;
- cloudSaveQueue=cloudSaveQueue.then(()=>saveCloudSnapshot(snapshot)).catch(async e=>{
+ if(!cloudEditable)return Promise.resolve(false);
+ const status=$("cloudLoadStatus");if(status)status.textContent="Änderungen werden zentral gespeichert …";
+ cloudSaveQueue=cloudSaveQueue.then(()=>saveCloudSnapshot(JSON.parse(JSON.stringify(db)))).catch(async e=>{
+  localStorage.setItem("wf-cloud-conflict-backup-"+ACTIVE_EVENT_ID,JSON.stringify(db));
   cloudEditable=false;cloudReadOnly=true;
   setSignedInDataStatus("error");
-  const status=$("cloudLoadStatus");if(status)status.textContent="Cloud-Speicherung gestoppt: "+(e.message||String(e))+". Bitte Cloud neu laden; lokale Änderungen bleiben als Sicherung im Browser erhalten.";
+  const message="Cloud-Speicherung fehlgeschlagen: "+(e.message||String(e))+". Lokale Änderungen bleiben als Sicherung im Browser erhalten.";
+  if(status)status.textContent=message;
+  const resultStatus=$("resultSaveStatus");if(resultStatus)resultStatus.textContent=message;
   try{const {snapshot:serverSnapshot,event}=await fetchCloudSnapshot();db=serverSnapshot;cloudVersion=event.updated_at;cloudBaseline=JSON.parse(JSON.stringify(serverSnapshot));localStorage.setItem("wf-adventbingo-v01",JSON.stringify(db));renderAll();}catch(reloadError){if(status)status.textContent+=" Serverstand konnte nicht automatisch neu geladen werden: "+reloadError.message;}
+  return false;
  });
+ return cloudSaveQueue;
 }
 $("loadCloudEventButton").addEventListener("click",loadCloudEvent);
 $("cloudCompareButton").addEventListener("click",compareCloudContent);
@@ -454,9 +672,12 @@ async function loadManagerStats(){
    fetchAllStatsRows(()=>supabaseClient.from("bingo_results").select("id,event_id,round_id,participant_id,session_key,count,bingo_no,place,points,created_at").order("id",{ascending:true})),
    fetchAllStatsRows(()=>supabaseClient.from("members").select("id,display_name,family,is_family_member,is_active").order("id",{ascending:true}))
   ]);
-  managerStatsEvents=events;
-  managerStatsCache={participants,rounds,results,members};
-  const select=$("managerStatsEvent"),old=select.value||"__all";
+  // Explizite Test-Events bleiben als Datenbank-Sicherungen erhalten,
+  // fließen aber nicht in produktive Gesamt- und Einzelstatistiken ein.
+  managerStatsEvents=events.filter(e=>!/^test\s*\d*$/i.test(String(e.title||"")));
+  const visibleEventIds=new Set(managerStatsEvents.map(e=>e.id));
+  managerStatsCache={participants:participants.filter(p=>visibleEventIds.has(p.event_id)),rounds:rounds.filter(r=>visibleEventIds.has(r.event_id)),results:results.filter(r=>visibleEventIds.has(r.event_id)),members};
+  const select=$("managerStatsEvent");if(!select)throw new Error("Statistik-Auswahlfeld fehlt in der Oberfläche.");const old=select.value||"__all";
   select.innerHTML='<option value="__all">Gesamtstatistik – alle Turniere</option>'+managerStatsEvents.map(e=>'<option value="'+esc(e.id)+'">'+esc(e.title||"Unbenanntes Turnier")+' · '+esc(e.event_type||"Turnier")+'</option>').join("");
   select.value=[...managerStatsEvents.map(e=>e.id),"__all"].includes(old)?old:"__all";
   status.textContent=managerStatsEvents.length+" Turnier(e), "+participants.length+" Teilnehmerzuordnungen, "+rounds.length+" Runden und "+results.length+" Ergebnisse vollständig geladen. Allgemeine Kennzahlen sind für alle Teilnehmer sichtbar; persönliche Profile nur für Familienmitglieder.";
@@ -544,8 +765,8 @@ function renderManagerStats(){
  $("managerStatsReport").innerHTML=html;
 }
 function filterFamilyProfiles(){
- const q=($("familyProfileSearch")?.value||"").trim().toLowerCase();let shown=0;
- document.querySelectorAll(".family-profile-entry").forEach(row=>{const match=(row.dataset.search||"").includes(q);row.style.display=match?"":"none";if(match)shown++;});
+ const q=normalizeSearchText($("familyProfileSearch")?.value||"");let shown=0;
+ document.querySelectorAll(".family-profile-entry").forEach(row=>{const match=normalizeSearchText(row.dataset.search||"").includes(q);row.style.display=match?"":"none";if(match)shown++;});
  $("familyProfileNoResults")?.classList.toggle("hidden",shown>0);
 }
 function closeFamilyMemberProfile(){
@@ -553,8 +774,8 @@ function closeFamilyMemberProfile(){
  $("familyDirectory")?.classList.remove("hidden");
 }
 function filterStatsParticipants(){
- const q=($("statsParticipantSearch")?.value||"").toLowerCase();
- document.querySelectorAll(".stats-participant-row").forEach(row=>{row.style.display=(row.dataset.search||"").includes(q)?"":"none";});
+ const q=normalizeSearchText($("statsParticipantSearch")?.value||"");
+ document.querySelectorAll(".stats-participant-row").forEach(row=>{row.style.display=normalizeSearchText(row.dataset.search||"").includes(q)?"":"none";});
 }
 async function openFamilyMemberProfile(memberId){
  const m=managerStatsCache.members.find(x=>x.id===memberId&&x.is_family_member);
@@ -604,11 +825,74 @@ function closeManagerInternalFolder(){
  $("managerHome").classList.remove("hidden");
  $("headerTitle").textContent="WeFamily Spielmanager";
 }
+function showNewBingoForm(){
+ const panel=$("newBingoForm");if(!panel)return;
+ panel.classList.remove("hidden");$("newBingoTitle").focus();
+}
+function hideNewBingoForm(){
+ $("newBingoForm")?.classList.add("hidden");
+ if($("newBingoStatus"))$("newBingoStatus").textContent="";
+}
+async function createNewBingoEvent(){
+ const title=$("newBingoTitle")?.value.trim(),status=$("newBingoStatus"),button=$("createNewBingoButton");
+ if(!title){if(status)status.textContent="Bitte gib dem neuen Bingo einen Namen.";return;}
+ if(title.length>120){if(status)status.textContent="Der Name darf höchstens 120 Zeichen lang sein.";return;}
+ if(button)button.disabled=true;if(status)status.textContent="Neues Bingo wird angelegt …";
+ let createdId=null;
+ try{
+  const {data:userData,error:userError}=await supabaseClient.auth.getUser();
+  if(userError)throw userError;
+  if(!userData?.user)throw new Error("Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.");
+  const scoring={mode:"mode",defaultMode:"Normal",normal:2,power:1,blackout:3,roundRules:[{every:6,mode:"Blackout"}]};
+  const settings={scoring:{...scoring},sessionLabels:["1. Advent","2. Advent","3. Advent","4. Advent"]};
+  const legacy_data={original:{presence:{},attendance:{},scoring}};
+  const inserted=await supabaseClient.from("events").insert({title,event_type:"bingo",status:"draft",created_by:userData.user.id,settings,legacy_data}).select("id,title,event_type,status,created_at").single();
+  if(inserted.error)throw inserted.error;
+  createdId=inserted.data.id;
+  const firstRound=await supabaseClient.from("rounds").insert({event_id:createdId,round_number:1,mode:"Normal",points_per_bingo:2,note:""});
+  if(firstRound.error)throw firstRound.error;
+  managerEventsById[createdId]=inserted.data;
+  if(status)status.textContent="Bingo wurde erstellt. Der neue Spieltag wird geöffnet …";
+  await loadManagerEvents();
+  await openManagedEvent(createdId);
+  if(cloudEditable){
+   showTab("settings");
+   showSetupStep(1);
+   const nameInput=$("newBingoTitle");if(nameInput)nameInput.value="";
+   hideNewBingoForm();
+  }
+ }catch(error){
+  if(createdId){
+   try{await supabaseClient.from("events").delete().eq("id",createdId);}catch(cleanupError){console.error("Leeres Event konnte nach einem Einrichtungsfehler nicht entfernt werden:",cleanupError);}
+  }
+  if(status)status.textContent="Neues Bingo konnte nicht angelegt werden: "+(error?.message||String(error));
+ }finally{if(button)button.disabled=false;}
+}
+async function loadManagerEvents(){
+ const target=$("managerEventList");if(!target)return;
+ target.innerHTML='<p class="muted">Events werden aus der Cloud geladen …</p>';
+ const {data,error}=await supabaseClient.from("events").select("id,title,event_type,status,created_at").order("created_at",{ascending:false}).order("id",{ascending:true});
+ if(error){target.innerHTML='<p class="notice">Events konnten nicht geladen werden: '+esc(error.message)+'</p>';return;}
+ const events=(data||[]).filter(e=>["advent-bingo","bingo"].includes(String(e.event_type||"").toLowerCase())&&!/^test\s*\d*$/i.test(String(e.title||"")));
+ managerEventsById=Object.fromEntries(events.map(e=>[e.id,e]));
+ if(!events.length){target.innerHTML='<p class="muted">Noch keine Bingo-Events vorhanden.</p>';return;}
+ target.innerHTML=events.map(e=>'<div class="item"><div class="manager-event-label">'+esc(String(e.status||"Entwurf").toUpperCase())+'</div><div class="manager-event-title">'+esc(e.title||"Unbenanntes Event")+'</div><p class="muted">'+(e.status==="active"?"Laufende Veranstaltung":e.status==="archived"?"Archiviertes Event":"Noch nicht gestartetes Event")+'</p><div class="actions"><button class="primary" type="button" onclick="openManagedEvent(\''+e.id+'\')">Event öffnen</button></div></div>').join("");
+}
+async function openManagedEvent(eventId){
+ if(!eventId)return;
+ const selected=managerEventsById[eventId];if(!selected)return;
+ if(activeEventRealtimeChannel){supabaseClient.removeChannel(activeEventRealtimeChannel);activeEventRealtimeChannel=null;}
+ ACTIVE_EVENT_ID=eventId;ACTIVE_EVENT_TITLE=selected.title||"Bingo";
+ const status=$("cloudLoadStatus");if(status)status.textContent=ACTIVE_EVENT_TITLE+": gemeinsamer Spielstand wird geladen …";
+ await loadCloudEvent();
+ if(!cloudEditable){alert("Dieses Event konnte nicht sicher aus der Cloud geladen werden. Es wurde nicht zur Bearbeitung geöffnet.");return;}
+ openBingoEvent();
+}
 function openBingoEvent(){
  $("managerHome").classList.add("hidden");
  $("appMain").classList.remove("hidden");
  $("managerHomeButton").classList.remove("hidden");
- $("headerTitle").textContent="WeFamily Spielmanager · Bingo";
+ $("headerTitle").textContent="WeFamily Spielmanager · "+ACTIVE_EVENT_TITLE;
  showTab("home");
  runBingoIntro();
 }
@@ -625,31 +909,56 @@ function returnToManagerHome(){
 document.querySelectorAll(".tab[data-tab]").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));document.addEventListener("click",e=>{const wrap=document.querySelector(".player-autocomplete");if(wrap&&!wrap.contains(e.target))$("playerSuggestions")?.classList.add("hidden")});$("resultRound").addEventListener("change",renderRoomStats);$("sessionName").addEventListener("change",renderRoomStats);
 function renderPlayerMemberOptions(){const select=$("playerMemberSelect");if(!select)return;const active=centralMembers.filter(m=>m.is_active);const counts=new Map();active.forEach(m=>{const key=(m.display_name+"|"+(m.family||"")).toLocaleLowerCase("de");counts.set(key,(counts.get(key)||0)+1)});select.innerHTML="<option value=\"\">Mitglied auswählen …</option>"+active.map(m=>{const key=(m.display_name+"|"+(m.family||"")).toLocaleLowerCase("de"),suffix=counts.get(key)>1?" · ID "+m.id.slice(0,6):"";return "<option value=\""+m.id+"\">"+esc(m.display_name)+(m.family?" ("+esc(m.family)+")":"")+suffix+"</option>"}).join("")}
 function addPlayer(){const memberId=$("playerMemberSelect")?.value,member=centralMembers.find(x=>x.id===memberId&&x.is_active);if(!member)return alert("Bitte eine Person eindeutig aus der Mitgliederverwaltung auswählen.");if(db.players.some(p=>p.memberId===member.id))return alert("Diese Person ist bereits als Teilnehmer angelegt.");db.players.push({id:crypto.randomUUID(),memberId:member.id,name:member.display_name,family:member.family||""});$("playerMemberSelect").value="";persist()}
+let tournamentMemberSelection=new Set();
 function toggleFamilyTournamentPicker(force){
  const box=$("familyTournamentPicker");if(!box)return;
  const show=typeof force==="boolean"?force:box.classList.contains("hidden");
  box.classList.toggle("hidden",!show);
- if(show){$("manualPlayerEntry").classList.add("hidden");renderFamilyTournamentPicker();}
+ if(show){$("manualPlayerEntry").classList.add("hidden");tournamentMemberSelection=new Set();renderFamilyTournamentPicker();}
 }
 function toggleManualPlayerEntry(){
  const box=$("manualPlayerEntry");box.classList.toggle("hidden");
  if(!box.classList.contains("hidden"))$("familyTournamentPicker").classList.add("hidden");
 }
+function updateTournamentMemberSelection(input){
+ if(!input)return;
+ if(input.checked)tournamentMemberSelection.add(input.value);else tournamentMemberSelection.delete(input.value);
+ updateTournamentMemberCount();
+}
+function selectVisibleTournamentMembers(selectAll){
+ const list=$("familyTournamentList");if(!list)return;
+ list.querySelectorAll('input[type="checkbox"]').forEach(input=>{
+  input.checked=!!selectAll;
+  if(selectAll)tournamentMemberSelection.add(input.value);else tournamentMemberSelection.delete(input.value);
+ });
+ updateTournamentMemberCount();
+}
+function updateTournamentMemberCount(){
+ const count=$("familyTournamentCount"),button=$("addSelectedFamilyPlayersButton");
+ if(count)count.textContent=tournamentMemberSelection.size+" ausgewählt";
+ if(button){button.disabled=!tournamentMemberSelection.size;button.textContent=tournamentMemberSelection.size+" Teilnehmer übernehmen";}
+}
 function renderFamilyTournamentPicker(){
  const list=$("familyTournamentList");if(!list)return;
- const q=($("familyTournamentSearch")?.value||"").trim().toLocaleLowerCase("de");
+ const q=normalizeSearchText($("familyTournamentSearch")?.value||"");
  const enrolled=new Set(db.players.map(p=>p.memberId).filter(Boolean));
- const available=centralMembers.filter(m=>m.is_active&&m.is_family_member&&!enrolled.has(m.id)&&((m.display_name+" "+(m.family||"")).toLocaleLowerCase("de").includes(q)));
- $("familyTournamentCount").textContent=available.length+" verfügbar";
- list.innerHTML=available.map(m=>'<label class="item row family-picker-row"><input type="checkbox" value="'+m.id+'"><span><strong>'+esc(m.display_name)+'</strong>'+(m.family?' ('+esc(m.family)+')':'')+'</span></label>').join("")||'<p class="muted">Keine weiteren passenden Familienmitglieder verfügbar.</p>';
+ const available=centralMembers.filter(m=>m.is_active&&!enrolled.has(m.id)&&(normalizeSearchText(m.display_name+" "+(m.family||"")).includes(q)));
+ for(const id of [...tournamentMemberSelection])if(enrolled.has(id)||!centralMembers.some(m=>m.id===id&&m.is_active))tournamentMemberSelection.delete(id);
+ list.innerHTML=available.map(m=>'<label class="item row family-picker-row"><input type="checkbox" value="'+m.id+'" onchange="updateTournamentMemberSelection(this)" '+(tournamentMemberSelection.has(m.id)?'checked':'')+'><span><strong>'+esc(m.display_name)+'</strong>'+(m.family?' ('+esc(m.family)+')':'')+' <small class="muted">· '+(m.is_family_member?'Familie':'Mitglied')+'</small></span></label>').join("")||'<p class="muted">Keine weiteren passenden Mitglieder verfügbar.</p>';
+ const allButton=$("selectVisibleTournamentMembersButton");if(allButton)allButton.textContent=available.length?"Alle "+available.length+" Treffer auswählen":"Keine Treffer";
+ updateTournamentMemberCount();
 }
 function addSelectedFamilyPlayers(){
- const selected=[...$("familyTournamentList").querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);
- if(!selected.length)return alert("Bitte mindestens ein Familienmitglied auswählen.");
+ const selected=[...tournamentMemberSelection];
+ if(!selected.length)return;
  const enrolled=new Set(db.players.map(p=>p.memberId).filter(Boolean));let added=0;
- selected.forEach(id=>{const m=centralMembers.find(x=>x.id===id&&x.is_active&&x.is_family_member);if(!m||enrolled.has(id))return;db.players.push({id:crypto.randomUUID(),memberId:m.id,name:m.display_name,family:m.family||""});enrolled.add(id);added++;});
- persist();$("familyTournamentSearch").value="";renderFamilyTournamentPicker();
- alert(added+" Familienmitglieder zum Turnier hinzugefügt.");
+ selected.forEach(id=>{const m=centralMembers.find(x=>x.id===id&&x.is_active);if(!m||enrolled.has(id))return;db.players.push({id:crypto.randomUUID(),memberId:m.id,name:m.display_name,family:m.family||""});enrolled.add(id);added++;});
+ tournamentMemberSelection.clear();
+ const saved=persist();
+ $("familyTournamentSearch").value="";renderFamilyTournamentPicker();
+ const status=$("familyTournamentSaveStatus");
+ if(status)status.textContent=added+" Teilnehmer hinzugefügt. "+(saved?"":"Cloud-Speicherung prüfen; Status oben beachten.");
+ toggleFamilyTournamentPicker(false);
 }
 function delPlayer(id){if(db.results.some(r=>r.playerId===id))return alert("Dieser Teilnehmer hat bereits Bingo-Ergebnisse. Zum Schutz der Historie kann er nicht entfernt werden.");if(confirm("Teilnehmer wirklich entfernen?")){db.players=db.players.filter(p=>p.id!==id);persist()}}
 
@@ -672,6 +981,7 @@ async function loadInternalFolder(){
  status.textContent="Geschützter Bereich · Zugriff serverseitig geprüft.";
  $("internalFolderContents").querySelector("h3").textContent="👨‍👩‍👧‍👦 Familienmitglieder";
  await loadInternalFamilyMembers(folder.id);
+ await loadInternalFolderResources(folder.id);
  tools.classList.toggle("hidden",!isOwnerSession);
  if(isOwnerSession)await loadInternalFolderAccess(folder.id);
 }
@@ -685,11 +995,11 @@ function toggleMemberEditor(id){
 }
 function renderInternalFamilyMembers(){
  const target=$("internalFamilyMembers");if(!target||!isOwnerSession)return;
- const q=($("internalMemberSearch")?.value||"").trim().toLocaleLowerCase("de");
+ const q=normalizeSearchText($("internalMemberSearch")?.value||"");
  let rows=centralMembers.slice().sort((a,b)=>a.display_name.localeCompare(b.display_name,"de"));
  if(internalMemberFilter===1)rows=rows.filter(m=>m.is_family_member);
  if(internalMemberFilter===2)rows=rows.filter(m=>!m.is_active);
- if(q)rows=rows.filter(m=>(m.display_name+" "+(m.family||"")).toLocaleLowerCase("de").includes(q));
+ if(q)rows=rows.filter(m=>normalizeSearchText(m.display_name+" "+(m.family||"")).includes(q));
  const familyCount=centralMembers.filter(m=>m.is_family_member).length;
  const activeCount=centralMembers.filter(m=>m.is_active).length;
  target.innerHTML='<div class="member-summary"><div><strong>'+centralMembers.length+'</strong><span>Mitglieder gesamt</span></div><div><strong>'+familyCount+'</strong><span>Familie</span></div><div><strong>'+activeCount+'</strong><span>Aktiv</span></div></div>'+
@@ -701,6 +1011,83 @@ function renderInternalFamilyMembers(){
 }
 
 async function saveInternalMember(id){const row=document.querySelector('[data-member-id="'+id+'"]');if(!row)return;const fields=row.querySelectorAll(".member-editor input"),name=fields[0].value.trim(),family=fields[1].value.trim();if(!name){alert("Bitte einen Namen eingeben.");fields[0].focus();return;}const {data,error:authError}=await supabaseClient.auth.getUser();if(authError||!data.user){alert("Sitzung abgelaufen. Bitte erneut anmelden.");return;}const {error}=await supabaseClient.from("members").update({display_name:name,family,updated_by:data.user.id,updated_at:new Date().toISOString()}).eq("id",id);if(error){alert("Änderung konnte nicht gespeichert werden: "+error.message);return;}await loadCentralMembers();}
+async function loadInternalFolderResources(folderId){await Promise.all([loadInternalFiles(folderId),loadInternalGiftLists(folderId)]);}
+const INTERNAL_FILES_BUCKET="wefamily-family-files";
+async function loadInternalFiles(folderId){
+ const target=$("internalFilesList");if(!target)return;target.textContent="Dateien werden geladen …";
+ const {data,error}=await supabaseClient.storage.from(INTERNAL_FILES_BUCKET).list(folderId,{limit:100,sortBy:{column:"created_at",order:"desc"}});
+ if(error){target.textContent="Dateien konnten nicht geladen werden: "+error.message;return;}
+ const files=(data||[]).filter(x=>x.name&&!x.name.startsWith("."));
+ if(!files.length){target.innerHTML='<p class="muted">Noch keine Dateien vorhanden.</p>';return;}
+ target.innerHTML=files.map(file=>'<div class="item row between"><div><strong>'+esc(file.name.replace(/^[0-9a-f-]{36}-/i,""))+'</strong><div class="muted">'+(file.metadata?.size?Math.ceil(file.metadata.size/1024)+" KB":"Datei")+' · '+(file.created_at?new Date(file.created_at).toLocaleDateString("de-DE"):"")+'</div></div><div class="actions"><button type="button" class="small primary" onclick="downloadInternalFile(\''+folderId+'\',\''+encodeURIComponent(file.name)+'\')">Herunterladen</button><button type="button" class="small danger" onclick="deleteInternalFile(\''+folderId+'\',\''+encodeURIComponent(file.name)+'\')">Löschen</button></div></div>').join("");
+}
+async function uploadInternalFiles(event){
+ const files=Array.from(event.target.files||[]);if(!files.length||!internalFolder)return;
+ const status=$("internalFolderStatus");
+ for(const file of files){
+  if(file.size>20*1024*1024){status.textContent=file.name+": größer als 20 MB – übersprungen.";continue;}
+  const safeName=file.name.replace(/[^\w.\-äöüÄÖÜß() ]/g,"_");
+  const path=internalFolder.id+"/"+crypto.randomUUID()+"-"+safeName;
+  status.textContent="Lade "+file.name+" hoch …";
+  const {error}=await supabaseClient.storage.from(INTERNAL_FILES_BUCKET).upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type||"application/octet-stream"});
+  if(error){status.textContent="Upload fehlgeschlagen: "+error.message;continue;}
+ }
+ event.target.value="";await loadInternalFiles(internalFolder.id);status.textContent="Dateiübertragung abgeschlossen.";
+}
+async function downloadInternalFile(folderId,encodedName){
+ const name=decodeURIComponent(encodedName),{data,error}=await supabaseClient.storage.from(INTERNAL_FILES_BUCKET).createSignedUrl(folderId+"/"+name,60);
+ if(error){alert("Download-Link konnte nicht erstellt werden: "+error.message);return;}
+ window.open(data.signedUrl,"_blank","noopener");
+}
+async function deleteInternalFile(folderId,encodedName){
+ const name=decodeURIComponent(encodedName);if(!isOwnerSession&&!canAccessInternalFolder)return;
+ if(!confirm("Datei wirklich dauerhaft löschen?"))return;
+ const {error}=await supabaseClient.storage.from(INTERNAL_FILES_BUCKET).remove([folderId+"/"+name]);
+ if(error){alert("Datei konnte nicht gelöscht werden: "+error.message);return;}
+ await loadInternalFiles(folderId);
+}
+async function loadInternalGiftLists(folderId){
+ const target=$("internalGiftLists");if(!target)return;target.textContent="Geschenkelisten werden geladen …";
+ const {data:lists,error}=await supabaseClient.from("internal_gift_lists").select("id,title,description,created_at").eq("folder_id",folderId).order("updated_at",{ascending:false});
+ if(error){target.textContent="Geschenkelisten konnten nicht geladen werden: "+error.message;return;}
+ if(!lists?.length){target.innerHTML='<p class="muted">Noch keine Geschenkelisten angelegt.</p>';return;}
+ const sections=[];
+ for(const list of lists){
+  const {data:items,error:itemError}=await supabaseClient.from("internal_gift_list_items").select("id,title,url,notes,quantity,is_done").eq("list_id",list.id).order("sort_order").order("created_at");
+  if(itemError){sections.push('<article class="card"><strong>'+esc(list.title)+'</strong><p class="muted">Einträge konnten nicht geladen werden: '+esc(itemError.message)+'</p></article>');continue;}
+  sections.push('<article class="card" data-gift-list="'+list.id+'"><div class="row between"><div><h4>'+esc(list.title)+'</h4><span class="muted">'+(items||[]).length+' Einträge</span></div><div class="actions"><button class="small" type="button" onclick="copyGiftList(\''+list.id+'\')">Liste kopieren für WePlay</button><button class="small danger" type="button" onclick="deleteGiftList(\''+list.id+'\')">Löschen</button></div></div>'+
+  (items||[]).map(item=>'<div class="item row between"><label class="row"><input type="checkbox" '+(item.is_done?"checked":"")+' onchange="toggleGiftListItem(\''+item.id+'\',this.checked)"><span '+(item.is_done?'style="text-decoration:line-through;opacity:.65"':"")+'>'+esc(item.title)+' × '+item.quantity+(item.notes?' <small class="muted"> · '+esc(item.notes)+'</small>':"")+'</span></label><div class="actions">'+(item.url?'<a class="small" href="'+esc(item.url)+'" target="_blank" rel="noopener">Link</a>':"")+'<button class="small danger" type="button" onclick="deleteGiftListItem(\''+item.id+'\')">Entfernen</button></div></div>').join("")+
+  '<div class="member-add-grid gift-item-form"><input data-gift-title maxlength="240" placeholder="Geschenk / Wunsch" aria-label="Geschenk oder Wunsch"><input data-gift-quantity type="number" min="1" max="999" value="1" aria-label="Menge"><input data-gift-url type="url" placeholder="Link (optional)" aria-label="Produktlink"><input data-gift-notes maxlength="500" placeholder="Notiz (optional)" aria-label="Notiz"><button class="primary" type="button" onclick="addGiftListItem(\''+list.id+'\')">＋ Eintrag</button></div></article>');
+ }
+ target.innerHTML=sections.join("");
+}
+async function createGiftList(){
+ const title=$("newGiftListTitle").value.trim();if(!title||!internalFolder)return;
+ const {data:user}=await supabaseClient.auth.getUser();if(!user.user){alert("Bitte erneut anmelden.");return;}
+ const {error}=await supabaseClient.from("internal_gift_lists").insert({folder_id:internalFolder.id,title,created_by:user.user.id});
+ if(error){alert("Liste konnte nicht angelegt werden: "+error.message);return;}
+ $("newGiftListTitle").value="";await loadInternalGiftLists(internalFolder.id);
+}
+async function addGiftListItem(listId){
+ const card=document.querySelector('[data-gift-list="'+listId+'"]');if(!card)return;
+ const title=card.querySelector("[data-gift-title]").value.trim();if(!title){card.querySelector("[data-gift-title]").focus();return;}
+ const quantity=Math.max(1,Math.min(999,Number(card.querySelector("[data-gift-quantity]").value)||1));
+ const url=card.querySelector("[data-gift-url]").value.trim(),notes=card.querySelector("[data-gift-notes]").value.trim();
+ if(url&&!/^https?:\/\//i.test(url)){alert("Bitte einen vollständigen Link mit https:// oder http:// eingeben.");return;}
+ const {data:user}=await supabaseClient.auth.getUser();if(!user.user)return;
+ const {error}=await supabaseClient.from("internal_gift_list_items").insert({list_id:listId,title,quantity,url,notes,created_by:user.user.id});
+ if(error){alert("Eintrag konnte nicht gespeichert werden: "+error.message);return;}
+ await loadInternalGiftLists(internalFolder.id);
+}
+async function toggleGiftListItem(id,checked){const {error}=await supabaseClient.from("internal_gift_list_items").update({is_done:checked,updated_at:new Date().toISOString()}).eq("id",id);if(error)alert("Status konnte nicht geändert werden: "+error.message);else await loadInternalGiftLists(internalFolder.id);}
+async function deleteGiftListItem(id){if(!confirm("Eintrag entfernen?"))return;const {error}=await supabaseClient.from("internal_gift_list_items").delete().eq("id",id);if(error){alert("Eintrag konnte nicht gelöscht werden: "+error.message);return;}await loadInternalGiftLists(internalFolder.id);}
+async function deleteGiftList(id){if(!confirm("Geschenkeliste und alle Einträge wirklich löschen?"))return;const {error}=await supabaseClient.from("internal_gift_lists").delete().eq("id",id);if(error){alert("Liste konnte nicht gelöscht werden: "+error.message);return;}await loadInternalGiftLists(internalFolder.id);}
+async function copyGiftList(id){
+ const {data:list,error}=await supabaseClient.from("internal_gift_lists").select("title,description").eq("id",id).single();if(error){alert("Liste konnte nicht gelesen werden: "+error.message);return;}
+ const {data:items,error:itemError}=await supabaseClient.from("internal_gift_list_items").select("title,quantity,url,notes,is_done").eq("list_id",id).order("sort_order").order("created_at");if(itemError){alert("Einträge konnten nicht gelesen werden: "+itemError.message);return;}
+ const textOut=[list.title,"",...(items||[]).map(x=>(x.is_done?"✓ ":"• ")+x.title+" × "+x.quantity+(x.url?"\n  "+x.url:"")+(x.notes?"\n  "+x.notes:"")),"","— WeFamily"].join("\n");
+ try{await navigator.clipboard.writeText(textOut);alert("Geschenkeliste kopiert. Du kannst sie jetzt in WePlay einfügen.");}catch(e){alert("Kopieren wurde vom Browser blockiert. Bitte die Liste im Browser markieren und kopieren.");}
+}
 async function loadInternalFolderAccess(folderId){
  const target=$("internalFolderAccessList"),status=$("internalFolderStatus");
  const [{data:admins,error:adminError},{data:grants,error:grantError}]=await Promise.all([
@@ -730,7 +1117,7 @@ async function loadCentralMembers(){
  if(error){if(status)status.textContent="Mitglieder konnten nicht geladen werden: "+error.message;return;}
  centralMembers=data||[];
   renderPlayerMemberOptions();
-  renderMembers();renderPlayers();renderInternalFamilyMembers();if(status)status.textContent=centralMembers.length+" Mitglieder geladen.";
+  renderMembers();renderPlayers();if(isOwnerSession||canAccessInternalFolder)renderInternalFamilyMembers();if(status)status.textContent=centralMembers.length+" Mitglieder geladen.";
 }
 async function addCentralMember(){
  const name=$("memberName").value.trim(),family=$("memberFamily").value.trim();if(!name)return alert("Bitte einen Anzeigenamen eingeben.");
@@ -798,14 +1185,31 @@ async function deleteCentralMember(id){
  await loadCentralMembers();
 }
 function changeMemberPage(delta){memberPage=Math.max(0,memberPage+Number(delta||0));renderMembers()}
+async function createCentralMemberFromSearch(){
+ const input=$("memberSearch"),name=(input?.value||"").trim(),status=$("memberStatus");
+ if(!name)return;
+ const existing=centralMembers.find(m=>m.display_name.trim().toLocaleLowerCase("de")===name.toLocaleLowerCase("de")&&!(m.family||"").trim());
+ if(existing){if(status)status.textContent="Dieses Mitglied existiert bereits (ID: "+existing.id+").";return;}
+ const button=$("memberList")?.querySelector("button[onclick=\"createCentralMemberFromSearch()\"]");if(button)button.disabled=true;
+ try{
+  const {data:auth,error:authError}=await supabaseClient.auth.getUser();
+  if(authError||!auth?.user)throw new Error("Sitzung abgelaufen. Bitte erneut anmelden.");
+  const memberId=crypto.randomUUID();
+  const {data:created,error}=await supabaseClient.from("members").insert({id:memberId,display_name:name,family:"",is_active:true,is_family_member:false,created_by:auth.user.id}).select("id,display_name,family,is_active,is_family_member").single();
+  if(error)throw error;
+  if(!created?.id)throw new Error("Mitglied wurde nicht mit einer ID zurückgegeben.");
+  if(status)status.textContent="Mitglied angelegt · ID: "+created.id;
+  input.value="";memberPage=0;await loadCentralMembers();
+ }catch(error){if(status)status.textContent="Mitglied konnte nicht angelegt werden: "+(error.message||String(error));if(button)button.disabled=false;}
+}
 function renderMembers(){
  const el=$("memberList");if(!el)return;
- const q=($("memberSearch")?.value||"").trim().toLocaleLowerCase("de"),filter=$("memberFilter")?.value||"all";
+ const q=normalizeSearchText($("memberSearch")?.value||""),filter=$("memberFilter")?.value||"all";
  let rows=centralMembers.slice();
  if(filter==="active")rows=rows.filter(m=>m.is_active);
  else if(filter==="inactive")rows=rows.filter(m=>!m.is_active);
  else if(filter==="family")rows=rows.filter(m=>m.is_family_member);
- if(q)rows=rows.filter(m=>(m.display_name+" "+(m.family||"")).toLocaleLowerCase("de").includes(q));
+ if(q)rows=rows.filter(m=>normalizeSearchText(m.display_name+" "+(m.family||"")).includes(q));
  rows.sort((a,b)=>a.display_name.localeCompare(b.display_name,"de")||(a.family||"").localeCompare(b.family||"","de")||a.id.localeCompare(b.id));
  const pageCount=Math.max(1,Math.ceil(rows.length/MEMBER_PAGE_SIZE));
  memberPage=Math.min(Math.max(0,memberPage),pageCount-1);
@@ -814,36 +1218,193 @@ function renderMembers(){
  const pagination=$("memberPagination");if(pagination)pagination.classList.toggle("hidden",pageCount<=1);
  const label=$("memberPageLabel");if(label)label.textContent="Seite "+(memberPage+1)+" von "+pageCount;
  const prev=$("memberPrevPage"),next=$("memberNextPage");if(prev)prev.disabled=memberPage===0;if(next)next.disabled=memberPage>=pageCount-1;
- el.innerHTML=shown.map(m=>`<div class="member-admin-row"><div><strong>${esc(m.display_name)}</strong>${m.family?' ('+esc(m.family)+')':""}<div class="muted">${m.is_active?"Aktiv":"Inaktiv"} · ${m.is_family_member?"Familienmitglied":"Nicht zur Familie"}</div></div><div class="member-admin-actions"><button class="small ${m.is_family_member?"primary":""}" type="button" onclick="setFamilyMember('${m.id}',${!m.is_family_member})">${m.is_family_member?"✓ Familie":"＋ Familie"}</button><button class="small" type="button" onclick="renameCentralMember('${m.id}')">Bearbeiten</button><button class="small ${m.is_active?"danger":""}" type="button" onclick="toggleCentralMember('${m.id}')">${m.is_active?"Deaktivieren":"Aktivieren"}</button><button class="small danger" type="button" onclick="deleteCentralMember('${m.id}')">Löschen</button></div></div>`).join("")||'<p class="muted">Keine passenden Mitglieder gefunden.</p>';
+ el.innerHTML=shown.map(m=>`<div class="member-admin-row"><div><strong>${esc(m.display_name)}</strong>${m.family?' ('+esc(m.family)+')':""}<div class="muted">${m.is_active?"Aktiv":"Inaktiv"} · ${m.is_family_member?"Familienmitglied":"Nicht zur Familie"}</div></div><div class="member-admin-actions"><button class="small ${m.is_family_member?"primary":""}" type="button" onclick="setFamilyMember('${m.id}',${!m.is_family_member})">${m.is_family_member?"✓ Familie":"＋ Familie"}</button><button class="small" type="button" onclick="renameCentralMember('${m.id}')">Bearbeiten</button><button class="small ${m.is_active?"danger":""}" type="button" onclick="toggleCentralMember('${m.id}')">${m.is_active?"Deaktivieren":"Aktivieren"}</button><button class="small danger" type="button" onclick="deleteCentralMember('${m.id}')">Löschen</button></div></div>`).join("")|| (q?'<div class="item"><p class="muted">Kein Mitglied gefunden.</p><button class="small primary" type="button" onclick="createCentralMemberFromSearch()">＋ „'+esc($("memberSearch").value.trim())+'“ als neues Mitglied anlegen</button></div>':'<p class="muted">Keine passenden Mitglieder gefunden.</p>');
 }
 
 function renderPlayers(){renderPlayerMemberOptions();$("playerList").innerHTML=db.players.map(p=>{const member=p.memberId?centralMembers.find(m=>m.id===p.memberId):null;const name=member?.display_name||p.name;const family=member?.family??p.family;return '<div class="item row between"><strong>'+esc(name)+(family?' ('+esc(family)+')':'')+'</strong><button class="small danger" onclick="delPlayer(\''+p.id+'\')">Entfernen</button></div>'}).join("")||'<p class="muted">Noch keine Teilnehmer angelegt.</p>'}
 function renderRounds(){
- $("scoringMode").value=db.scoring?.mode||"mode";
- $("normalPoints").value=db.scoring?.normal??2;
- $("powerPoints").value=db.scoring?.power??1;
- $("blackoutPoints").value=db.scoring?.blackout??3;
- $("placementPoints").value=(db.scoring?.placements||[10,8,7,6,5,4,3,2,1,1]).join(",");
- $("modePoints").classList.toggle("hidden",db.scoring?.mode==="place");
- $("placePoints").classList.toggle("hidden",db.scoring?.mode!=="place");
- $("fixedScoringHint").classList.toggle("hidden",db.scoring?.mode==="place");
- $("placementCount").textContent=(db.scoring?.placements||[]).length+" Plätze erhalten Punkte.";
- $("roundList").innerHTML=db.rounds.map(r=>'<div class="item"><div class="row between"><strong>Runde '+r.n+'</strong><span class="pill">'+esc(r.mode||"Normal")+'</span></div><div class="grid"><div><label>Spielmodus</label><select onchange="setRound('+r.n+',\'mode\',this.value)"><option '+((r.mode||"Normal")==="Normal"?"selected":"")+' value="Normal">Normales Bingo</option><option '+(r.mode==="Power-up"?"selected":"")+' value="Power-up">Power-up</option><option '+(r.mode==="Blackout"?"selected":"")+' value="Blackout">Blackout</option></select></div><div><label>Interne Notiz / Preiszuordnung</label><input value="'+esc(r.note||"")+'" onchange="setRound('+r.n+',\'note\',this.value)" placeholder="Optional"></div></div></div>').join("");
- $("roundCount").value=db.rounds.length
+ const normalPoints=$("normalPoints"),powerPoints=$("powerPoints"),blackoutPoints=$("blackoutPoints");
+ if(normalPoints)normalPoints.value=db.scoring?.normal??2;
+ if(powerPoints)powerPoints.value=db.scoring?.power??1;
+ if(blackoutPoints)blackoutPoints.value=db.scoring?.blackout??3;
+ const defaultMode=db.scoring?.defaultMode||"Normal";
+ const setupMode=$("setupDefaultMode");if(setupMode&&!setupMode.dataset.userChanged)setupMode.value=defaultMode;
+ const nextMode=$("nextRoundMode");if(nextMode&&!nextMode.dataset.userChanged)nextMode.value=defaultMode;
+ const preset=$("setupPreset");if(preset&&!preset.value)preset.value="advent";
+ $("roundList").innerHTML=db.rounds.map(r=>'<div class="item"><div class="row between"><strong>Runde '+r.n+'</strong><span class="pill">'+esc(r.mode||"Normal")+'</span></div><div class="grid"><div><label>Spielmodus</label><select onchange="setRound('+r.n+',\'mode\',this.value)"><option '+((r.mode||"Normal")==="Normal"?"selected":"")+' value="Normal">Normales Bingo</option><option '+(r.mode==="Power-up"?"selected":"")+' value="Power-up">Bingo Power Up</option><option '+(r.mode==="Blackout"?"selected":"")+' value="Blackout">Blackout</option></select></div><div><label>Interne Notiz / Preiszuordnung</label><input value="'+esc(r.note||"")+'" onchange="setRound('+r.n+',\'note\',this.value)" placeholder="Optional"></div></div></div>').join("");
+ renderRoundRules();
 }
-function setScoringMode(v){db.scoring.mode=v;persist()}
-function saveModePoints(){db.scoring.normal=Math.max(0,Math.floor(Number($("normalPoints").value)||0));db.scoring.power=Math.max(0,Math.floor(Number($("powerPoints").value)||0));db.scoring.blackout=Math.max(0,Math.floor(Number($("blackoutPoints").value)||0));persist()}
-function savePlacementPoints(){const raw=$("placementPoints").value.trim(),parts=raw?raw.split(",").map(x=>x.trim()):[];if(!parts.length||parts.some(x=>!/^[0-9]+$/.test(x)))return alert("Bitte mindestens einen ganzzahligen, nichtnegativen Punktwert eingeben. Werte mit Komma trennen.");const a=parts.map(Number);db.scoring.placements=a;persist()}
-function setRound(n,k,v){let r=db.rounds.find(x=>x.n===n);if(!r||!["mode","note"].includes(k))return;r[k]=v;persist()}
-function applyRoundCount(){let n=Number($("roundCount").value);if(!Number.isInteger(n)||n<1||n>250)return alert("Bitte eine ganze Rundenzahl zwischen 1 und 250 eingeben.");let maxUsed=Math.max(0,...db.results.map(x=>Number(x.round)||0),...Object.values(db.roomStats||{}).map(x=>Number(x.round)||0));if(n<maxUsed)return alert("Die Rundenzahl kann nicht reduziert werden, weil bereits Daten bis Runde "+maxUsed+" gespeichert sind.");let old=db.rounds.slice();db.rounds=Array.from({length:n},(_,i)=>old[i]?{...old[i],n:i+1}:{n:i+1,mode:"Normal",note:""});persist();alert(n+" Runden sind eingerichtet.")}
-function fillPlayerOptions(){const select=$("resultPlayer"),input=$("playerSearch"),list=$("playerSuggestions");if(!select||!input||!list)return;const q=input.value.trim().toLocaleLowerCase("de");const matches=db.players.filter(p=>(p.name+" "+(p.family||"")).toLocaleLowerCase("de").includes(q)).slice(0,30);select.innerHTML=matches.map(p=>'<option value="'+p.id+'">'+esc(p.name)+(p.family?" ("+esc(p.family)+")":"")+'</option>').join("")||'<option value="">Keine Treffer</option>';if(!matches.some(p=>p.id===select.value)&&matches.length)select.value=matches[0].id;list.innerHTML=matches.length?matches.map(p=>'<button type="button" class="player-suggestion" role="option" onclick="chooseResultPlayer(\''+p.id+'\')">'+esc(p.name)+(p.family?" ("+esc(p.family)+")":"")+'</button>').join(""):'<div class="player-no-match">Keine passenden Teilnehmer gefunden.</div>';list.classList.remove("hidden")}function chooseResultPlayer(id){const p=db.players.find(x=>x.id===id);if(!p)return;$("resultPlayer").value=id;$("playerSearch").value=p.name;$("playerSuggestions").classList.add("hidden")}function fillSelects(){let oldRound=$("resultRound").value,oldPlayer=$("resultPlayer").value,oldSession=$("sessionName").value;const fixed=["1. Advent","2. Advent","3. Advent","4. Advent"];const extras=[...new Set([...db.results.map(r=>String(r.session||"").trim()),...Object.keys(db.roomStats||{}).map(k=>k.split("|")[0].trim())])].filter(s=>s&&!fixed.includes(s));$("sessionName").innerHTML=[...fixed,...extras].map(s=>'<option value="'+esc(s)+'">'+esc(s)+'</option>').join("");$("sessionName").value=[...fixed,...extras].includes(oldSession)?oldSession:"1. Advent";$("resultRound").innerHTML=db.rounds.map(r=>'<option value="'+r.n+'">Runde '+r.n+' – '+esc(r.mode||"Normal")+'</option>').join("");if(oldRound&&db.rounds.some(r=>String(r.n)===oldRound))$("resultRound").value=oldRound;fillPlayerOptions();if(oldPlayer&&db.players.some(p=>p.id===oldPlayer)&&[...$("resultPlayer").options].some(o=>o.value===oldPlayer))$("resultPlayer").value=oldPlayer}
+function saveModePoints(){db.scoring.normal=Math.max(0,Math.floor(Number($("normalPoints").value)||0));db.scoring.power=Math.max(0,Math.floor(Number($("powerPoints").value)||0));db.scoring.blackout=Math.max(0,Math.floor(Number($("blackoutPoints").value)||0));persist();updateNextBingoNumber()}
+// ROUND-SCHEDULE-RULES-V1: Automatische Modi für zukünftige Runden.
+function roundRuleMode(number,scoring=db.scoring){
+ const rules=Array.isArray(scoring?.roundRules)?scoring.roundRules:[];
+ let mode=scoring?.defaultMode||"Normal";
+ for(const rule of rules){const every=Math.floor(Number(rule.every));if(every>0&&number%every===0&&["Normal","Power-up","Blackout"].includes(rule.mode))mode=rule.mode;}
+ return mode;
+}
+function renderRoundRules(){
+ const target=$("roundRulesList");if(!target)return;
+ const rules=Array.isArray(db.scoring.roundRules)?db.scoring.roundRules:[];
+ target.innerHTML=rules.map((rule,index)=>'<div class="round-rule-row"><div><label>Jede wievielte Runde?</label><input type="number" min="2" max="999" step="1" value="'+Math.max(2,Number(rule.every)||6)+'" onchange="updateRoundRule('+index+',\'every\',this.value)"></div><div><label>Spielmodus</label><select onchange="updateRoundRule('+index+',\'mode\',this.value)"><option value="Blackout" '+(rule.mode==="Blackout"?"selected":"")+'>Blackout</option><option value="Power-up" '+(rule.mode==="Power-up"?"selected":"")+'>Bingo Power Up</option><option value="Normal" '+(rule.mode==="Normal"?"selected":"")+'>Normales Bingo</option></select></div><button class="small danger" type="button" onclick="removeRoundRule('+index+')">Entfernen</button></div>').join("")||'<p class="muted">Noch keine Wiederholungsregeln. Alle neuen Runden verwenden den Standardmodus.</p>';
+ renderRoundSchedulePreview();
+}
+function updateRoundRule(index,key,value){
+ if(!Array.isArray(db.scoring.roundRules))db.scoring.roundRules=[];
+ const rule=db.scoring.roundRules[index];if(!rule)return;
+ if(key==="every")rule.every=Math.max(2,Math.min(999,Math.floor(Number(value)||2)));
+ if(key==="mode"&&["Normal","Power-up","Blackout"].includes(value))rule.mode=value;
+ persist();
+}
+function addRoundRule(){
+ if(!Array.isArray(db.scoring.roundRules))db.scoring.roundRules=[];
+ db.scoring.roundRules.push({every:6,mode:"Blackout"});
+ persist();
+}
+function removeRoundRule(index){
+ if(!Array.isArray(db.scoring.roundRules))return;
+ db.scoring.roundRules.splice(index,1);persist();
+}
+function renderRoundSchedulePreview(){
+ const target=$("roundSchedulePreview");if(!target)return;
+ const scoring={...db.scoring,defaultMode:$("setupDefaultMode")?.value||db.scoring.defaultMode||"Normal"};
+ const rules=Array.isArray(scoring.roundRules)?scoring.roundRules:[];
+ const validRules=rules.filter(r=>Number.isInteger(Number(r.every))&&Number(r.every)>=2&&["Normal","Power-up","Blackout"].includes(r.mode));
+ const preview=Array.from({length:12},(_,i)=>{const n=i+1,matches=validRules.filter(r=>n%Number(r.every)===0),mode=roundRuleMode(n,{...scoring,roundRules:validRules}),label={Normal:"Normales Bingo","Power-up":"Bingo Power Up",Blackout:"Blackout"}[mode]||mode;return '<div class="round-preview-item"><strong>Runde '+n+'</strong>'+label+(matches.length>1?'<br><span class="muted">Mehrere Regeln · letzte Regel gilt</span>':"")+'</div>';}).join("");const editor=db.rounds.map(round=>'<div class="round-preview-item"><strong>Runde '+Number(round.n)+' · gespeichert</strong><select aria-label="Spielmodus Runde '+Number(round.n)+'" onchange="setRound('+Number(round.n)+',\'mode\',this.value)"><option value="Normal" '+((round.mode||"Normal")==="Normal"?"selected":"")+' >Normales Bingo</option><option value="Power-up" '+(round.mode==="Power-up"?"selected":"")+' >Bingo Power Up</option><option value="Blackout" '+(round.mode==="Blackout"?"selected":"")+' >Blackout</option></select></div>').join("");target.innerHTML='<div style="grid-column:1/-1;margin:8px 0"><strong>Automatische Vorschau · nächste 12 Rundennummern</strong><p class="muted">Blackout-Regeln werden anhand der tatsächlichen Rundennummer angewendet.</p></div>'+preview+'<div style="grid-column:1/-1;margin-top:12px"><strong>Vorhandene Runden direkt bearbeiten</strong><p class="muted">Hier kannst du auch einzelne bereits angelegte Runden ändern. Änderungen werden sofort gespeichert; Ergebnisse bleiben erhalten.</p></div>'+editor;
+}
+
+function applySetupPreset(preset){
+ if(preset==="advent"){db.scoring.normal=2;db.scoring.power=1;db.scoring.blackout=3;if(!Array.isArray(db.scoring.roundRules)||!db.scoring.roundRules.length)db.scoring.roundRules=[{every:6,mode:"Blackout"}];$("normalPoints").value=2;$("powerPoints").value=1;$("blackoutPoints").value=3;renderRoundRules();}
+}
+function showSetupStep(step){
+ const current=Math.max(1,Math.min(3,Number(step)||1));
+ document.querySelectorAll(".setup-step").forEach((el,i)=>el.classList.toggle("hidden",i+1!==current));
+ document.querySelectorAll("[data-setup-step]").forEach(el=>{const active=Number(el.dataset.setupStep)===current;el.classList.toggle("active",active);el.setAttribute("aria-current",active?"step":"false")});
+ if(current===3)updateTournamentSetupSummary();
+}
+function updateTournamentSetupSummary(){
+ const mode=$("setupDefaultMode")?.value||db.scoring.defaultMode||"Normal";
+ const name=$("setupPreset")?.selectedOptions?.[0]?.textContent||"Eigene Einstellungen";
+ const label={Normal:"Normales Bingo","Power-up":"Bingo Power Up",Blackout:"Blackout"}[mode]||mode;
+ const summary=$("tournamentSetupSummary");
+ if(summary)summary.textContent=name+" · Standard: "+label+" · Punkte je Bingo: Normal "+(db.scoring.normal??2)+", Power Up "+(db.scoring.power??1)+", Blackout "+(db.scoring.blackout??3);
+ renderRoundSchedulePreview();
+}
+function setRound(n,k,v){let r=db.rounds.find(x=>x.n===n);if(!r||!["mode","note"].includes(k))return;r[k]=v;persist();if(k==="mode")updateNextBingoNumber()}
+function applyTournamentSetup(){
+ db.scoring.mode="mode";
+ db.scoring.defaultMode=$("setupDefaultMode").value;
+ db.scoring.roundRules=Array.isArray(db.scoring.roundRules)?db.scoring.roundRules.filter(r=>Number(r.every)>=2&&["Normal","Power-up","Blackout"].includes(r.mode)).map(r=>({every:Math.min(999,Math.floor(Number(r.every))),mode:r.mode})):[]; 
+ const playedRounds=new Set(db.results.map(result=>Number(result.round)));
+ db.rounds.forEach(round=>{if(!playedRounds.has(Number(round.n)))round.mode=roundRuleMode(Number(round.n),db.scoring);});
+ saveModePoints();
+ updateTournamentSetupSummary();
+ const schedule=$("tournamentScheduleSummary");if(schedule)schedule.textContent="Vorschau der nächsten 12 Runden: "+Array.from({length:12},(_,i)=>"R"+(i+1)+" "+({Normal:"Normal","Power-up":"Power Up",Blackout:"Blackout"}[roundRuleMode(i+1,db.scoring)])).join(" · ");
+ const status=$("cloudLoadStatus");if(status)status.textContent="Turniereinstellungen übernommen. Bereits gespielte Runden und gespeicherte Ergebnisse blieben unverändert.";
+}
+function addRoundFromResults(){
+ const maxRound=Math.max(0,...db.rounds.map(r=>Number(r.n)||0));
+ const mode=roundRuleMode(maxRound+1,db.scoring);
+ const next={n:maxRound+1,mode,note:""};
+ db.rounds.push(next);
+ persist();
+ fillSelects();
+ $("resultRound").value=String(next.n);
+ updateNextBingoNumber();
+ renderRoomStats();
+ const status=$("roundAdvanceHint");if(status)status.textContent="Runde "+next.n+" wurde hinzugefügt ("+({Normal:"Normales Bingo","Power-up":"Bingo Power Up",Blackout:"Blackout"}[mode]||mode)+").";
+}
+
+function fillPlayerOptions(){
+ const select=$("resultPlayer"),input=$("playerSearch"),list=$("playerSuggestions");if(!select||!input||!list)return;
+ const q=input.value.trim().toLocaleLowerCase("de");
+ const enrolledIds=new Set(db.players.map(p=>p.memberId).filter(Boolean));
+ const enrolledMatches=db.players.filter(p=>(p.name+" "+(p.family||"")).toLocaleLowerCase("de").includes(q)).slice(0,20);
+ const availableMembers=centralMembers.filter(m=>m.is_active&&!enrolledIds.has(m.id)&&((m.display_name+" "+(m.family||"")).toLocaleLowerCase("de").includes(q))).slice(0,20);
+ select.innerHTML=enrolledMatches.map(p=>'<option value="'+p.id+'">'+esc(p.name)+(p.family?" ("+esc(p.family)+")":"")+'</option>').join("")||'<option value="">Keine Treffer</option>';
+ if(!enrolledMatches.some(p=>p.id===select.value)&&enrolledMatches.length)select.value=enrolledMatches[0].id;
+ const enrolledHtml=enrolledMatches.map(p=>'<button type="button" class="player-suggestion" role="option" onclick="chooseResultPlayer(\''+p.id+'\')">'+esc(p.name)+(p.family?" ("+esc(p.family)+")":"")+'</button>').join("");
+ const availableHtml=availableMembers.map(m=>'<button type="button" class="player-suggestion" onclick="addCentralMemberToResults(\''+m.id+'\')">＋ '+esc(m.display_name)+(m.family?" ("+esc(m.family)+")":"")+' <small>– zum Spieltag hinzufügen</small></button>').join("");
+ const quickHtml=q&&!enrolledMatches.length&&!availableMembers.length?'<div class="player-no-match">Noch nicht im Mitgliederstamm.</div><div class="player-quick-add"><label for="quickPlayerFamily">Familie / Zusatz (optional)</label><input id="quickPlayerFamily" type="text" maxlength="80" placeholder="z. B. Ravens"><button type="button" class="primary" onclick="quickAddResultPlayer()">＋ '+esc(input.value.trim())+' schnell hinzufügen</button></div>':'';
+ list.innerHTML=enrolledHtml+availableHtml+quickHtml||'<div class="player-no-match">Name eingeben, um Teilnehmer zu suchen.</div>';
+ list.classList.remove("hidden");
+}
+function chooseResultPlayer(id){const p=db.players.find(x=>x.id===id);if(!p)return;$("resultPlayer").value=id;$("playerSearch").value=p.name;$("playerSuggestions").classList.add("hidden")}
+function addCentralMemberToResults(memberId){
+ const member=centralMembers.find(m=>m.id===memberId&&m.is_active);if(!member)return;
+ if(db.players.some(p=>p.memberId===member.id))return;
+ const participant={id:crypto.randomUUID(),memberId:member.id,name:member.display_name,family:member.family||""};
+ db.players.push(participant);persist();$("resultPlayer").value=participant.id;$("playerSearch").value=participant.name;$("playerSuggestions").classList.add("hidden");
+}
+async function quickAddResultPlayer(){
+ const input=$("playerSearch"),familyInput=$("quickPlayerFamily"),list=$("playerSuggestions");
+ const name=(input?.value||"").trim(),family=(familyInput?.value||"").trim();if(!name)return;
+ const button=list?.querySelector("button.primary");if(button)button.disabled=true;
+ try{
+  const existing=centralMembers.find(m=>m.is_active&&m.display_name.trim().toLocaleLowerCase("de")===name.toLocaleLowerCase("de")&&(m.family||"").trim().toLocaleLowerCase("de")===family.toLocaleLowerCase("de"));
+  if(existing){addCentralMemberToResults(existing.id);return;}
+  const {data:auth,error:authError}=await supabaseClient.auth.getUser();if(authError||!auth?.user)throw new Error("Sitzung abgelaufen. Bitte erneut anmelden.");
+  const memberId=crypto.randomUUID();
+  const {data:created,error}=await supabaseClient.from("members").insert({id:memberId,display_name:name,family,is_active:true,is_family_member:false,created_by:auth.user.id}).select("id,display_name,family,is_active,is_family_member").single();
+  if(error)throw error;if(!created?.id)throw new Error("Mitglied wurde nicht mit einer ID zurückgegeben.");
+  centralMembers.push(created);addCentralMemberToResults(created.id);
+ }catch(error){alert("Teilnehmer konnte nicht schnell hinzugefügt werden: "+(error.message||String(error)));if(button)button.disabled=false;}
+}function fillSelects(){let oldRound=$("resultRound").value,oldPlayer=$("resultPlayer").value,oldSession=$("sessionName").value;const fixed=["1. Advent","2. Advent","3. Advent","4. Advent"];const extras=[...new Set([...db.results.map(r=>String(r.session||"").trim()),...Object.keys(db.roomStats||{}).map(k=>k.split("|")[0].trim())])].filter(s=>s&&!fixed.includes(s));$("sessionName").innerHTML=[...fixed,...extras].map(s=>'<option value="'+esc(s)+'">'+esc(s)+'</option>').join("");$("sessionName").value=[...fixed,...extras].includes(oldSession)?oldSession:"1. Advent";$("resultRound").innerHTML=db.rounds.map(r=>'<option value="'+r.n+'">Runde '+r.n+' – '+esc(r.mode||"Normal")+'</option>').join("");if(oldRound&&db.rounds.some(r=>String(r.n)===oldRound))$("resultRound").value=oldRound;fillPlayerOptions();if(oldPlayer&&db.players.some(p=>p.id===oldPlayer)&&[...$("resultPlayer").options].some(o=>o.value===oldPlayer))$("resultPlayer").value=oldPlayer}
 function nextBingoNumber(){const session=($("sessionName").value.trim()||"Spieltag").trim(),round=Number($("resultRound").value);return db.results.filter(r=>String(r.session||"Spieltag").trim()===session&&Number(r.round)===round).reduce((sum,r)=>sum+Math.max(0,Number(r.count)||0),0)+1}
-function updateNextBingoNumber(){const el=$("nextBingoNumber");if(el)el.textContent="Bingo Nr. "+nextBingoNumber()}
-function resolveBingoPoints(round,bingoNo,scoring){const sc=scoring||{};if(sc.mode==="place"){const placements=Array.isArray(sc.placements)?sc.placements:[];return Math.max(0,Math.floor(Number(placements[bingoNo-1])||0))}const mode=round?.mode==="Blackout"?"blackout":round?.mode==="Power-up"?"power":"normal";return Math.max(0,Math.floor(Number(sc[mode])||0))}
-function pointsForResult(result){if(result.bingoNo){const round=db.rounds.find(r=>Number(r.n)===Number(result.round));return resolveBingoPoints(round,Number(result.bingoNo),db.scoring)}return Number(result.points)||0}
-function saveResult(){if(!db.players.length)return alert("Lege zuerst Teilnehmer an.");let pid=$("resultPlayer").value;if(!pid)return alert("Bitte Teilnehmer auswählen.");let session=$("sessionName").value.trim()||"Spieltag",roundNo=Number($("resultRound").value);const roundPlayers=new Set(db.results.filter(r=>String(r.session||"Spieltag").trim()===session&&Number(r.round)===roundNo).map(r=>r.playerId));if(!roundPlayers.has(pid)&&roundPlayers.size>=MAX_PLAYERS_PER_ROUND)return alert("Pro Spieltag und Runde sind höchstens 100 verschiedene Teilnehmer zulässig.");let bingoNo=nextBingoNumber(),round=db.rounds.find(r=>r.n===roundNo),points=resolveBingoPoints(round,bingoNo,db.scoring);db.results.push({id:crypto.randomUUID(),session,round:roundNo,playerId:pid,count:1,bingoNo,points});persist();updateNextBingoNumber()}
-function completeRound(){let current=Number($("resultRound").value);let next=db.rounds.find(r=>r.n>current);if(!next){alert("Das war die letzte angelegte Runde.");return}if(!confirm("Runde "+current+" abschließen und mit Runde "+next.n+" fortfahren? Bereits gespeicherte Ergebnisse bleiben erhalten."))return;$("resultRound").value=String(next.n);updateNextBingoNumber();$("resultPlayer").selectedIndex=0;alert("Weiter geht’s mit Runde "+next.n+".");}
-function renderResults(){const ordered=db.results.slice().sort((a,b)=>String(a.session).localeCompare(String(b.session))||Number(a.round)-Number(b.round)||Number(a.bingoNo||0)-Number(b.bingoNo||0));$("resultList").innerHTML=ordered.map(x=>{let p=db.players.find(p=>p.id===x.playerId),label=x.bingoNo?"Bingo Nr. "+x.bingoNo:(Number(x.count)>1?x.count+" Bingos (Altbestand)":"Bingo");return '<div class="item row between"><span><strong>'+esc(p?.name||"Gelöschter Teilnehmer")+(p?.family?" ("+esc(p.family)+")":"")+'</strong><br><small class="muted">'+esc(x.session)+' · Runde '+x.round+' · '+label+'</small></span><button class="small danger" onclick="delResult(\''+x.id+'\')">×</button></div>'}).join("")||'<p class="muted">Noch keine Ergebnisse erfasst.</p>'}
+function updateNextBingoNumber(){const el=$("nextBingoNumber");if(!el)return;const number=nextBingoNumber(),round=db.rounds.find(r=>Number(r.n)===Number($("resultRound")?.value)),points=resolveBingoPoints(round,number,db.scoring);el.textContent="Bingo Nr. "+number+" · "+points+" Punkte"}
+function resolveBingoPoints(round,bingoNo,scoring){const sc=scoring||{};const mode=round?.mode==="Blackout"?"blackout":round?.mode==="Power-up"?"power":"normal";return Math.max(0,Math.floor(Number(sc[mode])||0))}
+function pointsForResult(result){if(result.bingoNo){const round=db.rounds.find(r=>Number(r.n)===Number(result.round));return resolveBingoPoints(round,Number(result.bingoNo),db.scoring)*Math.max(1,Number(result.count)||1)}return Number(result.points)||0}
+function normalizeSearchText(value){return String(value??"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/ß/g,"ss").toLocaleLowerCase("de").replace(/[^a-z0-9]+/g," ").trim()}
+function maxBingosPerPlayer(){return Math.min(4,Math.max(2,Math.floor(Number(db.scoring?.maxBingosPerPlayerPerRound)||2)))}
+function setMaxBingosPerPlayer(value){const max=Math.min(4,Math.max(2,Math.floor(Number(value)||2)));db.scoring.maxBingosPerPlayerPerRound=max;renderBulkResultEntry();persist()}
+function bulkExistingCount(playerId,session,roundNo){return db.results.filter(r=>r.playerId===playerId&&String(r.session||"Spieltag").trim()===session&&Number(r.round)===roundNo).reduce((n,r)=>n+Math.max(0,Number(r.count)||0),0)}
+function changeBulkCount(playerId,delta){const input=document.querySelector('[data-bulk-count="'+playerId+'"]');if(!input)return;const max=maxBingosPerPlayer()-Number(input.dataset.existing||0);input.value=String(Math.min(max,Math.max(0,Number(input.value||0)+delta)));const row=input.closest(".bulk-result-row");if(row){const minus=row.querySelector('[data-step="-1"]'),plus=row.querySelector('[data-step="1"]');if(minus)minus.disabled=Number(input.value)<=0;if(plus)plus.disabled=Number(input.value)>=max}}
+function renderBulkResultEntry(){
+ const host=$("bulkResultEntry");if(!host)return;host.replaceChildren();
+ const search=normalizeSearchText($("bulkPlayerSearch")?.value||""),session=($("sessionName")?.value||"Spieltag").trim()||"Spieltag",roundNo=Number($("resultRound")?.value||1),max=maxBingosPerPlayer();
+ const selector=$("maxBingosPerPlayer");if(selector)selector.value=String(max);
+ const rows=db.players.filter(p=>normalizeSearchText(p.name+" "+(p.family||"")).includes(search));
+ for(const p of rows){
+  const existing=bulkExistingCount(p.id,session,roundNo),remaining=Math.max(0,max-existing);
+  const row=document.createElement("div");row.className="bulk-result-row";
+  const name=document.createElement("div");name.className="bulk-result-name";name.textContent=p.name+(p.family?" ("+p.family+")":"");
+  const meta=document.createElement("small");meta.className="bulk-result-meta";meta.textContent=(existing?existing+" bereits erfasst · ":"")+remaining+" noch möglich";name.append(meta);
+  const stepper=document.createElement("div");stepper.className="bulk-stepper";
+  const minus=document.createElement("button");minus.type="button";minus.dataset.step="-1";minus.setAttribute("aria-label","Bingoanzahl verringern");minus.textContent="−";minus.disabled=remaining===0;minus.addEventListener("click",()=>changeBulkCount(p.id,-1));
+  const input=document.createElement("input");input.className="bulk-count";input.type="number";input.min="0";input.max=String(remaining);input.step="1";input.value="0";input.inputMode="numeric";input.dataset.bulkCount=p.id;input.dataset.existing=String(existing);input.setAttribute("aria-label","Neue Bingos für "+p.name);input.addEventListener("change",()=>{input.value=String(Math.min(remaining,Math.max(0,Math.floor(Number(input.value)||0))));changeBulkCount(p.id,0)});
+  const plus=document.createElement("button");plus.type="button";plus.dataset.step="1";plus.setAttribute("aria-label","Bingoanzahl erhöhen");plus.textContent="+";plus.disabled=remaining===0;plus.addEventListener("click",()=>changeBulkCount(p.id,1));
+  stepper.append(minus,input,plus);row.append(name,stepper);host.append(row);
+ }
+ if(!rows.length){const empty=document.createElement("p");empty.className="muted";empty.textContent="Keine passenden Teilnehmer gefunden.";host.append(empty)}
+}
+function saveBulkResults(){const host=$("bulkResultEntry");if(!host)return;const session=($("sessionName")?.value||"Spieltag").trim()||"Spieltag",roundNo=Number($("resultRound")?.value||1),max=maxBingosPerPlayer(),entries=[...host.querySelectorAll("[data-bulk-count]")].map(input=>({playerId:input.dataset.bulkCount,count:Math.floor(Number(input.value)||0),existing:Number(input.dataset.existing)||0})).filter(x=>x.count>0);if(!entries.length){const status=$("resultSaveStatus");if(status)status.textContent="Noch keine Bingos eingetragen.";return}for(const entry of entries){if(entry.existing+entry.count>max){alert("Die Höchstzahl von "+max+" Bingos pro Person und Runde wird überschritten.");return}}const roundPlayers=new Set(db.results.filter(r=>String(r.session||"Spieltag").trim()===session&&Number(r.round)===roundNo).map(r=>r.playerId));if(roundPlayers.size+entries.filter(x=>!roundPlayers.has(x.playerId)).length>MAX_PLAYERS_PER_ROUND){alert("Pro Runde sind höchstens 100 verschiedene Teilnehmer zulässig.");return}let bingoNo=nextBingoNumber();for(const entry of entries){const round=db.rounds.find(r=>Number(r.n)===roundNo),points=resolveBingoPoints(round,bingoNo,db.scoring);db.results.push({id:crypto.randomUUID(),session,round:roundNo,playerId:entry.playerId,count:entry.count,bingoNo,points:points*entry.count});bingoNo+=entry.count}const status=$("resultSaveStatus");if(status)status.textContent=entries.length+" Personen mit "+entries.reduce((n,x)=>n+x.count,0)+" Bingos werden gespeichert …";const promise=persist();if(promise&&typeof promise.then==="function")promise.then(ok=>{if(status)status.textContent=ok!==false&&cloudEditable?"Gespeichert: "+entries.length+" Personen, "+entries.reduce((n,x)=>n+x.count,0)+" Bingos.":"Nicht zentral gespeichert. Cloud-Status prüfen; lokale Sicherung beachten.";});}
+function saveResult(){
+ if(!db.players.length)return alert("Lege zuerst Teilnehmer an.");
+ const pid=$("resultPlayer").value;if(!pid)return alert("Bitte Teilnehmer auswählen.");
+ const count=Math.floor(Number($("resultBingoCount")?.value)||1);
+ if(count<1||count>100)return alert("Bitte eine Anzahl zwischen 1 und 100 Bingos eingeben.");
+ const session=$("sessionName").value.trim()||"Spieltag",roundNo=Number($("resultRound").value);
+ const roundPlayers=new Set(db.results.filter(r=>String(r.session||"Spieltag").trim()===session&&Number(r.round)===roundNo).map(r=>r.playerId));
+ if(!roundPlayers.has(pid)&&roundPlayers.size>=MAX_PLAYERS_PER_ROUND)return alert("Pro Spieltag und Runde sind höchstens 100 verschiedene Teilnehmer zulässig.");
+ const bingoNo=nextBingoNumber(),round=db.rounds.find(r=>Number(r.n)===roundNo),points=resolveBingoPoints(round,bingoNo,db.scoring);
+ db.results.push({id:crypto.randomUUID(),session,round:roundNo,playerId:pid,count,bingoNo,points:points*count});
+ const countInput=$("resultBingoCount");if(countInput)countInput.value="1";
+ updateNextBingoNumber();
+ const status=$("resultSaveStatus");if(status)status.textContent="Bingo wird gespeichert …";
+ const savePromise=persist();
+ if(savePromise&&typeof savePromise.then==="function")savePromise.then(()=>{
+  if(status&&cloudEditable)status.textContent=count===1?"Bingo gespeichert.":count+" Bingos gespeichert.";
+  else if(status&&!cloudEditable)status.textContent="Nicht zentral gespeichert. Bitte Cloud-Status prüfen; lokale Sicherung wurde erstellt.";
+ });
+}
+function completeRound(){let current=Number($("resultRound").value);let next=db.rounds.find(r=>r.n>current);if(!confirm("Runde "+current+" abschließen und mit der nächsten Runde fortfahren? Bereits gespeicherte Ergebnisse bleiben erhalten."))return;if(!next){const maxRound=Math.max(0,...db.rounds.map(r=>Number(r.n)||0));const mode=roundRuleMode(maxRound+1,db.scoring);next={n:maxRound+1,mode,note:""};db.rounds.push(next);persist();}fillSelects();$("resultRound").value=String(next.n);updateNextBingoNumber();$("resultPlayer").selectedIndex=0;renderRoomStats();const hint=$("roundAdvanceHint");if(hint)hint.textContent="Du bist jetzt bei Runde "+next.n+". Neue Runden werden bei Bedarf automatisch ergänzt.";}
+function renderResults(){
+ const ordered=db.results.slice().sort((a,b)=>String(a.session).localeCompare(String(b.session))||Number(a.round)-Number(b.round)||Number(a.bingoNo||0)-Number(b.bingoNo||0));
+ $("resultList").innerHTML=ordered.map(x=>{
+  const p=db.players.find(p=>p.id===x.playerId),count=Math.max(1,Number(x.count)||1);
+  const label=x.bingoNo?(count>1?"Bingo Nr. "+x.bingoNo+"–"+(Number(x.bingoNo)+count-1)+" ("+count+")":"Bingo Nr. "+x.bingoNo):(count>1?count+" Bingos (Altbestand)":"Bingo");
+  return '<div class="item row between"><span><strong>'+esc(p?.name||"Gelöschter Teilnehmer")+(p?.family?" ("+esc(p.family)+")":"")+'</strong><br><small class="muted">'+esc(x.session)+' · Runde '+x.round+' · '+label+'</small></span><button class="small danger" onclick="delResult(\''+x.id+'\')">×</button></div>';
+ }).join("")||'<p class="muted">Noch keine Ergebnisse erfasst.</p>';
+}
 function delResult(id){db.results=db.results.filter(x=>x.id!==id);persist()}
 function tally(session,round=null){
  let map={};db.players.forEach(p=>map[p.id]={bingos:0,points:0});
@@ -861,11 +1422,11 @@ function renderInternal(){
 
 }
 
-function renderAll(){renderPlayers();renderRounds();$("roundCount").value=db.rounds.length;fillSelects();fillRoomRounds();renderResults();updateNextBingoNumber();renderRoomStats();$("statPlayers").textContent=db.players.length;$("statRounds").textContent=db.rounds.length;$("statEntries").textContent=db.results.length}
+function renderAll(){renderPlayers();renderRounds();const roundCount=$("roundCount");if(roundCount)roundCount.value=db.rounds.length;fillSelects();renderBulkResultEntry();fillRoomRounds();renderResults();updateNextBingoNumber();renderRoomStats();const statPlayers=$("statPlayers"),statRounds=$("statRounds"),statEntries=$("statEntries");if(statPlayers)statPlayers.textContent=db.players.length;if(statRounds)statRounds.textContent=db.rounds.length;if(statEntries)statEntries.textContent=db.results.length}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function exportData(){let a=document.createElement("a"),u=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:"application/json"}));a.href=u;a.download="wefamily-adventsbingo-sicherung.json";a.click();URL.revokeObjectURL(u)}
 function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.players)||!Array.isArray(d.rounds)||!Array.isArray(d.results))throw Error();db=d;persist();alert("Sicherung importiert.")}catch{alert("Datei ist keine gültige Sicherung.")}};r.readAsText(f)}
-function resetData(){if(confirm("Wirklich alle lokalen Teilnehmer und Ergebnisse löschen?")){localStorage.removeItem("wf-adventbingo-v01");db={players:[],rounds:defaultRounds,results:[],presence:{}};persist()}}
+function resetData(){if(confirm("Wirklich alle lokalen Teilnehmer und Ergebnisse löschen?")){localStorage.removeItem("wf-adventbingo-v01");db={players:[],rounds:defaultRounds.map(r=>({...r})),results:[],presence:{},attendance:{},roomStats:{},scoring:{mode:"mode",defaultMode:"Normal",normal:2,power:1,blackout:3,roundRules:[]}};persist()}}
 
 
 function setAdminView(v){
@@ -924,7 +1485,7 @@ function compareDays(days){
  });
 }
 function renderStats(){
- const select=$("statsSession"),old=select.value||"__all",sessions=statSessions();
+ const select=$("statsSession");if(!select)return;const old=select.value||"__all",sessions=statSessions();
  select.innerHTML='<option value="__all">Gesamter Adventszeitraum</option>'+sessions.map(s=>'<option value="'+esc(s)+'">'+esc(s)+'</option>').join("");
  select.value=[...sessions,"__all"].includes(old)?old:"__all";
  const d=statData(select.value),days=d.daily;
@@ -981,7 +1542,7 @@ function roomKey(){return ($("sessionName").value.trim()||"Spieltag")+"|"+$("res
 function fillRoomRounds(){return}
 function roomRecord(){let key=roomKey(),n=Number($("resultRound").value);if(!db.roomStats[key])db.roomStats[key]={round:n,start:0,current:0,peak:0,low:0,changes:[]};return db.roomStats[key]}
 function setRoomCount(){let raw=$("roomCount").value.trim();if(raw==="")return alert("Bitte die Personenzahl zu Rundenbeginn eingeben.");let n=Number(raw);if(!Number.isInteger(n)||n<0||n>MAX_PLAYERS_PER_ROUND)return alert("Bitte eine gültige Personenzahl zwischen 0 und 100 eingeben.");let r=roomRecord();r.start=n;r.current=n;r.peak=n;r.low=n;r.changes=[{delta:0,value:n,label:"Startbestand zu Rundenbeginn"}];persist();renderRoomStats()}
-function renderRoomStats(){if(!$("roomStatsView")||!$("resultRound"))return;let s=$("sessionName").value.trim()||"Spieltag",n=Number($("resultRound").value);if(!n)return;let r=db.roomStats[s+"|"+n];let vals=db.rounds.map(x=>db.roomStats[s+"|"+x.n]).filter(Boolean).map(x=>Number(x.current??x.peak??x.start)).filter(Number.isFinite);let avg=vals.length?(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1):"–",high=vals.length?Math.max(...vals):null,low=vals.length?Math.min(...vals):null;$("roomCount").value=r?String(r.start):"";$("roomStatsView").innerHTML='<div class="grid"><div class="card"><div class="muted">Startbestand in dieser Runde</div><div class="stat">'+(r?r.start:"–")+'</div></div><div class="card"><div class="muted">Erfasster Stand in dieser Runde</div><div class="stat">'+(r?r.current:"–")+'</div></div><div class="card"><div class="muted">Höchster Stand über alle erfassten Runden</div><div class="stat">'+(high===null?"–":high)+'</div></div><div class="card"><div class="muted">Niedrigster Stand über alle erfassten Runden</div><div class="stat">'+(low===null?"–":low)+'</div></div></div><p class="muted">Durchschnitt der gespeicherten Rundenstände: '+avg+'</p>'+(r&&r.changes.length?'<h3>Änderungen</h3>'+r.changes.slice().reverse().map(x=>'<div class="item">'+(x.delta>0?'+':'')+x.delta+' · '+x.label+' → '+x.value+' Personen</div>').join(""):'<p class="muted">Für diese Runde wurde noch kein Raumstand gespeichert.</p>')}
+function renderRoomStats(){const view=$("roomStatsView"),roundSelect=$("resultRound"),sessionSelect=$("sessionName");if(!view||!roundSelect||!sessionSelect)return;let s=sessionSelect.value.trim()||"Spieltag",n=Number(roundSelect.value);if(!n)return;let r=db.roomStats[s+"|"+n];let vals=db.rounds.map(x=>db.roomStats[s+"|"+x.n]).filter(Boolean).map(x=>Number(x.current??x.peak??x.start)).filter(Number.isFinite);let avg=vals.length?(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1):"–",high=vals.length?Math.max(...vals):null,low=vals.length?Math.min(...vals):null;const roomCountInput=$("roomCount");if(roomCountInput)roomCountInput.value=r?String(r.start):"";view.innerHTML='<div class="grid"><div class="card"><div class="muted">Startbestand in dieser Runde</div><div class="stat">'+(r?r.start:"–")+'</div></div><div class="card"><div class="muted">Erfasster Stand in dieser Runde</div><div class="stat">'+(r?r.current:"–")+'</div></div><div class="card"><div class="muted">Höchster Stand über alle erfassten Runden</div><div class="stat">'+(high===null?"–":high)+'</div></div><div class="card"><div class="muted">Niedrigster Stand über alle erfassten Runden</div><div class="stat">'+(low===null?"–":low)+'</div></div></div><p class="muted">Durchschnitt der gespeicherten Rundenstände: '+avg+'</p>'+(r&&r.changes.length?'<h3>Änderungen</h3>'+r.changes.slice().reverse().map(x=>'<div class="item">'+(x.delta>0?'+':'')+x.delta+' · '+x.label+' → '+x.value+' Personen</div>').join(""):'<p class="muted">Für diese Runde wurde noch kein Raumstand gespeichert.</p>')}
 
 try{renderAll();}catch(renderError){console.error("WeFamily initial render failed",renderError);const box=$("authMessage");if(box)box.textContent="Die Bingo-Oberfläche konnte nicht vollständig vorbereitet werden: "+renderError.message;}
 function runBingoIntro(){
@@ -1079,13 +1640,14 @@ async function verifyAndShowSession(user){
  $("signedInLabel").textContent="Angemeldet als "+(profile.display_name||user.email||"WeFamily-Konto")+" · "+(isOwnerSession?"Eigentümer":"Administrator");setSignedInDataStatus("local");
  // Die Anmeldung ist ab hier abgeschlossen. Zusatzdaten laden wir getrennt,
  // damit ein Problem in einem Nebenbereich den erfolgreichen Login nicht blockiert.
- if(canManageMembers)loadCentralMembers().catch(err=>{const status=$("memberStatus");if(status)status.textContent="Mitglieder konnten nicht geladen werden: "+err.message;});
+ loadCentralMembers().catch(err=>{const status=$("memberStatus");if(status)status.textContent="Mitglieder konnten nicht geladen werden: "+err.message;});
  const adminCard=$("registrationAdminCard");if(adminCard){const isOwner=profile.app_role==="owner";adminCard.classList.toggle("hidden",!isOwner);if(isOwner)loadPendingRegistrations().catch(err=>{$("registrationAdminStatus").textContent="Registrierungen konnten nicht geladen werden: "+err.message;});}
  // Der gemeinsame Turnierstand wird direkt nach erfolgreicher Anmeldung geladen.
  // Niemand muss dafür erst die Einstellungen öffnen oder einen zweiten Knopf suchen.
  const cloudStatus=$("cloudLoadStatus");if(cloudStatus)cloudStatus.textContent="Gemeinsamer Spielstand wird beim Anmelden automatisch geladen …";
  await loadCloudEvent();
  if(!cloudEditable)setSignedInDataStatus("error");
+ try{await loadManagerEvents();}catch(eventError){const target=$("managerEventList");if(target)target.textContent="Events konnten nicht geladen werden: "+eventError.message;}
 }
 $("showRegisterButton").addEventListener("click",()=>showAuthView("register"));
 $("showLoginButton").addEventListener("click",()=>showAuthView("login"));

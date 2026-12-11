@@ -60,6 +60,7 @@ test('900 Mitglieder werden seitenweise angezeigt und sind durchsuchbar', () => 
     centralMembers,
     memberPage: 0,
     MEMBER_PAGE_SIZE: 50,
+    normalizeSearchText: value => String(value ?? '').normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '').replace(/ß/g, 'ss').toLocaleLowerCase('de').replace(/[^\\p{L}\\p{N}]+/gu, ' ').trim(),
     $: id => elements[id] || null,
     esc: value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
   };
@@ -90,4 +91,14 @@ test('900 Mitglieder werden seitenweise angezeigt und sind durchsuchbar', () => 
   sandbox.api.renderMembers();
   assert.equal((elements.memberList.innerHTML.match(/class="member-admin-row"/g) || []).length, 15);
   assert.equal(elements.memberListSummary.textContent, '15 Treffer von 900 Mitgliedern');
+});
+
+
+test('Anlegen aus der Suche erzeugt eine explizite, dauerhafte UUID und lädt die Liste neu', () => {
+  const fn = extractFunction('createCentralMemberFromSearch');
+  assert.match(fn, /crypto\.randomUUID\(\)/);
+  assert.match(fn, /insert\(\{id:memberId,display_name:name,family:"",is_active:true,is_family_member:false,created_by:auth\.user\.id\}\)/);
+  assert.match(fn, /select\("id,display_name,family,is_active,is_family_member"\)\.single\(\)/);
+  assert.match(fn, /await loadCentralMembers\(\)/);
+  assert.match(fn, /Dieses Mitglied existiert bereits/);
 });
