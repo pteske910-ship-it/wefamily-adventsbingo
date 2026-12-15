@@ -2,7 +2,7 @@ name: Adventsbingo – Zufallssimulation
 
 on:
   push:
-    branches: [main, 'test/**']
+    branches: [main, 'test/**', 'cloudflare/**']
   pull_request:
     branches: [main]
   workflow_dispatch:
